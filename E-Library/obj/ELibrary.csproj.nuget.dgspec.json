@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "restore": {
+    "c:\\Users\\AFU\\Desktop\\DEV\\GIT\\kou-lab\\E-Library\\ELibrary.csproj": {}
+  },
+  "projects": {
+    "c:\\Users\\AFU\\Desktop\\DEV\\GIT\\kou-lab\\E-Library\\ELibrary.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "c:\\Users\\AFU\\Desktop\\DEV\\GIT\\kou-lab\\E-Library\\ELibrary.csproj",
+        "projectName": "ELibrary",
+        "projectPath": "c:\\Users\\AFU\\Desktop\\DEV\\GIT\\kou-lab\\E-Library\\ELibrary.csproj",
+        "packagesPath": "C:\\Users\\AFU\\.nuget\\packages\\",
+        "outputPath": "c:\\Users\\AFU\\Desktop\\DEV\\GIT\\kou-lab\\E-Library\\obj\\",
+        "projectStyle": "PackageReference",
+        "skipContentFileWrite": true,
+        "configFilePaths": [
+          "C:\\Users\\AFU\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net48"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net48": {
+            "projectReferences": {}
+          }
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        }
+      },
+      "frameworks": {
+        "net48": {
+          "dependencies": {
+            "Microsoft.NETFramework.ReferenceAssemblies.net48": {
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[1.0.3, )"
+            },
+            "System.Resources.Extensions": {
+              "target": "Package",
+              "version": "[8.0.0, )",
+              "generatePathProperty": true
+            }
+          }
+        }
+      }
+    }
+  }
+}

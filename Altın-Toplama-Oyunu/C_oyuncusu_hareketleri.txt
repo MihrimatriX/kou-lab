@@ -1,0 +1,18 @@
+[C oyuncusu] Yeni hedef olarak 3, 13 karesindeki alt?n? belirledi.
+[C oyuncusu] (Hedef belirleme) Bakiyesine -15 alt?n eklendi. Yeni bakiyesi: 185
+[C oyuncusu] (Hamle) Bakiyesine -5 alt?n eklendi. Yeni bakiyesi: 180
+[C oyuncusu] 0, 19 karesine hareket etti.
+[C oyuncusu] 0, 18 karesine hareket etti.
+[C oyuncusu] 0, 17 karesine hareket etti.
+[C oyuncusu] (Hamle) Bakiyesine -5 alt?n eklendi. Yeni bakiyesi: 175
+[C oyuncusu] 0, 16 karesine hareket etti.
+[C oyuncusu] 1, 16 karesine hareket etti.
+[C oyuncusu] 1, 15 karesine hareket etti.
+[C oyuncusu] (Hamle) Bakiyesine -5 alt?n eklendi. Yeni bakiyesi: 170
+[C oyuncusu] 2, 15 karesine hareket etti.
+[C oyuncusu] 2, 14 karesine hareket etti.
+[C oyuncusu] (Alt?n toplama) Bakiyesine 15 alt?n eklendi. Yeni bakiyesi: 185
+[C oyuncusu] 3, 14 karesine hareket etti.
+[C oyuncusu] (Hamle) Bakiyesine -5 alt?n eklendi. Yeni bakiyesi: 180
+[C oyuncusu] 3, 13 karesine hareket etti.
+[C oyuncusu] (Alt?n toplama) Bakiyesine 20 alt?n eklendi. Yeni bakiyesi: 200

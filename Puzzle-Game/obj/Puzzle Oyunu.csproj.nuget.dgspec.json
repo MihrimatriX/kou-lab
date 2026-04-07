@@ -1,0 +1,61 @@
+{
+  "format": 1,
+  "restore": {
+    "C:\\Users\\AFU\\Desktop\\DEV\\GIT\\kou-lab\\Puzzle-Game\\Puzzle Oyunu.csproj": {}
+  },
+  "projects": {
+    "C:\\Users\\AFU\\Desktop\\DEV\\GIT\\kou-lab\\Puzzle-Game\\Puzzle Oyunu.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "C:\\Users\\AFU\\Desktop\\DEV\\GIT\\kou-lab\\Puzzle-Game\\Puzzle Oyunu.csproj",
+        "projectName": "Puzzle Oyunu",
+        "projectPath": "C:\\Users\\AFU\\Desktop\\DEV\\GIT\\kou-lab\\Puzzle-Game\\Puzzle Oyunu.csproj",
+        "packagesPath": "C:\\Users\\AFU\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\AFU\\Desktop\\DEV\\GIT\\kou-lab\\Puzzle-Game\\obj\\",
+        "projectStyle": "PackageReference",
+        "skipContentFileWrite": true,
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\AFU\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net472"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net472": {
+            "projectReferences": {}
+          }
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        }
+      },
+      "frameworks": {
+        "net472": {
+          "dependencies": {
+            "Microsoft.NETFramework.ReferenceAssemblies.net472": {
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[1.0.3, )"
+            },
+            "System.Resources.Extensions": {
+              "target": "Package",
+              "version": "[8.0.0, )",
+              "generatePathProperty": true
+            }
+          }
+        }
+      }
+    }
+  }
+}

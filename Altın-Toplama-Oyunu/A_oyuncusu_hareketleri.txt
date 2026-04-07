@@ -1,0 +1,31 @@
+[A oyuncusu] Yeni hedef olarak 1, 0 karesindeki alt?n? belirledi.
+[A oyuncusu] (Hedef belirleme) Bakiyesine -5 alt?n eklendi. Yeni bakiyesi: 195
+[A oyuncusu] (Hamle) Bakiyesine -5 alt?n eklendi. Yeni bakiyesi: 190
+[A oyuncusu] 0, 0 karesine hareket etti.
+[A oyuncusu] 1, 0 karesine hareket etti.
+[A oyuncusu] (Alt?n toplama) Bakiyesine 5 alt?n eklendi. Yeni bakiyesi: 195
+[A oyuncusu] Yeni hedef olarak 3, 0 karesindeki alt?n? belirledi.
+[A oyuncusu] (Hedef belirleme) Bakiyesine -5 alt?n eklendi. Yeni bakiyesi: 190
+[A oyuncusu] (Hamle) Bakiyesine -5 alt?n eklendi. Yeni bakiyesi: 185
+[A oyuncusu] 1, 0 karesine hareket etti.
+[A oyuncusu] 2, 0 karesine hareket etti.
+[A oyuncusu] 3, 0 karesine hareket etti.
+[A oyuncusu] (Alt?n toplama) Bakiyesine 5 alt?n eklendi. Yeni bakiyesi: 190
+[A oyuncusu] Yeni hedef olarak 4, 0 karesindeki alt?n? belirledi.
+[A oyuncusu] (Hedef belirleme) Bakiyesine -5 alt?n eklendi. Yeni bakiyesi: 185
+[A oyuncusu] (Hamle) Bakiyesine -5 alt?n eklendi. Yeni bakiyesi: 180
+[A oyuncusu] 3, 0 karesine hareket etti.
+[A oyuncusu] 4, 0 karesine hareket etti.
+[A oyuncusu] (Alt?n toplama) Bakiyesine 20 alt?n eklendi. Yeni bakiyesi: 200
+[A oyuncusu] Yeni hedef olarak 5, 0 karesindeki alt?n? belirledi.
+[A oyuncusu] (Hedef belirleme) Bakiyesine -5 alt?n eklendi. Yeni bakiyesi: 195
+[A oyuncusu] (Hamle) Bakiyesine -5 alt?n eklendi. Yeni bakiyesi: 190
+[A oyuncusu] 4, 0 karesine hareket etti.
+[A oyuncusu] 5, 0 karesine hareket etti.
+[A oyuncusu] (Alt?n toplama) Bakiyesine 15 alt?n eklendi. Yeni bakiyesi: 205
+[A oyuncusu] Yeni hedef olarak 4, 4 karesindeki alt?n? belirledi.
+[A oyuncusu] (Hedef belirleme) Bakiyesine -5 alt?n eklendi. Yeni bakiyesi: 200
+[A oyuncusu] (Hamle) Bakiyesine -5 alt?n eklendi. Yeni bakiyesi: 195
+[A oyuncusu] 5, 0 karesine hareket etti.
+[A oyuncusu] 5, 1 karesine hareket etti.
+[A oyuncusu] 5, 2 karesine hareket etti.

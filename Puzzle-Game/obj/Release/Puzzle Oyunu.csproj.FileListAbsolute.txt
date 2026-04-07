@@ -1,0 +1,15 @@
+C:\Users\AFU\Desktop\DEV\GIT\kou-lab\Puzzle-Game\obj\Release\Puzzle Oyunu.csproj.AssemblyReference.cache
+C:\Users\AFU\Desktop\DEV\GIT\kou-lab\Puzzle-Game\obj\Release\Puzzle_Oyunu.Form1.resources
+C:\Users\AFU\Desktop\DEV\GIT\kou-lab\Puzzle-Game\obj\Release\Puzzle_Oyunu.Properties.Resources.resources
+C:\Users\AFU\Desktop\DEV\GIT\kou-lab\Puzzle-Game\obj\Release\Puzzle Oyunu.csproj.GenerateResource.cache
+C:\Users\AFU\Desktop\DEV\GIT\kou-lab\Puzzle-Game\obj\Release\Puzzle Oyunu.csproj.CoreCompileInputs.cache
+C:\Users\AFU\Desktop\DEV\GIT\kou-lab\Puzzle-Game\bin\Release\Puzzle Oyunu.exe.config
+C:\Users\AFU\Desktop\DEV\GIT\kou-lab\Puzzle-Game\bin\Release\Puzzle Oyunu.exe
+C:\Users\AFU\Desktop\DEV\GIT\kou-lab\Puzzle-Game\bin\Release\Puzzle Oyunu.pdb
+C:\Users\AFU\Desktop\DEV\GIT\kou-lab\Puzzle-Game\bin\Release\System.Resources.Extensions.dll
+C:\Users\AFU\Desktop\DEV\GIT\kou-lab\Puzzle-Game\bin\Release\System.Resources.Extensions.xml
+C:\Users\AFU\Desktop\DEV\GIT\kou-lab\Puzzle-Game\obj\Release\Puzzle Oyunu.csproj.SuggestedBindingRedirects.cache
+C:\Users\AFU\Desktop\DEV\GIT\kou-lab\Puzzle-Game\obj\Release\Puzzle Oyunu.exe.config
+C:\Users\AFU\Desktop\DEV\GIT\kou-lab\Puzzle-Game\obj\Release\Puzzle O.A98C5549.Up2Date
+C:\Users\AFU\Desktop\DEV\GIT\kou-lab\Puzzle-Game\obj\Release\Puzzle Oyunu.exe
+C:\Users\AFU\Desktop\DEV\GIT\kou-lab\Puzzle-Game\obj\Release\Puzzle Oyunu.pdb

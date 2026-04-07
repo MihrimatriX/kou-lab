@@ -1,0 +1,13 @@
+Uretilen Matris (A):
+      1      -6 
+      0     -10 
+
+A^2:
+      1      54 
+      0     100 
+
+A^3:
+      1    -546 
+      0   -1000 
+
+Nilpotent Yoktur

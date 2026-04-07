@@ -1,0 +1,75 @@
+{
+  "format": 1,
+  "restore": {
+    "C:\\Users\\AFU\\Desktop\\DEV\\GIT\\kou-lab\\Kutuphane-Otomasyon\\SahaneKutuphane.csproj": {}
+  },
+  "projects": {
+    "C:\\Users\\AFU\\Desktop\\DEV\\GIT\\kou-lab\\Kutuphane-Otomasyon\\SahaneKutuphane.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "C:\\Users\\AFU\\Desktop\\DEV\\GIT\\kou-lab\\Kutuphane-Otomasyon\\SahaneKutuphane.csproj",
+        "projectName": "SahanaKutuphane",
+        "projectPath": "C:\\Users\\AFU\\Desktop\\DEV\\GIT\\kou-lab\\Kutuphane-Otomasyon\\SahaneKutuphane.csproj",
+        "packagesPath": "C:\\Users\\AFU\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\AFU\\Desktop\\DEV\\GIT\\kou-lab\\Kutuphane-Otomasyon\\obj\\",
+        "projectStyle": "PackageReference",
+        "skipContentFileWrite": true,
+        "UsingMicrosoftNETSdk": false,
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\AFU\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net472"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net472": {
+            "projectReferences": {}
+          }
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        }
+      },
+      "frameworks": {
+        "net472": {
+          "dependencies": {
+            "Microsoft.EntityFrameworkCore.Sqlite": {
+              "target": "Package",
+              "version": "[3.1.32, )"
+            },
+            "Microsoft.NETFramework.ReferenceAssemblies.net472": {
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[1.0.3, )"
+            }
+          }
+        }
+      },
+      "runtimes": {
+        "win": {
+          "#import": []
+        },
+        "win-arm64": {
+          "#import": []
+        },
+        "win-x64": {
+          "#import": []
+        },
+        "win-x86": {
+          "#import": []
+        }
+      }
+    }
+  }
+}

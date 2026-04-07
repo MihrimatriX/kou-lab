@@ -1,0 +1,29 @@
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<GridPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.yazlab.AddIngredientController" hgap="10" vgap="10" alignment="CENTER">
+    <!-- Başlık -->
+    <Label text="Malzeme Ekle/Düzenle" GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.columnSpan="2"/>
+
+    <!-- Malzeme Adı -->
+    <Label text="Malzeme Adı:" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+    <TextField fx:id="ingredientNameField" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+
+    <!-- Toplam Miktar -->
+    <Label text="Toplam Miktar:" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+    <TextField fx:id="totalAmountField" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+
+    <!-- Birim -->
+    <Label text="Birim:" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+    <TextField fx:id="unitField" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+
+    <!-- Birim Fiyat -->
+    <Label text="Birim Fiyat:" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
+    <TextField fx:id="unitPriceField" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+
+    <!-- Butonlar -->
+    <HBox spacing="10" alignment="CENTER" GridPane.columnIndex="0" GridPane.rowIndex="5" GridPane.columnSpan="2">
+        <Button text="Kaydet" onAction="#saveIngredient"/>
+        <Button text="İptal" onAction="#cancel"/>
+    </HBox>
+</GridPane>

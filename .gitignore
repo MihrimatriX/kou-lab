@@ -1,0 +1,6 @@
+# Yerel Maven (scripts/bootstrap-maven.ps1)
+.tools/
+
+# NuGet packages klasörleri (restore-legacy-nuget.ps1 ile yeniden oluşturulur)
+Android-GoogleMaps-RestFul/packages/
+LZ77-QT/Kutuphane-Otomasyon/packages/

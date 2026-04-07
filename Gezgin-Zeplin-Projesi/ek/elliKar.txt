@@ -1,0 +1,83 @@
+10 kiï¿½i iï¿½in
+İstanbul
+Mesafe: 77.84349774230606
+Kocaeli
+Kocaeli
+Mesafe: 49.924101661927416
+Sakarya
+Sakarya
+Mesafe: 97.33732406085849
+Bolu
+Bolu
+Mesafe: 130.46789954676024
+Ankara
+20 kiï¿½i iï¿½in
+İstanbul
+Mesafe: 77.84349774230606
+Kocaeli
+Kocaeli
+Mesafe: 49.924101661927416
+Sakarya
+Sakarya
+Mesafe: 97.33732406085849
+Bolu
+Bolu
+Mesafe: 130.46789954676024
+Ankara
+30 kiï¿½i iï¿½in
+İstanbul
+Mesafe: 77.84349774230606
+Kocaeli
+Kocaeli
+Mesafe: 49.924101661927416
+Sakarya
+Sakarya
+Mesafe: 97.33732406085849
+Bolu
+Bolu
+Mesafe: 130.46789954676024
+Ankara
+40 kiï¿½i iï¿½in
+İstanbul
+Mesafe: 122.58177488537962
+Tekirdağ
+Tekirdağ
+Mesafe: 130.9510935570841
+Çanakkale
+Çanakkale
+Mesafe: 137.3533764368827
+Balıkesir
+Balıkesir
+Mesafe: 121.89533233810944
+Bursa
+Bursa
+Mesafe: 88.38731318802539
+Bilecik
+Bilecik
+Mesafe: 49.69073211434983
+Eskişehir
+Eskişehir
+Mesafe: 199.8452911631171
+Ankara
+50 kiï¿½i iï¿½in
+İstanbul
+Mesafe: 122.58177488537962
+Tekirdağ
+Tekirdağ
+Mesafe: 130.9510935570841
+Çanakkale
+Çanakkale
+Mesafe: 137.3533764368827
+Balıkesir
+Balıkesir
+Mesafe: 121.89533233810944
+Bursa
+Bursa
+Mesafe: 88.38731318802539
+Bilecik
+Bilecik
+Mesafe: 49.69073211434983
+Eskişehir
+Eskişehir
+Mesafe: 199.8452911631171
+Ankara

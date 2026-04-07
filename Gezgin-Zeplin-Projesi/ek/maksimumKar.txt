@@ -1,0 +1,21 @@
+İstanbul
+Mesafe: 122.58177488537962
+Tekirdağ
+Tekirdağ
+Mesafe: 130.9510935570841
+Çanakkale
+Çanakkale
+Mesafe: 137.3533764368827
+Balıkesir
+Balıkesir
+Mesafe: 121.89533233810944
+Bursa
+Bursa
+Mesafe: 88.38731318802539
+Bilecik
+Bilecik
+Mesafe: 49.69073211434983
+Eskişehir
+Eskişehir
+Mesafe: 199.8452911631171
+Ankara

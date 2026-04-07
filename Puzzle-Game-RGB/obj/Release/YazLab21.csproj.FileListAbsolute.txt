@@ -1,0 +1,15 @@
+C:\Users\AFU\Desktop\DEV\GIT\kou-lab\Puzzle-Game-RGB\obj\Release\YazLab21.csproj.AssemblyReference.cache
+C:\Users\AFU\Desktop\DEV\GIT\kou-lab\Puzzle-Game-RGB\obj\Release\YazLab21.Form1.resources
+C:\Users\AFU\Desktop\DEV\GIT\kou-lab\Puzzle-Game-RGB\obj\Release\YazLab21.Properties.Resources.resources
+C:\Users\AFU\Desktop\DEV\GIT\kou-lab\Puzzle-Game-RGB\obj\Release\YazLab21.csproj.GenerateResource.cache
+C:\Users\AFU\Desktop\DEV\GIT\kou-lab\Puzzle-Game-RGB\obj\Release\YazLab21.csproj.SuggestedBindingRedirects.cache
+C:\Users\AFU\Desktop\DEV\GIT\kou-lab\Puzzle-Game-RGB\obj\Release\YazLab21.exe.config
+C:\Users\AFU\Desktop\DEV\GIT\kou-lab\Puzzle-Game-RGB\obj\Release\YazLab21.csproj.CoreCompileInputs.cache
+C:\Users\AFU\Desktop\DEV\GIT\kou-lab\Puzzle-Game-RGB\bin\Release\YazLab21.exe.config
+C:\Users\AFU\Desktop\DEV\GIT\kou-lab\Puzzle-Game-RGB\bin\Release\YazLab21.exe
+C:\Users\AFU\Desktop\DEV\GIT\kou-lab\Puzzle-Game-RGB\bin\Release\YazLab21.pdb
+C:\Users\AFU\Desktop\DEV\GIT\kou-lab\Puzzle-Game-RGB\bin\Release\System.Resources.Extensions.dll
+C:\Users\AFU\Desktop\DEV\GIT\kou-lab\Puzzle-Game-RGB\bin\Release\System.Resources.Extensions.xml
+C:\Users\AFU\Desktop\DEV\GIT\kou-lab\Puzzle-Game-RGB\obj\Release\YazLab21.csproj.Up2Date
+C:\Users\AFU\Desktop\DEV\GIT\kou-lab\Puzzle-Game-RGB\obj\Release\YazLab21.exe
+C:\Users\AFU\Desktop\DEV\GIT\kou-lab\Puzzle-Game-RGB\obj\Release\YazLab21.pdb

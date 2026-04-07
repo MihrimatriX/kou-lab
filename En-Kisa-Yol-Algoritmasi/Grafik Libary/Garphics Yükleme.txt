@@ -1,0 +1,125 @@
+GRAFİK KÜTÜPHANESİ YÜKLEME REHBERİ
+=====================================
+
+1. İndirdiğiniz zip içerisinden graphics.h ve winbgim.h çıkacak bunları codeblocks'u yüklediğiniz yere git CodeBlocks\MinGW\include klasörüne at.
+
+2. Libbgi.a dosyasını da aynı şekilde codeblocks'un yüklü olduğu yerde lib klasörüne ekle,
+
+3. Daha sonra codeblocks'u aç Settings >> Compiler >> Linker ayarlarına gel link libraries kısmında add butonuna tıkla ve 2. Adımda eklediğin libbgi.a dosyasını seç
+
+4. Other linker options kısmına da "-lbgi -lgdi32 -lcomdlg32 -luuid -loleaut32 -lole32" bu komutları ekle
+
+Bir c++ projesi oluştur ve aşağıdaki test komutunu yapıştırarak dene abi
+
+int main()
+{
+   int gd = DETECT, gm;
+   int x = 320, y = 240, radius;
+
+   initgraph(&gd, &gm, "C:\\TC\\BGI");
+
+   for ( radius = 25; radius <= 125 ; radius = radius + 20)
+      circle(x, y, radius);
+
+   getch();
+   closegraph();
+   return 0;
+}
+
+NOT: eğer satır 302'de hata alırsan oraya int left=0, int top=0, int right=INT_MAX, int bottom=INT_MAX, komutunu yapıştır.
+
+=====================================
+MODERN ALTERNATİF ÖNERİLER
+=====================================
+
+Bu eski BGI kütüphanesi yerine modern alternatifler kullanmanızı öneririz:
+
+1. SFML (Simple and Fast Multimedia Library)
+   - Modern C++ grafik kütüphanesi
+   - Cross-platform (Windows, Linux, macOS)
+   - Kurulum: https://www.sfml-dev.org/download.php
+
+2. SDL2 (Simple DirectMedia Layer)
+   - Düşük seviye grafik kütüphanesi
+   - Oyun geliştirme için popüler
+   - Kurulum: https://www.libsdl.org/download-2.0.php
+
+3. OpenGL + GLFW
+   - Profesyonel grafik programlama
+   - 3D grafikler için ideal
+   - Kurulum: https://www.glfw.org/
+
+4. Qt
+   - GUI uygulamaları için
+   - Modern C++ framework
+   - Kurulum: https://www.qt.io/download
+
+=====================================
+ÖRNEK SFML KURULUMU (WINDOWS)
+=====================================
+
+1. SFML'i indirin: https://www.sfml-dev.org/download.php
+2. Code::Blocks için SFML'i kurun
+3. Project >> Build options >> Linker settings
+4. Add library: sfml-graphics, sfml-window, sfml-system
+5. Compiler settings >> Other options: -std=c++17
+
+Örnek SFML kodu:
+```cpp
+#include <SFML/Graphics.hpp>
+
+int main() {
+    sf::RenderWindow window(sf::VideoMode(800, 600), "SFML Test");
+    
+    while (window.isOpen()) {
+        sf::Event event;
+        while (window.pollEvent(event)) {
+            if (event.type == sf::Event::Closed)
+                window.close();
+        }
+        
+        window.clear();
+        window.display();
+    }
+    
+    return 0;
+}
+```
+
+=====================================
+ÖRNEK SDL2 KURULUMU (WINDOWS)
+=====================================
+
+1. SDL2'yi indirin: https://www.libsdl.org/download-2.0.php
+2. Development Libraries (VC) indirin
+3. Include ve lib klasörlerini projenize ekleyin
+4. SDL2.dll'i exe dosyasının yanına koyun
+
+Örnek SDL2 kodu:
+```cpp
+#include <SDL2/SDL.h>
+
+int main() {
+    SDL_Init(SDL_INIT_VIDEO);
+    
+    SDL_Window* window = SDL_CreateWindow("SDL Test",
+        SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
+        800, 600, SDL_WINDOW_SHOWN);
+    
+    SDL_Delay(3000);
+    SDL_DestroyWindow(window);
+    SDL_Quit();
+    
+    return 0;
+}
+```
+
+=====================================
+SONUÇ
+=====================================
+
+Eski BGI kütüphanesi artık kullanılmıyor ve modern sistemlerde sorun çıkarabilir.
+Yukarıdaki modern alternatiflerden birini kullanmanızı şiddetle tavsiye ederiz.
+
+Bu projede SFML kullanılarak modern bir görselleştirme sistemi oluşturulmuştur.
+Detaylar için README.md dosyasına bakın.

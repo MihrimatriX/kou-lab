@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Yerel yol: opencv.user.props (gitignore) — veya bu dosyada OpenCvRoot sabit yazın. -->
+<Project>
+  <PropertyGroup Label="OpenCV">
+    <!-- Önce OPENCV_DIR; yoksa repo kökü .tools\opencv\build (scripts\bootstrap-opencv.ps1 ile aynı) -->
+    <_OpenCvLocalBuild>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\.tools\opencv\build'))</_OpenCvLocalBuild>
+    <OpenCvRoot Condition="'$(OpenCvRoot)'==''">$(OPENCV_DIR)</OpenCvRoot>
+    <OpenCvRoot Condition="'$(OpenCvRoot)'=='' and Exists('$(_OpenCvLocalBuild)\include\opencv2\opencv.hpp')">$(_OpenCvLocalBuild)</OpenCvRoot>
+    <!-- Tek kütüphane adı (sürüme göre: 4.9 -> opencv_world490, 4.10 -> opencv_world4100) -->
+    <OpenCvWorldLib Condition="'$(OpenCvWorldLib)'==''">opencv_world4100.lib</OpenCvWorldLib>
+    <OpenCvWorldDll Condition="'$(OpenCvWorldDll)'==''">opencv_world4100.dll</OpenCvWorldDll>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,3 @@
+Ozdeger karelerinin toplamı: -nan
+Kosegen kareleri toplamı: -nan
+Her iki toplam da esittir

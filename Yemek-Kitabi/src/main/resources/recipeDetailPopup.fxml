@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<GridPane xmlns:fx="http://javafx.com/fxml" fx:id="recipeDetailGrid" fx:controller="com.yazlab.RecipeDetailController" hgap="10" vgap="10" alignment="CENTER">
+    <padding>
+        <Insets top="15" right="15" bottom="15" left="15"/>
+    </padding>
+
+    <Label text="Tarif Adı:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+    <Label fx:id="recipeNameLabel" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+    <Label text="Kategori:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+    <Label fx:id="categoryLabel" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+    <Label text="Hazırlama Süresi:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+    <Label fx:id="preparationTimeLabel" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+    <Label text="Toplam Maliyet:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+    <Label fx:id="totalCostLabel" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+    <Label text="Talimatlar:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+    <TextArea fx:id="instructionsArea" editable="false" GridPane.rowIndex="4" GridPane.columnIndex="1" prefRowCount="4" prefWidth="300"/>
+
+    <Label text="Malzemeler:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+    <TextArea fx:id="ingredientsArea" editable="false" GridPane.rowIndex="5" GridPane.columnIndex="1" prefRowCount="5" prefWidth="300"/>
+
+    <HBox spacing="10" alignment="CENTER" GridPane.rowIndex="6" GridPane.columnIndex="0" GridPane.columnSpan="2">
+        <Button text="Kapat" onAction="#close"/>
+    </HBox>
+</GridPane>

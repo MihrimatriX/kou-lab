@@ -1,0 +1,7 @@
+<resources>
+    <!--
+    Google Maps Android API anahtarınızı ekleyin:
+    https://developers.google.com/maps/documentation/android/start#get-key
+    -->
+    <string name="google_maps_key" templateMergeStrategy="preserve" translatable="false">YOUR_MAPS_API_KEY_HERE</string>
+</resources>

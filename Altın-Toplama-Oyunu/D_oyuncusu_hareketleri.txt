@@ -1,0 +1,22 @@
+[D oyuncusu] Yeni hedef olarak 18, 16 karesindeki alt?n? belirledi.
+[D oyuncusu] (Hedef belirleme) Bakiyesine -20 alt?n eklendi. Yeni bakiyesi: 180
+[D oyuncusu] (Hamle) Bakiyesine -5 alt?n eklendi. Yeni bakiyesi: 175
+[D oyuncusu] 19, 19 karesine hareket etti.
+[D oyuncusu] 19, 18 karesine hareket etti.
+[D oyuncusu] 19, 17 karesine hareket etti.
+[D oyuncusu] (Hamle) Bakiyesine -5 alt?n eklendi. Yeni bakiyesi: 170
+[D oyuncusu] 19, 16 karesine hareket etti.
+[D oyuncusu] 18, 16 karesine hareket etti.
+[D oyuncusu] (Alt?n toplama) Bakiyesine 20 alt?n eklendi. Yeni bakiyesi: 190
+[D oyuncusu] Yeni hedef olarak 18, 17 karesindeki alt?n? belirledi.
+[D oyuncusu] (Hedef belirleme) Bakiyesine -20 alt?n eklendi. Yeni bakiyesi: 170
+[D oyuncusu] (Hamle) Bakiyesine -5 alt?n eklendi. Yeni bakiyesi: 165
+[D oyuncusu] 18, 16 karesine hareket etti.
+[D oyuncusu] 18, 17 karesine hareket etti.
+[D oyuncusu] (Alt?n toplama) Bakiyesine 15 alt?n eklendi. Yeni bakiyesi: 180
+[D oyuncusu] Yeni hedef olarak 12, 17 karesindeki alt?n? belirledi.
+[D oyuncusu] (Hedef belirleme) Bakiyesine -20 alt?n eklendi. Yeni bakiyesi: 160
+[D oyuncusu] (Hamle) Bakiyesine -5 alt?n eklendi. Yeni bakiyesi: 155
+[D oyuncusu] 18, 17 karesine hareket etti.
+[D oyuncusu] 17, 17 karesine hareket etti.
+[D oyuncusu] 16, 17 karesine hareket etti.
