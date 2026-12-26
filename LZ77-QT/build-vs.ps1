@@ -10,7 +10,7 @@
 
 param(
     [string] $QtPath = $env:CMAKE_PREFIX_PATH,
-    [string] $Generator = "Visual Studio 17 2022",
+    [string] $Generator = "",   # boş: kurulu en yeni Visual Studio
     [string] $BuildDir = "build"
 )
 
@@ -26,6 +26,7 @@ if (-not $QtPath -or -not (Test-Path $QtPath)) {
 $cmake = Get-Command cmake -ErrorAction SilentlyContinue
 if (-not $cmake) {
     $candidates = @(
+        "${env:ProgramFiles}\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe",
         "${env:ProgramFiles}\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe",
         "${env:ProgramFiles}\Microsoft Visual Studio\2022\Professional\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe",
         "${env:ProgramFiles}\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe",
@@ -45,10 +46,14 @@ $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 Push-Location $root
 
 try {
-    & $cmakeExe -B $BuildDir -G $Generator -A x64 `
+    $gen = @()
+    if ($Generator) { $gen = @("-G", $Generator) }
+    & $cmakeExe -B $BuildDir @gen -A x64 `
         "-DCMAKE_PREFIX_PATH=$QtPath" `
         "-DCMAKE_BUILD_TYPE=Release"
+    if ($LASTEXITCODE -ne 0) { exit 1 }
     & $cmakeExe --build $BuildDir --config Release
+    if ($LASTEXITCODE -ne 0) { exit 1 }
     Write-Host ""
     Write-Host "Çıktı: $BuildDir\Release\lz77_qt.exe" -ForegroundColor Green
     Write-Host "Qt DLL'leri için (exe'yi klasör dışında çalıştırırken): windeployqt Release\lz77_qt.exe" -ForegroundColor DarkGray

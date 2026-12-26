@@ -115,6 +115,7 @@ class Zeplin {
             }
         } catch (Exception e) {
             System.out.println("latlong.txt Okunurken Hata!");
+            JOptionPane.showMessageDialog(null, "latlong.txt okunamadı. Dosya programla aynı klasörde olmalı.", "Hata", JOptionPane.ERROR_MESSAGE);
             System.exit(41);
         }
 
@@ -130,6 +131,7 @@ class Zeplin {
             }
         } catch (Exception e) {
             System.out.println("komsular.txt Okunurken Hata!");
+            JOptionPane.showMessageDialog(null, "komsular.txt okunamadı. Dosya programla aynı klasörde olmalı.", "Hata", JOptionPane.ERROR_MESSAGE);
             System.exit(42);
         }
     }
@@ -203,7 +205,10 @@ class Zeplin {
                     System.out.println("Gidilemeyen Yol  : " + path);
                     System.out.println("Burasi Cok Dik   : " + s1 + "-" + s2 + "\n\n");
                     s1.uzakliklar.set(s1.komsuluklar.indexOf(s2), Double.POSITIVE_INFINITY);
-                    s2.uzakliklar.set(s2.komsuluklar.indexOf(s1), Double.POSITIVE_INFINITY);
+                    int tersYon = s2.komsuluklar.indexOf(s1); //Komsuluk tek yonlu olabilir (orn. 3-1 var, 1-3 yok)
+                    if (tersYon >= 0) {
+                        s2.uzakliklar.set(tersYon, Double.POSITIVE_INFINITY);
+                    }
 
                     for (int j = 0; j < 81; j++) {
                         sehirler.get(j).enKisaMesafe = Double.POSITIVE_INFINITY;
@@ -595,6 +600,28 @@ class Ekran extends JFrame {
         log.setText("");
     }
 
+    //Dolu alanlarda sayi olmayan ya da 1-81 disinda bir sehir varsa uyarir (bos alanlari cagiran kontrol eder)
+    private static boolean alanlarGecerliMi(altiCizgiliInput[] sehirler, altiCizgiliInput[] tamSayilar, altiCizgiliInput[] ondaliklar) {
+        try {
+            for (altiCizgiliInput alan : sehirler) {
+                if (!alan.getText().equals("")) {
+                    int plaka = Integer.parseInt(alan.getText());
+                    if (plaka < 1 || plaka > 81) throw new NumberFormatException();
+                }
+            }
+            for (altiCizgiliInput alan : tamSayilar) {
+                if (!alan.getText().equals("")) Integer.parseInt(alan.getText());
+            }
+            for (altiCizgiliInput alan : ondaliklar) {
+                if (!alan.getText().equals("")) Double.parseDouble(alan.getText());
+            }
+            return true;
+        } catch (NumberFormatException e) {
+            logla("\nAlanlara geçerli sayılar girin (şehirler 1-81 arası).");
+            return false;
+        }
+    }
+
     public static void main(String[] args) {
 
         JFrame frame = new JFrame("Gezgin Zeplin");
@@ -620,6 +647,10 @@ class Ekran extends JFrame {
         altiCizgiliInput yolcuAgirlik = new altiCizgiliInput("Yolcu Ağırlık", new Dimension(100, 30), 290, 500, "1");
         altiCizgiliInput maxAci = new altiCizgiliInput("Max Açı", new Dimension(100, 30), 290, 550, "80");
         altiCizgiliInput maliyet = new altiCizgiliInput("Maliyet", new Dimension(100, 30), 290, 600, "10");
+
+        altiCizgiliInput[] sehirAlanlari = {sehir1, sehir2};
+        altiCizgiliInput[] tamSayiAlanlari = {yolcuSayisi, rakimCarpani, maxYolcu, minYolcu};
+        altiCizgiliInput[] ondalikAlanlar = {yerdenYukseklik, yolcuUcreti, yolcuAgirlik, maxAci, maliyet};
 
         //Log kısmı
         JScrollPane sp = new JScrollPane(log);
@@ -706,6 +737,7 @@ class Ekran extends JFrame {
 
         hesapla.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mousePressed(java.awt.event.MouseEvent evt) {
+                if (!alanlarGecerliMi(sehirAlanlari, tamSayiAlanlari, ondalikAlanlar)) return;
                 if (!(rakimCarpani.getText().equals("") ||
                         minYolcu.getText().equals("") ||
                         maxYolcu.getText().equals("") ||
@@ -739,6 +771,7 @@ class Ekran extends JFrame {
 
         hesapla2.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mousePressed(java.awt.event.MouseEvent evt) {
+                if (!alanlarGecerliMi(sehirAlanlari, tamSayiAlanlari, ondalikAlanlar)) return;
                 if (!(rakimCarpani.getText().equals("") ||
                         minYolcu.getText().equals("") ||
                         maxYolcu.getText().equals("") ||

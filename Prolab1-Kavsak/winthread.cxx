@@ -157,16 +157,16 @@ void cls_OnChar( HWND hWnd, TCHAR ch, int repeat )
     // This gets the address of the WindowData structure associated with the window
     WindowData *pWndData = BGI__GetWindowDataPtr( hWnd );
 
-    pWndData->kbd_queue.push( (TCHAR)ch );// Add the key to the queue
+    {
+        QueueLock lock( pWndData );
+        pWndData->kbd_queue.push( (TCHAR)ch );// Add the key to the queue
+    }
     SetEvent( pWndData->key_waiting );    // Notify the waiting thread, if any
     FORWARD_WM_CHAR( hWnd, ch, repeat, DefWindowProc );
 }
 
-static void cls_OnClose( HWND hWnd )
+static void cls_OnClose( HWND )
 {
-    // This gets the address of the WindowData structure associated with the window
-    WindowData *pWndData = BGI__GetWindowDataPtr( hWnd );
-
     exit(0);
 }
 
@@ -209,98 +209,44 @@ static void cls_OnDestroy( HWND hWnd )
 // This function handles the KEYDOWN message and will translate the virtual
 // keys to the keys expected by the user
 //
-static void cls_OnKey( HWND hWnd, UINT vk, BOOL down, int repeat, UINT flags )
+static void cls_OnKey( HWND hWnd, UINT vk, BOOL, int repeat, UINT flags )
 {
     // This gets the address of the WindowData structure associated with the window
-    // TODO: Set event for each key
     WindowData *pWndData = BGI__GetWindowDataPtr( hWnd );
 
+    int key = 0;
     switch ( vk )
     {
-    case VK_CLEAR:
-        pWndData->kbd_queue.push( (TCHAR)0 );
-        pWndData->kbd_queue.push( (TCHAR)KEY_CENTER );
-        break;
-    case VK_PRIOR:
-        pWndData->kbd_queue.push( (TCHAR)0 );
-        pWndData->kbd_queue.push( (TCHAR)KEY_PGUP );
-        break;
-    case VK_NEXT:
-        pWndData->kbd_queue.push( (TCHAR)0 );
-        pWndData->kbd_queue.push( (TCHAR)KEY_PGDN );
-        break;
-    case VK_END:
-        pWndData->kbd_queue.push( (TCHAR)0 );
-        pWndData->kbd_queue.push( (TCHAR)KEY_END );
-        break;
-    case VK_HOME:
-        pWndData->kbd_queue.push( (TCHAR)0 );
-        pWndData->kbd_queue.push( (TCHAR)KEY_HOME );
-        break;
-    case VK_LEFT:
-        pWndData->kbd_queue.push( (TCHAR)0 );
-        pWndData->kbd_queue.push( (TCHAR)KEY_LEFT );
+    case VK_CLEAR: key = KEY_CENTER; break;
+    case VK_PRIOR: key = KEY_PGUP; break;
+    case VK_NEXT: key = KEY_PGDN; break;
+    case VK_END: key = KEY_END; break;
+    case VK_HOME: key = KEY_HOME; break;
+    case VK_LEFT: key = KEY_LEFT; break;
+    case VK_UP: key = KEY_UP; break;
+    case VK_RIGHT: key = KEY_RIGHT; break;
+    case VK_DOWN: key = KEY_DOWN; break;
+    case VK_INSERT: key = KEY_INSERT; break;
+    case VK_DELETE: key = KEY_DELETE; break;
+    case VK_F1: key = KEY_F1; break;
+    case VK_F2: key = KEY_F2; break;
+    case VK_F3: key = KEY_F3; break;
+    case VK_F4: key = KEY_F4; break;
+    case VK_F5: key = KEY_F5; break;
+    case VK_F6: key = KEY_F6; break;
+    case VK_F7: key = KEY_F7; break;
+    case VK_F8: key = KEY_F8; break;
+    case VK_F9: key = KEY_F9; break;
+    }
+    if ( key != 0 )
+    {
+        {
+            QueueLock lock( pWndData );
+            pWndData->kbd_queue.push( (TCHAR)0 );
+            pWndData->kbd_queue.push( (TCHAR)key );
+        }
+        // Every special key has to wake up getch, not only the arrow keys.
         SetEvent( pWndData->key_waiting );
-        break;
-    case VK_UP:
-        pWndData->kbd_queue.push( (TCHAR)0 );
-        pWndData->kbd_queue.push( (TCHAR)KEY_UP );
-        SetEvent( pWndData->key_waiting );
-        break;
-    case VK_RIGHT:
-        pWndData->kbd_queue.push( (TCHAR)0 );
-        pWndData->kbd_queue.push( (TCHAR)KEY_RIGHT );
-        SetEvent( pWndData->key_waiting );
-        break;
-    case VK_DOWN:
-        pWndData->kbd_queue.push( (TCHAR)0 );
-        pWndData->kbd_queue.push( (TCHAR)KEY_DOWN );
-        SetEvent( pWndData->key_waiting );
-        break;
-    case VK_INSERT:
-        pWndData->kbd_queue.push( (TCHAR)0 );
-        pWndData->kbd_queue.push( (TCHAR)KEY_INSERT );
-        break;
-    case VK_DELETE:
-        pWndData->kbd_queue.push( (TCHAR)0 );
-        pWndData->kbd_queue.push( (TCHAR)KEY_DELETE );
-        break;
-    case VK_F1:
-        pWndData->kbd_queue.push( (TCHAR)0 );
-        pWndData->kbd_queue.push( (TCHAR)KEY_F1 );
-        break;
-    case VK_F2:
-        pWndData->kbd_queue.push( (TCHAR)0 );
-        pWndData->kbd_queue.push( (TCHAR)KEY_F2 );
-        break;
-    case VK_F3:
-        pWndData->kbd_queue.push( (TCHAR)0 );
-        pWndData->kbd_queue.push( (TCHAR)KEY_F3 );
-        break;
-    case VK_F4:
-        pWndData->kbd_queue.push( (TCHAR)0 );
-        pWndData->kbd_queue.push( (TCHAR)KEY_F4 );
-        break;
-    case VK_F5:
-        pWndData->kbd_queue.push( (TCHAR)0 );
-        pWndData->kbd_queue.push( (TCHAR)KEY_F5 );
-        break;
-    case VK_F6:
-        pWndData->kbd_queue.push( (TCHAR)0 );
-        pWndData->kbd_queue.push( (TCHAR)KEY_F6 );
-        break;
-    case VK_F7:
-        pWndData->kbd_queue.push( (TCHAR)0 );
-        pWndData->kbd_queue.push( (TCHAR)KEY_F7 );
-        break;
-    case VK_F8:
-        pWndData->kbd_queue.push( (TCHAR)0 );
-        pWndData->kbd_queue.push( (TCHAR)KEY_F8 );
-        break;
-    case VK_F9:
-        pWndData->kbd_queue.push( (TCHAR)0 );
-        pWndData->kbd_queue.push( (TCHAR)KEY_F9 );
-        break;
     }
 
     FORWARD_WM_KEYDOWN( hWnd, vk, repeat, flags, DefWindowProc );
@@ -367,12 +313,16 @@ LRESULT CALLBACK WndProc
     if ( pWndData && ( uiMessage >= WM_MOUSEFIRST ) && ( uiMessage <= WM_MOUSELAST ) )
     {
 	type = uiMessage - WM_MOUSEFIRST;
-	if (!(pWndData->mouse_queuing[type]) && pWndData->clicks[type].size( ) )
+	where = MAKEPOINTS( lParam );
 	{
-	    pWndData->clicks[type] = EMPTY;
+	    QueueLock lock( pWndData );
+	    if (!(pWndData->mouse_queuing[type]) && pWndData->clicks[type].size( ) )
+	    {
+		pWndData->clicks[type] = EMPTY;
+	    }
+	    pWndData->clicks[type].push( where );  // Set the current position for the event type
+	    pWndData->mouse = where; // Set the current mouse position
 	}
-        pWndData->clicks[type].push(where = MAKEPOINTS( lParam ));  // Set the current position for the event type
-	pWndData->mouse = where; // Set the current mouse position
 
         // If the user has registered a mouse handler, call it now
         handler = pWndData->mouse_handlers[type];
@@ -395,7 +345,7 @@ LRESULT CALLBACK WndProc
 	else
 	    return uHitTest;
     case WM_CLOSE:
-	if ( pWndData->CloseBehavior )
+	if ( pWndData && pWndData->CloseBehavior )
 	{
 	    HANDLE_WM_CLOSE( hWnd, wParam, lParam, cls_OnClose );
 	}

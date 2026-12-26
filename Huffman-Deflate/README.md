@@ -187,7 +187,7 @@ Bu metinde "test " dizisi tekrarlandığı için LZ77 bunu referans ile değişt
 
 ## 🐛 Bilinen Sorunlar
 
-- Memory leak'ler: Bazı `new` ile oluşturulan objeler `delete` edilmiyor (gelecek güncellemede düzeltilecek)
+- Program sıkıştırılmış veriyi değil, yalnızca Huffman kod tablosunu dosyaya yazar
 - Büyük dosyalar: Çok büyük dosyalar için bellek kullanımı optimize edilebilir
 
 ## 👨‍💻 Geliştirme

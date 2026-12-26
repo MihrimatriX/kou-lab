@@ -3,6 +3,7 @@ import java.io.IOException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.swing.JFrame;
+import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import javazoom.jl.decoder.JavaLayerException;
 
@@ -25,6 +26,7 @@ public class Main extends JFrame
                 catch (IOException ex)
                 {
                     Logger.getLogger(Main.class.getName()).log(Level.SEVERE, null, ex);
+                    JOptionPane.showMessageDialog(null, "Oyun dosyalari (src\\Texture) okunamadi:\n" + ex.getMessage(), "Hata", JOptionPane.ERROR_MESSAGE);
                 }
 
                 catch (JavaLayerException ex)

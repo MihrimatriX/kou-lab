@@ -12,13 +12,13 @@
             <br /><br />
             <div class="s-box">
                 <img src="~/Content/img/search.svg" class="search-icon" />
-                <input type="url" class="s-input" name="urlFirst" placeholder="Frekansları Bulmak İçin Burayı Kullanın." required />
+                <input type="text" inputmode="url" class="s-input" name="urlFirst" placeholder="Frekansları Bulmak İçin Burayı Kullanın." required />
                 @Html.ValidationMessage("urlFirst", new { @class = "text-danger" })
             </div>
             <br />
             <div class="s-box">
                 <img src="~/Content/img/search.svg" class="search-icon" />
-                <input type="url" class="s-input" placeholder="Karşılaştırma Yapmak İçin Burayı Kullanın." name="urlSecond" />
+                <input type="text" inputmode="url" class="s-input" placeholder="Karşılaştırma Yapmak İçin Burayı Kullanın." name="urlSecond" />
                 <input type="submit" class="s-btn" value="Muggle Araması" />
             </div>
             @Html.ValidationSummary(true, "", new { @class = "text-danger" })

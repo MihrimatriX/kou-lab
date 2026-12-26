@@ -8,7 +8,7 @@ Qt kullanılmaz; yalnızca C++17 ve MSVC (veya CMake + uyumlu derleyici).
 2. `Yuv-Rgb` klasöründe `compile-cli-msvc.bat` çalıştırın.  
 3. Çıktı: `build-msvc\yuv_rgb_cli.exe`
 
-Çift tıklamayla kullanım için `RUN.bat` yeterlidir (önce derler, sonra soruları sorar).
+Çift tıklamayla kullanım için `RUN.bat` yeterlidir (exe yoksa önce llvm-mingw ile derler).
 
 ## CMake
 

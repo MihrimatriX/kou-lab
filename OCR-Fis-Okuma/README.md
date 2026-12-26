@@ -20,10 +20,9 @@ OCR (Optical Character Recognition) teknolojisi kullanarak fiş görsellerinden 
 
 ### Yazılım Gereksinimleri
 
-- **Java**: JDK 8 veya üzeri
-- **Maven**: 3.6 veya üzeri
-- **MySQL**: 5.7 veya üzeri (veya MariaDB)
-- **Tesseract OCR**: Windows için [Tesseract installer](https://github.com/UB-Mannheim/tesseract/wiki) veya Linux için `apt-get install tesseract-ocr`
+- **MySQL**: 5.7 veya üzeri
+- Exe için başka kurulum gerekmez: Java, Tesseract, OpenCV ve dil dosyaları pakete gömülüdür
+- Kaynaktan derlemek için JDK 17 veya üzeri ve Maven 3.6 veya üzeri
 
 ### Sistem Gereksinimleri
 
@@ -45,37 +44,17 @@ cd OCR-Fis-Okuma
 MySQL'i başlatın ve veritabanını oluşturun:
 
 ```bash
-mysql -u root -p < database.sql
+mysql -u root -p < database/schema.sql
 ```
 
-Veya MySQL Workbench veya phpMyAdmin kullanarak `database.sql` dosyasını çalıştırın.
+Betik `Fish` veritabanını, `admin` / `admin123` girişini ve uygulamanın `kou` / `kou_lab` MySQL hesabını oluşturur.
 
-**Varsayılan veritabanı ayarları** (`DB.java` dosyasında):
-- **Host**: localhost
-- **Port**: 3306
-- **Veritabanı**: Fish
-- **Kullanıcı**: root
-- **Şifre**: (boş)
+Bağlantı ayarları programın yanındaki `db.properties` dosyasındadır (`db.host`, `db.port`, `db.name`, `db.user`, `db.password`).
+`OCR_DB_URL`, `OCR_DB_USER`, `OCR_DB_PASSWORD` ortam değişkenleri varsa önceliklidir.
 
-Bu ayarları `src/Tesseract/DB.java` dosyasından değiştirebilirsiniz.
+### 3. Tesseract Dil Dosyaları
 
-### 3. Tesseract OCR Kurulumu
-
-#### Windows
-1. [Tesseract installer](https://github.com/UB-Mannheim/tesseract/wiki)'ı indirin ve kurun
-2. Tesseract'i kurduktan sonra, `Tess4J/tessdata` klasörüne Türkçe dil dosyasını ekleyin:
-   - `tur.traineddata` dosyasını [buradan](https://github.com/tesseract-ocr/tessdata) indirin
-   - `OCR-Fis-Okuma/Tess4J/tessdata/` klasörüne kopyalayın
-
-#### Linux
-```bash
-sudo apt-get install tesseract-ocr tesseract-ocr-tur
-```
-
-#### macOS
-```bash
-brew install tesseract tesseract-lang
-```
+Türkçe ve İngilizce dil dosyaları `tessdata/` klasöründe hazır gelir ([tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast) 4.1.0). Ayrıca Tesseract kurmak gerekmez.
 
 ### 4. Maven Bağımlılıklarını İndirin
 
@@ -87,36 +66,15 @@ mvn dependency:resolve
 
 ### Hızlı Başlangıç
 
-#### Windows:
-```cmd
-build-and-run.bat
+#### Exe (Windows):
+```powershell
+# depo kökünde; çıktı: dist\OCR-Fis-Okuma\OcrFisOkuma.exe
+.\scripts\build-java.ps1 -Project OCR-Fis-Okuma
 ```
 
-#### Linux/macOS:
+#### Kaynaktan:
 ```bash
-chmod +x build-and-run.sh
-./build-and-run.sh
-```
-
-### Manuel Çalıştırma
-
-#### 1. Projeyi Derleyin
-
-```bash
-mvn clean compile
-```
-
-#### 2. Uygulamayı Çalıştırın
-
-```bash
-mvn exec:java -Dexec.mainClass="Tesseract.AnaEkran"
-```
-
-Veya JAR dosyası oluşturup çalıştırın:
-
-```bash
-mvn clean package
-java -jar target/fis-okuma-1.0.0.jar
+mvn compile exec:java
 ```
 
 ### Kullanım Adımları
@@ -141,7 +99,7 @@ java -jar target/fis-okuma-1.0.0.jar
 5. **Veri Yönetimi**
    - **EKLE**: Manuel olarak veri ekleyin
    - **SIL**: Seçili kaydı silin
-   - **ARAMA YAP**: Şirket adı ve tarihe göre arama yapın
+   - **ARAMA YAP**: Şirket adı ve tarihe göre arama yapın (şirket adının bir parçası yeter, tarih tam yazılmalıdır)
 
 ## Proje Yapısı
 
@@ -155,14 +113,12 @@ OCR-Fis-Okuma/
 │       ├── Program.java            # Veritabanı işlemleri
 │       ├── ParseIslem.java         # Metin ayıklama işlemleri
 │       ├── Veri.java               # Veri model sınıfı
-│       ├── DB.java                 # Veritabanı yapılandırması
+│       ├── DB.java                 # db.properties / ortam değişkeni ayarları
 │       └── FisEkleme.java         # Manuel veri ekleme ekranı
-├── Tess4J/
-│   └── tessdata/                   # Tesseract dil dosyaları
-│       ├── eng.traineddata
-│       ├── tur.traineddata        # Türkçe dil desteği (eklemelisiniz)
-│       └── ...
-├── database.sql                    # Veritabanı şeması
+├── tessdata/                       # Tesseract dil dosyaları (tur, eng)
+├── database/schema.sql             # Veritabanı şeması
+├── db.properties                   # Veritabanı bağlantı ayarları
+├── exe.psd1                        # Exe paketleme ayarları
 ├── pom.xml                         # Maven yapılandırması
 ├── run.bat                         # Windows çalıştırma scripti
 ├── build-and-run.bat               # Windows build & run scripti
@@ -177,12 +133,7 @@ OCR-Fis-Okuma/
 **Sorun**: `TesseractException: Tesseract data path not found`
 
 **Çözüm**:
-1. `Tess4J/tessdata` klasörünün varlığını kontrol edin
-2. Türkçe dil dosyasını (`tur.traineddata`) ekleyin
-3. Uygulama otomatik olarak aşağıdaki konumları kontrol eder:
-   - `{proje-dizini}/Tess4J/tessdata`
-   - `{kullanıcı-dizini}/Tess4J/tessdata`
-   - `{proje-dizini}/tessdata`
+1. Programın yanında `tessdata` klasörünün ve içinde `tur.traineddata` ile `eng.traineddata` dosyalarının olduğunu kontrol edin
 
 ### Veritabanı Bağlantı Hatası
 
@@ -190,8 +141,8 @@ OCR-Fis-Okuma/
 
 **Çözüm**:
 1. MySQL servisinin çalıştığından emin olun
-2. `src/Tesseract/DB.java` dosyasındaki bağlantı bilgilerini kontrol edin
-3. Veritabanının oluşturulduğundan emin olun: `mysql -u root -p < database.sql`
+2. `db.properties` dosyasındaki bağlantı bilgilerini kontrol edin
+3. Veritabanının oluşturulduğundan emin olun: `mysql -u root -p < database/schema.sql`
 
 ### OpenCV Native Library Hatası
 
@@ -217,15 +168,7 @@ mvn dependency:resolve
 
 ### Veritabanı Ayarları
 
-`src/Tesseract/DB.java` dosyasını düzenleyerek veritabanı bağlantı bilgilerini değiştirebilirsiniz:
-
-```java
-public static final String kullanici_adi = "root";
-public static final String parola = "";
-public static final String db_ismi = "Fish";
-public static final String host = "localhost";
-public static final int port = 3306;
-```
+`db.properties` dosyasını düzenleyin; derleme gerekmez.
 
 ### Tesseract Dil Ayarları
 
@@ -245,4 +188,4 @@ tesseract.setLanguage("eng");
 - İlk çalıştırmada Maven tüm bağımlılıkları indirecektir (birkaç dakika sürebilir)
 - OCR işlemi görsel kalitesine bağlı olarak farklı sonuçlar verebilir
 - Veritabanı şifresini güvenlik için değiştirmeniz önerilir
-- Tesseract Türkçe dil desteği için `tur.traineddata` dosyası gereklidir
+- Giriş şifreleri PBKDF2 özeti olarak saklanır; eski düz metin kayıtlar ilk girişte özetle değiştirilir

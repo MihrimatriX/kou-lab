@@ -7,11 +7,13 @@
             <TextField fx:id="searchField" promptText="Tarif Adı Göre Ara"/>
             <Button text="Ara" onAction="#searchRecipe"/>
             <Button text="Yenile" onAction="#refreshPage"/>
+            <Button text="Tarifi Düzenle" onAction="#editRecipe"/>
+            <Button text="Tarifi Sil" onAction="#deleteRecipe"/>
         </HBox>
     </top>
 
     <center>
-        <TabPane>
+        <TabPane fx:id="tabPane">
 
             <Tab text="Tarif Listesi" closable="false">
                 <TableView fx:id="recipeTable" onMouseClicked="#handleTableClick">
@@ -27,7 +29,7 @@
                 </TableView>
             </Tab>
 
-            <Tab text="Tarif Ekle" closable="false">
+            <Tab fx:id="recipeFormTab" text="Tarif Ekle" closable="false">
                 <GridPane>
                     <Label text="Tarif Adı" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
                     <TextField fx:id="recipeNameField" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
@@ -47,7 +49,10 @@
                     <Label text="Miktar" GridPane.columnIndex="0" GridPane.rowIndex="6"/>
                     <TextField fx:id="ingredientAmountField" GridPane.columnIndex="1" GridPane.rowIndex="6"/>
 
-                    <Button text="Malzemeyi Tarife Ekle" onAction="#addIngredientToRecipe" GridPane.columnIndex="1" GridPane.rowIndex="7"/>
+                    <HBox spacing="10" GridPane.columnIndex="1" GridPane.rowIndex="7">
+                        <Button text="Malzemeyi Tarife Ekle" onAction="#addIngredientToRecipe"/>
+                        <Button text="Malzemeyi Tariften Çıkar" onAction="#removeIngredientFromRecipe"/>
+                    </HBox>
                     <TableView fx:id="recipeIngredientTable" GridPane.columnIndex="1" GridPane.rowIndex="8">
                         <columns>
                             <TableColumn text="Malzeme Adı" fx:id="ingredientNameColumn"/>
@@ -59,7 +64,10 @@
                     <Button text="Malzeme Ekle" onAction="#addIngredient" GridPane.columnIndex="0"
                             GridPane.rowIndex="4"/>
 
-                    <Button text="Tarifi Kaydet" onAction="#saveRecipe" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+                    <HBox spacing="10" GridPane.columnIndex="1" GridPane.rowIndex="4">
+                        <Button fx:id="saveRecipeButton" text="Tarifi Kaydet" onAction="#saveRecipe"/>
+                        <Button fx:id="cancelEditButton" text="Vazgeç" onAction="#cancelEdit" visible="false" managed="false"/>
+                    </HBox>
                 </GridPane>
             </Tab>
 

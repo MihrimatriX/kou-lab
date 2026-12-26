@@ -4,9 +4,9 @@ Modern React Native (Expo) ve TypeScript ile geliştirilmiş haber uygulaması.
 
 ## Özellikler
 
-- ✅ Modern Expo SDK 51
+- ✅ Expo SDK 58
 - ✅ TypeScript desteği
-- ✅ React Navigation v6
+- ✅ React Navigation v7
 - ✅ Kategori filtreleme (Gündem, Spor, Eğitim, Ekonomi)
 - ✅ Haber detay görüntüleme
 - ✅ Beğeni/Beğenmeme özelliği
@@ -17,22 +17,9 @@ Modern React Native (Expo) ve TypeScript ile geliştirilmiş haber uygulaması.
 
 ## Kurulum
 
-### 0. Android SDK Kurulumu (Development Build için)
+### 0. APK Üretmek İçin
 
-Eğer `npm run android` komutunu kullanacaksanız, Android SDK kurulumu gereklidir.
-
-#### Hızlı Kurulum (Otomatik)
-
-PowerShell'i **Yönetici olarak** açın ve şu komutu çalıştırın:
-
-```powershell
-cd "Mobil - React Native"
-.\setup-android-env.ps1
-```
-
-Detaylı kurulum rehberi için `ANDROID_SETUP.md` dosyasına bakın.
-
-**Not:** Expo Go kullanıyorsanız Android SDK kurulumuna gerek yoktur. Sadece `npm start` komutu yeterlidir.
+Depo kökünden `scripts\build-mobile.ps1 -Project Mobil-Haber-Uygulamasi` çalıştırın; Android SDK ve Node.js 22.13+ gerekir. Çıktı: `dist\Mobil-Haber-Uygulamasi\HaberUygulamasi.apk`
 
 ### 1. Bağımlılıkları Yükleyin
 
@@ -43,39 +30,23 @@ npm install
 
 ### 2. API URL'ini Yapılandırın
 
-`src/config/api.ts` dosyasındaki `API_BASE_URL` değişkenini kendi sunucu IP adresiniz ile güncelleyin:
-
-```typescript
-export const API_BASE_URL = __DEV__
-  ? 'http://192.168.1.100/haber' // Kendi IP adresinizi yazın
-  : 'https://your-server.com/haber';
-```
+`.env.example` dosyasını `.env` adıyla kopyalayıp `EXPO_PUBLIC_API_URL` değerini kendi sunucu adresinizle değiştirin (emülatör için varsayılan `http://10.0.2.2:8000`). Adres derlemede uygulamaya gömülür.
 
 ### 3. PHP Backend'i Çalıştırın
 
-`Web Servis-Haber Ekleme - PHP` klasöründeki PHP dosyalarını bir web sunucusunda (Apache/Nginx) çalıştırın ve veritabanını yapılandırın.
+Üst klasörde `docker compose up -d --build` ya da `Web Servis-Haber Ekleme - PHP` klasöründe `.\baslat.ps1`. Ayrıntı: `../KURULUM.md`
 
 ### 4. Uygulamayı Çalıştırın
 
-#### Expo Go ile (Önerilen)
+#### Expo Go ile
 
 ```bash
-npm start
+npx expo start --go
 ```
 
-Ardından:
-- Android için: Expo Go uygulamasını telefonunuza indirin ve QR kodu tarayın
-- iOS için: Camera uygulaması ile QR kodu tarayın
+Expo Go uygulamasıyla QR kodu tarayın.
 
-#### Development Build ile
-
-```bash
-# Android
-npm run android
-
-# iOS (sadece macOS)
-npm run ios
-```
+**Not:** Buradaki `android` klasörü Expo öncesinden kalmadır ve kullanılmaz. APK için derleme betiğini kullanın.
 
 ## Proje Yapısı
 
@@ -89,6 +60,8 @@ Mobil - React Native/
 │   └── types/           # TypeScript tip tanımlamaları
 ├── App.tsx              # Ana uygulama bileşeni
 ├── app.json             # Expo yapılandırması
+├── app.config.js        # Ağ güvenliği (izin verilen HTTP sunucusu) ve NDK ayarı
+├── .env.example         # Sunucu adresi örneği
 ├── package.json         # Bağımlılıklar
 └── tsconfig.json        # TypeScript yapılandırması
 ```
@@ -113,10 +86,10 @@ Mobil - React Native/
 Uygulama şu PHP endpoint'lerini kullanır:
 
 - `GET /json.php?json` - Tüm haberleri getir
-- `GET /json.php?notification` - Yeni haber bildirimi kontrolü
-- `GET /json.php?view&id={id}` - Görüntülenme sayısını artır
-- `GET /json.php?like&id={id}` - Beğeni sayısını artır
-- `GET /json.php?dislike&id={id}` - Beğenmeme sayısını artır
+- `POST /json.php?notification` - Yeni haber bildirimi kontrolü
+- `POST /json.php?view&id={id}` - Görüntülenme sayısını artır
+- `POST /json.php?like&id={id}` - Beğeni sayısını artır
+- `POST /json.php?dislike&id={id}` - Beğenmeme sayısını artır
 
 ## Sorun Giderme
 
@@ -126,7 +99,7 @@ Uygulama şu PHP endpoint'lerini kullanır:
 - Windows Firewall'un PHP sunucusuna erişime izin verdiğinden emin olun
 
 ### Bildirimler Çalışmıyor
-- Expo Go kullanıyorsanız, bildirimler için development build gerekebilir
+- Bildirim iznini verin (Android 13+); Expo Go desteklemeyebilir, APK ile deneyin
 - `expo-notifications` paketinin yüklü olduğundan emin olun
 
 ### Android SDK Hataları
@@ -141,8 +114,8 @@ Uygulama şu PHP endpoint'lerini kullanır:
 
 ## Teknolojiler
 
-- **Expo**: ~51.0.0
-- **React Native**: 0.74.5
-- **React Navigation**: v6
-- **TypeScript**: 5.3.3
+- **Expo**: 58.1.5
+- **React Native**: 0.88.2
+- **React Navigation**: v7
+- **TypeScript**: 6.0.3
 - **Expo Notifications**: Bildirim desteği

@@ -1,0 +1,23 @@
+@{
+    ViewBag.Title = "API Yardım";
+}
+
+<h2>API Yardım</h2>
+
+<p>Gövdeler ve yanıtlar JSON biçimindedir. "Yalnızca bu bilgisayar" yazan işlemler ağdan yapılamaz (403).</p>
+<table class="table">
+    <tr>
+        <th>İstek</th>
+        <th>Açıklama</th>
+        <th>Erişim</th>
+    </tr>
+    <tr><td>POST api/Kullanici/giris</td><td>KullaniciAdi, Kullanicisifre ile giriş: 200 veya 401</td><td>Herkes</td></tr>
+    <tr><td>POST api/Kullanici</td><td>Kayıt (KullaniciAdi, Kullanicisifre): 201, ad alınmışsa 409</td><td>Herkes</td></tr>
+    <tr><td>GET api/Kullanici</td><td>Kullanıcılar (KullaniciID, KullaniciAdi)</td><td>Herkes</td></tr>
+    <tr><td>GET api/Kullanici/{KullaniciAdi}</td><td>Tek kullanıcı</td><td>Herkes</td></tr>
+    <tr><td>PUT, DELETE api/Kullanici/{KullaniciAdi}</td><td>Şifre değiştirme, silme</td><td>Yalnızca bu bilgisayar</td></tr>
+    <tr><td>GET api/Kampanya</td><td>Kampanyalar</td><td>Herkes</td></tr>
+    <tr><td>GET api/Kampanya/{FirmaID}</td><td>Tek kampanya</td><td>Herkes</td></tr>
+    <tr><td>POST api/Kampanya</td><td>Kampanya ekleme</td><td>Yalnızca bu bilgisayar</td></tr>
+    <tr><td>PUT, DELETE api/Kampanya/{FirmaID}</td><td>Güncelleme, silme</td><td>Yalnızca bu bilgisayar</td></tr>
+</table>

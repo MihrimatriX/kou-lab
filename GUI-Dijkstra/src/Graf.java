@@ -105,6 +105,10 @@ public class Graf {
             kenars.remove(kenar);
         }
         dugums.remove(dugum);
+        if (dugum == kaynak)
+            kaynak = null;
+        if (dugum == hedef)
+            hedef = null;
     }
 
     public void temizle() { // Ekrani bos konuma getirir

@@ -1,5 +1,4 @@
 #include "bitmap_image.hpp"
-#include <conio.h>
 #include <cstdlib>
 #include <graphics.h>
 #include <stdio.h>
@@ -22,6 +21,12 @@ unsigned char green;
 unsigned char blue;
 
 void karsilamaekrani() {
+  // Resim yoksa bos ekranda 5 saniye bekleme
+  FILE *resim = fopen("karsilamaekrani.bmp", "rb");
+  if (resim == NULL) {
+    return;
+  }
+  fclose(resim);
   readimagefile("karsilamaekrani.bmp", 0, 0, 900, 600);
   Sleep(5000);
   cleardevice();
@@ -270,103 +275,108 @@ void kaydet_format_bmp() {
   outtextxy(570, 5, "KAYDETME ISLEMI BASLATILIYOR.BEKLEYINIZ");
   bitmap_image image(900, 500);
   FILE *dosya = fopen("ekrangoruntusu.txt", "w");
+  if (dosya == NULL) {
+    outtextxy(570, 5, "KAYIT DOSYASI ACILAMADI              ");
+    return;
+  }
 
   for (unsigned int x = 0; x < 900; x++) {
     for (unsigned int y = 100; y < 600; y++) {
+      const int piksel = getpixel(x, y);
       if (y > 99) {
-        fprintf(dosya, "%d\n", getpixel(x, y));
+        fprintf(dosya, "%d\n", piksel);
       }
-      if (getpixel(x, y) == WHITE) {
+      if (piksel == WHITE) {
         rgb_t col;
         col.blue = 255;
         col.red = 255;
         col.green = 255;
         image.set_pixel(x, y - 100, col.red, col.green, col.blue);
-      } else if (getpixel(x, y) == YELLOW) {
+      } else if (piksel == YELLOW) {
         rgb_t col;
         col.red = 255;
         col.green = 255;
         col.blue = 0;
         image.set_pixel(x, y - 100, col.red, col.green, col.blue);
-      } else if (getpixel(x, y) == RED) {
+      } else if (piksel == RED) {
         rgb_t col;
         col.red = 255;
         col.green = 0;
         col.blue = 0;
         image.set_pixel(x, y - 100, col.red, col.green, col.blue);
-      } else if (getpixel(x, y) == BLUE) {
+      } else if (piksel == BLUE) {
         rgb_t col;
         col.red = 0;
         col.green = 0;
         col.blue = 255;
         image.set_pixel(x, y - 100, col.red, col.green, col.blue);
-      } else if (getpixel(x, y) == BROWN) {
+      } else if (piksel == BROWN) {
         rgb_t col;
         col.red = 165;
         col.green = 42;
         col.blue = 42;
         image.set_pixel(x, y - 100, col.red, col.green, col.blue);
-      } else if (getpixel(x, y) == CYAN) {
+      } else if (piksel == CYAN) {
         rgb_t col;
         col.red = 0;
         col.green = 255;
         col.blue = 255;
         image.set_pixel(x, y - 100, col.red, col.green, col.blue);
-      } else if (getpixel(x, y) == GREEN) {
+      } else if (piksel == GREEN) {
         rgb_t col;
         col.red = 0;
         col.green = 128;
         col.blue = 0;
         image.set_pixel(x, y - 100, col.red, col.green, col.blue);
-      } else if (getpixel(x, y) == LIGHTCYAN) {
+      } else if (piksel == LIGHTCYAN) {
         rgb_t col;
         col.red = 172;
         col.green = 255;
         col.blue = 252;
         image.set_pixel(x, y - 100, col.red, col.green, col.blue);
-      } else if (getpixel(x, y) == LIGHTGREEN) {
+      } else if (piksel == LIGHTGREEN) {
         rgb_t col;
         col.red = 150;
         col.green = 249;
         col.blue = 123;
         image.set_pixel(x, y - 100, col.red, col.green, col.blue);
-      } else if (getpixel(x, y) == LIGHTRED) {
+      } else if (piksel == LIGHTRED) {
         rgb_t col;
         col.red = 255;
         col.green = 71;
         col.blue = 76;
         image.set_pixel(x, y - 100, col.red, col.green, col.blue);
-      } else if (getpixel(x, y) == LIGHTBLUE) {
+      } else if (piksel == LIGHTBLUE) {
         rgb_t col;
         col.red = 149;
         col.green = 208;
         col.blue = 252;
         image.set_pixel(x, y - 100, col.red, col.green, col.blue);
-      } else if (getpixel(x, y) == DARKGRAY) {
+      } else if (piksel == DARKGRAY) {
         rgb_t col;
         col.red = 169;
         col.green = 169;
         col.blue = 169;
         image.set_pixel(x, y - 100, col.red, col.green, col.blue);
-      } else if (getpixel(x, y) == LIGHTGRAY) {
+      } else if (piksel == LIGHTGRAY) {
         rgb_t col;
         col.red = 211;
         col.green = 211;
         col.blue = 211;
         image.set_pixel(x, y - 100, col.red, col.green, col.blue);
-      } else if (getpixel(x, y) == MAGENTA) {
+      } else if (piksel == MAGENTA) {
         rgb_t col;
         col.red = 255;
         col.green = 0;
         col.blue = 255;
         image.set_pixel(x, y - 100, col.red, col.green, col.blue);
-      } else if (getpixel(x, y) == LIGHTMAGENTA) {
+      } else if (piksel == LIGHTMAGENTA) {
         rgb_t col;
         col.red = 255;
         col.green = 128;
         col.blue = 255;
         image.set_pixel(x, y - 100, col.red, col.green, col.blue);
-      } else if (getpixel(x, y) == BLACK) {
+      } else if (piksel == BLACK) {
         rgb_t col;
         col.red = 0;
         col.green = 0;
@@ -387,10 +397,15 @@ void yukle() {
   outtextxy(570, 5, "YUKLEME YAPILIYOR BEKLEYINIZ");
 
   FILE *dosya = fopen("ekrangoruntusu.txt", "r");
+  if (dosya == NULL) {
+    setcolor(WHITE);
+    outtextxy(570, 5, "KAYITLI CIZIM BULUNAMADI     ");
+    return;
+  }
   int renk, i = 0, j = 0;
 
-  while (!feof(dosya)) {
-    fscanf(dosya, "%d", &renk);
+  // Bozuk ya da fazla uzun dosyada dur: cizim alani 900x500
+  while (i < 900 && fscanf(dosya, "%d", &renk) == 1) {
     putpixel(i, j + 100, renk);
     j++;
     j = j % 500;
@@ -413,6 +428,7 @@ int main() {
   arkaplan();
 
   while (1) {
+    delay(1); // bos dongu islemciyi %100 kullanmasin
     if (ismouseclick(WM_LBUTTONDBLCLK) && mousey() < 100) {
       if (mousey() > 30 && mousex() < 100) {
         kaydet_format_bmp();
@@ -462,8 +478,8 @@ int main() {
                  mousey() < 65) {
         setcolor(yazirengi);
         cizgikalinligi++;
-        char str[3];
-        sprintf(str, "CIZGI KALINLIGI=%d", cizgikalinligi);
+        char str[40];
+        snprintf(str, sizeof(str), "CIZGI KALINLIGI=%d", cizgikalinligi);
         setlinestyle(0, 0, cizgikalinligi);
         outtextxy(570, 5, str);
         setcolor(renk);
@@ -473,9 +489,11 @@ int main() {
       } else if (mousey() > 65 && mousex() > 800 && mousex() < 900 &&
                  mousey() < 100) {
         setcolor(yazirengi);
-        cizgikalinligi--;
-        char str[3];
-        sprintf(str, "CIZGI KALINLIGI=%d", cizgikalinligi);
+        if (cizgikalinligi > 1) {
+          cizgikalinligi--;
+        }
+        char str[40];
+        snprintf(str, sizeof(str), "CIZGI KALINLIGI=%d", cizgikalinligi);
         setlinestyle(0, 0, cizgikalinligi);
         outtextxy(570, 5, str);
         setcolor(renk);

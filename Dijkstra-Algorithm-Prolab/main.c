@@ -5,11 +5,22 @@
 
 #ifdef _WIN32
 #include <windows.h>
+#include <conio.h>
 /* Windows konsolu varsayilan CP437/1254 iken UTF-8 kaynakli printf bozulur. */
 static void console_utf8_init(void)
 {
     SetConsoleOutputCP(65001);
     SetConsoleCP(65001);
+}
+/* Cift tiklamayla acildiysa pencere hemen kapanmasin. */
+static void pause_if_own_console(void)
+{
+    DWORD pid;
+    if (GetConsoleProcessList(&pid, 1) == 1) {
+        printf("\nKapatmak için bir tuşa basın...");
+        fflush(stdout);
+        _getch();
+    }
 }
 #else
 #include <locale.h>
@@ -17,10 +28,11 @@ static void console_utf8_init(void)
 {
     setlocale(LC_ALL, "");
 }
+static void pause_if_own_console(void) {}
 #endif
 
 #define INF INT_MAX
-#define MAX_CITY_NAME_LEN 20
+#define MAX_CITY_NAME_LEN 64
 #define MAX_CITIES 50
 
 // Yapılar
@@ -47,6 +59,7 @@ static void freeGraph(Graph *graph);
 static int getValidCityCode(const CityData *cityData, const char *prompt);
 static void printMenu(void);
 static int getUserChoice(void);
+static void clearInput(void);
 
 // String ters çevirme fonksiyonu
 static void reverseString(char *s) {
@@ -130,9 +143,9 @@ static int dijkstra(const Graph *graph, int source, int target, const CityData *
         // Komşuları güncelle
         for (int v = 1; v < n; v++) {
             if (!visited[v] && graph->adjacencyMatrix[u][v] != INF) {
-                int alt = distance[u] + graph->adjacencyMatrix[u][v];
+                long long alt = (long long)distance[u] + graph->adjacencyMatrix[u][v];
                 if (alt < distance[v]) {
-                    distance[v] = alt;
+                    distance[v] = (int)alt;
                     previous[v] = u;
                 }
             }
@@ -145,7 +158,7 @@ static int dijkstra(const Graph *graph, int source, int target, const CityData *
     int current = target;
     
     while (current != -1) {
-        path[pathIndex++] = current + 65;
+        path[pathIndex++] = (char)(current + 65);
         current = previous[current];
     }
     path[pathIndex] = '\0';
@@ -204,9 +217,9 @@ static void dijkstraAll(const Graph *graph, int source, const CityData *cityData
         
         for (int v = 1; v < n; v++) {
             if (!visited[v] && graph->adjacencyMatrix[u][v] != INF) {
-                int alt = distance[u] + graph->adjacencyMatrix[u][v];
+                long long alt = (long long)distance[u] + graph->adjacencyMatrix[u][v];
                 if (alt < distance[v]) {
-                    distance[v] = alt;
+                    distance[v] = (int)alt;
                     previous[v] = u;
                 }
             }
@@ -226,7 +239,7 @@ static void dijkstraAll(const Graph *graph, int source, const CityData *cityData
                 int current = i;
                 
                 while (current != -1) {
-                    path[pathIndex++] = current + 65;
+                    path[pathIndex++] = (char)(current + 65);
                     current = previous[current];
                 }
                 path[pathIndex] = '\0';
@@ -255,8 +268,8 @@ static int loadCityData(CityData *cityData, const char *filename) {
     int maxCode = 0;
     
     // İlk geçiş: maksimum kodu bul
-    while (fscanf(file, "%s", buffer) != EOF) {
-        char *cityName = strtok(buffer, "-");
+    while (fscanf(file, "%254s", buffer) == 1) {
+        strtok(buffer, "-");
         char *codeStr = strtok(NULL, "-");
         if (codeStr) {
             int code = atoi(codeStr);
@@ -264,8 +277,15 @@ static int loadCityData(CityData *cityData, const char *filename) {
         }
     }
     
+    // Yol dizisi MAX_CITIES elemanlı: son eleman '\0' için ayrılır
+    if (maxCode < 1 || maxCode >= MAX_CITIES) {
+        printf("Şehir kodları 1-%d arasında olmalı: %s\n", MAX_CITIES - 1, filename);
+        fclose(file);
+        return -1;
+    }
+    
     cityData->cityCount = maxCode;
-    cityData->cityNames = (char**)malloc((maxCode + 1) * sizeof(char*));
+    cityData->cityNames = (char**)calloc(maxCode + 1, sizeof(char*));
     
     if (!cityData->cityNames) {
         printf("Bellek hatası!\n");
@@ -274,7 +294,7 @@ static int loadCityData(CityData *cityData, const char *filename) {
     }
     
     for (int i = 0; i <= maxCode; i++) {
-        cityData->cityNames[i] = (char*)malloc(MAX_CITY_NAME_LEN * sizeof(char));
+        cityData->cityNames[i] = (char*)calloc(MAX_CITY_NAME_LEN, sizeof(char));
         if (!cityData->cityNames[i]) {
             printf("Bellek hatası!\n");
             fclose(file);
@@ -285,12 +305,14 @@ static int loadCityData(CityData *cityData, const char *filename) {
     rewind(file);
     
     // İkinci geçiş: verileri yükle
-    while (fscanf(file, "%s", buffer) != EOF) {
+    while (fscanf(file, "%254s", buffer) == 1) {
         char *cityName = strtok(buffer, "-");
         char *codeStr = strtok(NULL, "-");
         if (codeStr) {
             int code = atoi(codeStr);
-            strcpy(cityData->cityNames[code], cityName);
+            if (code >= 1 && code <= maxCode) {
+                snprintf(cityData->cityNames[code], MAX_CITY_NAME_LEN, "%s", cityName);
+            }
         }
     }
     
@@ -308,7 +330,7 @@ static int loadDistances(Graph *graph, const CityData *cityData, const char *fil
     
     int n = cityData->cityCount + 1;
     graph->cityCount = cityData->cityCount;
-    graph->adjacencyMatrix = (int**)malloc(n * sizeof(int*));
+    graph->adjacencyMatrix = (int**)calloc(n, sizeof(int*));
     
     if (!graph->adjacencyMatrix) {
         printf("Bellek hatası!\n");
@@ -330,7 +352,7 @@ static int loadDistances(Graph *graph, const CityData *cityData, const char *fil
     }
     
     char buffer[255];
-    while (fscanf(file, "%s", buffer) != EOF) {
+    while (fscanf(file, "%254s", buffer) == 1) {
         char *city1 = strtok(buffer, "-");
         char *city2 = strtok(NULL, "-");
         char *distanceStr = strtok(NULL, "-");
@@ -340,7 +362,7 @@ static int loadDistances(Graph *graph, const CityData *cityData, const char *fil
             int code2 = findCityCode(city2, cityData);
             int distance = atoi(distanceStr);
             
-            if (code1 > 0 && code2 > 0) {
+            if (code1 > 0 && code2 > 0 && distance >= 0) {
                 graph->adjacencyMatrix[code1][code2] = distance;
                 graph->adjacencyMatrix[code2][code1] = distance;
             }
@@ -372,12 +394,13 @@ static void freeGraph(Graph *graph) {
 
 // Geçerli şehir kodu alma
 static int getValidCityCode(const CityData *cityData, const char *prompt) {
-    int code;
+    int code = 0;
     do {
         printf("%s (1-%d): ", prompt, cityData->cityCount);
         if (scanf("%d", &code) != 1) {
             printf("Geçersiz giriş! Lütfen bir sayı girin.\n");
-            while (getchar() != '\n'); // Girdi bufferını temizle
+            clearInput();
+            code = 0;
             continue;
         }
         if (code < 1 || code > cityData->cityCount) {
@@ -396,11 +419,19 @@ static void printMenu(void) {
     printf("Seçiminiz: ");
 }
 
+// Girdi bufferını temizle; girdi bittiyse (EOF) sonsuz döngüye girmeden çık
+static void clearInput(void) {
+    int c;
+    while ((c = getchar()) != '\n') {
+        if (c == EOF) exit(0);
+    }
+}
+
 // Kullanıcı seçimi alma
 static int getUserChoice(void) {
     int choice;
     if (scanf("%d", &choice) != 1) {
-        while (getchar() != '\n'); // Girdi bufferını temizle
+        clearInput();
         return -1;
     }
     return choice;
@@ -418,11 +449,15 @@ int main(void) {
     
     // Veri dosyalarını yükle
     if (loadCityData(&cityData, "sehir kod.txt") == -1) {
+        freeCityData(&cityData);
+        pause_if_own_console();
         return -1;
     }
     
     if (loadDistances(&graph, &cityData, "sehir mesafe.txt") == -1) {
         freeCityData(&cityData);
+        freeGraph(&graph);
+        pause_if_own_console();
         return -1;
     }
     

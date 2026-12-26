@@ -12,7 +12,8 @@ Q-Learning algoritması kullanarak labirentte hedefe ulaşan bir yapay zeka ajan
 
 ## Gereksinimler
 
-- Python 3.8 veya üzeri
+- `RUN.bat` / hazır exe için gerekmez (`dist\Maze-Q-Learning\labirent.exe`)
+- Kaynaktan çalıştırmak için Python 3.12 veya üzeri (exe 3.15 ile paketlenir)
 - NumPy
 - Pyglet
 - Matplotlib
@@ -29,11 +30,6 @@ cd Maze-Q-Learning
 pip install -r requirements.txt
 ```
 
-veya manuel olarak:
-```bash
-pip install numpy pyglet matplotlib
-```
-
 ## Kullanım
 
 ### Ana Uygulamayı Çalıştırma
@@ -45,7 +41,7 @@ python Maze_Training.py
 ### Uygulama Akışı
 
 1. **Labirent Oluşturma**:
-   - Genişlik ve yükseklik değerlerini girin (örn: 13x13)
+   - Genişlik ve yükseklik değerlerini girin (5-45 arası, örn: 13x13)
    - Tema seçin (Classic, Retro, Fiery, Argonzo)
    - "Labirent Oluştur" butonuna tıklayın
 

@@ -4,6 +4,8 @@ import java.sql.SQLException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import javafx.scene.control.Alert;
+
 public class DbConnection
 {
     public Connection Connect()
@@ -14,15 +16,22 @@ public class DbConnection
 
         try
         {
-            Class.forName("com.mysql.jdbc.Driver");
             Connection conn = DriverManager.getConnection(url, user, pswd);
             return conn;
         }
-        catch (ClassNotFoundException | SQLException e)
+        catch (SQLException e)
         {
             Logger.getLogger(DbConnection.class.getName()).log(Level.SEVERE, null, e);
-            e.printStackTrace();
         }
         return null;
+    }
+
+    public static void baglantiUyarisi()
+    {
+        Alert yok = new Alert(Alert.AlertType.WARNING);
+        yok.setTitle(" UYARI ");
+        yok.setHeaderText("Bağlantı hatası");
+        yok.setContentText("Veritabanına bağlanılamadı. MySQL'in çalıştığını ve db.properties ayarlarını kontrol edin.");
+        yok.showAndWait();
     }
 }

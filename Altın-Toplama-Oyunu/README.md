@@ -21,10 +21,20 @@ Oyun **Swing penceresi** ile çalışır (`GameSettingsDrawer` → **Başla** �
 
 ## Gereksinimler
 
-- Java 8 veya üzeri
+- JDK 17 veya üzeri
 - Maven 3.x (opsiyonel, manuel derleme için)
 
 ## Kurulum ve Çalıştırma
+
+### Windows exe
+
+`RUN.bat` hazır `dist\Altın-Toplama-Oyunu\AltinToplamaOyunu.exe` dosyasını açar, yoksa önce üretir. Elle üretmek için depo kökünde:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build-java.ps1 -Project Altın-Toplama-Oyunu
+```
+
+Java çalışma ortamı pakete dahildir; başka bilgisayara taşırken `dist\Altın-Toplama-Oyunu` klasörünün tamamını kopyalayın. Hareket logları exe'nin çalıştığı klasöre yazılır.
 
 ### Maven ile (Önerilen)
 

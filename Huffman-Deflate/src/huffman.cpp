@@ -50,8 +50,9 @@ void storeCodes(struct huffmanNode* root, string str,map<char,string> *p)
     if (root==NULL)
         return;
 
-    if (root->karakter != -1)
-        (*p)[root->karakter]=str;
+    // Yaprak kontrolü çocuklara göre: karakter -1 (0xFF) metinde de geçebilir
+    if (root->left == NULL && root->right == NULL)
+        (*p)[root->karakter]=str.empty() ? "0" : str;
 
     storeCodes(root->left, str + "0",p);
     storeCodes(root->right, str + "1",p);
@@ -61,30 +62,43 @@ string huffmancompress(string metin,map<char,string> table)
 {
     string gonderi = "";
 
-    for (int i = 0; i < metin.size(); i++)
+    for (size_t i = 0; i < metin.size(); i++)
     {
             gonderi+=table[metin[i]];
     }
     return gonderi;
 }
 
+static void agaci_sil(struct huffmanNode* root)
+{
+    if (root==NULL)
+        return;
+    agaci_sil(root->left);
+    agaci_sil(root->right);
+    delete root;
+}
+
 void huffmannodeolusturucu(map<char,string> *p,map<char,int> tablo)
 {
-    vector<huffmanNode*> *a = new vector<huffmanNode*>;
+    if (tablo.empty())
+        return;
+
+    vector<huffmanNode*> a;
 
     for (const auto& x : tablo)
     {
-        *a = node_olustur((*a),x.second,x.first);
+        a = node_olustur(a,x.second,x.first);
     }
-      *a = node_yapilandirici((*a));
-      storeCodes(a->at(0),"",p);
+    a = node_yapilandirici(a);
+    storeCodes(a.at(0),"",p);
+    agaci_sil(a.at(0));
 }
 
 map<char,int> frekansbulucu(string metin)
 {
     map<char,int> a;
 
-    for (int i = 0; i < metin.size(); i++)
+    for (size_t i = 0; i < metin.size(); i++)
     {
        a[(metin[i])]+=1;
     }

@@ -33,9 +33,15 @@ public class starWarsProject extends JFrame {
         return starWarsProject.chr;
     }
 
+    /*dosyayi once calisma klasorunde, yoksa verilen alt klasorde arar (proje kokunden ve exe klasorunden calismasi icin)*/
+    static File dosya(String ad, String altKlasor) {
+        File f = new File(ad);
+        return f.exists() ? f : new File(altKlasor, ad);
+    }
+
     public static void main(String[] args) throws IOException {
         Scanner input = new Scanner(System.in);
-        File harita = new File("harita.txt");
+        File harita = dosya("harita.txt", "src");
         int row = 0, i, j = 0;
         byte stormtrooperNum = 0, darthVaderNum = 0, kyloRenNum = 0;
         int[][] map = new int[11][14];
@@ -52,7 +58,7 @@ public class starWarsProject extends JFrame {
 
         try {
             reader = new BufferedReader(new FileReader(harita));
-            forMap = new FileReader("harita.txt");
+            forMap = new FileReader(harita);
         } catch (FileNotFoundException ex) {
             Logger.getLogger(starWarsProject.class.getName()).log(Level.SEVERE, null, ex);
         }
@@ -227,14 +233,14 @@ public class starWarsProject extends JFrame {
         // Find shortest path from source (0, 0) to
         // destination (7, 5)
         //chr.get(0).shortestPath(map, 0, 12, 4, 6);
+        graphic.choosenCharacter = gamerchr;
+        /*kullanicinin sectigi iyi karakter Graphic classina atandi (cizim bunu kullandigi icin pencere acilmadan once)*/
         screen.add(graphic);
         screen.setVisible(true);
         /*JFramemin gozukmesi icin girilmis bir komut*/
         screen.setResizable(true);
         /*Pencere boyutu degistirilebilir nitelikte olmasi icin yazildi*/
 
-        graphic.choosenCharacter = gamerchr;
-        /*kullanicinin sectigi iyi karakter Graphic classina atandi*/
         for(i=0;i<chr.size()-1;i++)
         {
         	chr.get(i).shortestPath(map, chr.get(i).location.getMatrixRow(),chr.get(i).location.getMatrixCol(), chr.get(chr.size() - 1).getLocation().matrixRow, chr.get(chr.size() - 1).getLocation().matrixCol);

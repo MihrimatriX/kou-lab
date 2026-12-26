@@ -2,48 +2,40 @@ namespace SahanaKutuphane.Models
 {
     using System;
     using System.Linq;
-    using Microsoft.EntityFrameworkCore;
+    using Microsoft.Extensions.Configuration;
 
     public static class KutuphaneDbSeed
     {
-        public static void EnsureCreatedAndSeed(KutuphaneDB db)
+        public static void EnsureCreatedAndSeed(KutuphaneDB db, IConfiguration ayarlar)
         {
-            db.Database.EnsureCreated();
-
-            if (db.Kitap.Any())
+            // Tablolar ilk kez oluşturulduysa örnek kayıtlar eklenir.
+            if (!db.Database.EnsureCreated())
             {
                 return;
             }
 
-            var kitap = new Kitap
+            db.Kitap.Add(new Kitap
             {
                 KitapAd = "Örnek Kitap",
                 KitapISBN = "9780000000000",
-                KitapResimURL = "~/Uploads/Kitaplar/placeholder.txt",
+                KitapResimURL = "~/Content/AdminLayout/img/ornek-kitap.png",
                 KitapAciklama = "Yerel SQLite veritabanı örnek kaydı",
                 AlmaTarih = null,
-                GetirmeTarih = DateTime.UtcNow.Date,
+                GetirmeTarih = DateTime.Today,
                 Kullanımda = 0
-            };
-            db.Kitap.Add(kitap);
-            db.SaveChanges();
+            });
 
+            var hesap = ayarlar.GetSection("IlkHesaplar");
             var uye = new Uye
             {
-                UyeAd = "uye",
-                UyeSifre = "123",
-                CezaliKitap = null,
-                UyeFoto = null,
-                KitapId = kitap.KitapId
+                UyeAd = hesap["UyeAd"] ?? "uye",
+                UyeSifre = Sifreleme.Ozetle(hesap["UyeSifre"] ?? "123")
             };
-            db.Uye.Add(uye);
-            db.SaveChanges();
-
             db.Admin.Add(new Admin
             {
-                AdminAd = "admin",
-                AdminSifre = "123",
-                UyeId = uye.UyeId
+                AdminAd = hesap["AdminAd"] ?? "admin",
+                AdminSifre = Sifreleme.Ozetle(hesap["AdminSifre"] ?? "123"),
+                Uye = uye
             });
             db.SaveChanges();
         }

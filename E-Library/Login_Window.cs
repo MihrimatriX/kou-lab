@@ -8,15 +8,12 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-using MySql.Data;
-using MySql.Data.MySqlClient;
+using MySqlConnector;
 
 namespace ELibrary
 {
     public partial class Login_Window : Form
     {
-        string constring = $"datasource=127.0.0.1;port=3306;username=root;password=;database=prolab;";
-
         public Login_Window()
         {
             InitializeComponent();
@@ -64,12 +61,33 @@ namespace ELibrary
 
         private void button1_Click(object sender, EventArgs e)
         {
+            try
+            {
+                string kayitliSifre;
+                using (MySqlConnection baglanti = Baglanti.Olustur())
+                using (MySqlCommand komut = baglanti.CreateCommand())
+                {
+                    baglanti.Open();
+                    komut.CommandText = "SELECT sifre FROM kullanicilar WHERE isim = @isim LIMIT 1";
+                    komut.Parameters.AddWithValue("@isim", UserID_box.Text);
+                    kayitliSifre = komut.ExecuteScalar() as string;
+                }
 
-            //*************           SİL          **************      
+                if (!Sifreleme.Dogrula(Password_Box.Text, kayitliSifre))
+                {
+                    MessageBox.Show("Kullanıcı adı veya şifre hatalı !");
+                    return;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(Baglanti.HataMetni(ex));
+                return;
+            }
+
             Application_Window AW = new Application_Window();
             this.Hide();
             AW.Show();
-            //*************           SİL          **************
         }
 
         private void label2_Click(object sender, EventArgs e)

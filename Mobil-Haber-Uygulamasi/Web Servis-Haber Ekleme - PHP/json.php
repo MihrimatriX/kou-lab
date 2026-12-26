@@ -2,6 +2,33 @@
 
 	include 'dbConfig.php';
 	$connect = OpenCon();
+	header('Content-Type: application/json; charset=UTF-8');
+	header('X-Content-Type-Options: nosniff');
+
+	// Sayaçları değiştiren istekler yalnızca POST ile yapılır; bağlantı önizlemesi ya da
+	// arama motoru gibi GET istekleri beğeni/görüntülenme eklemesin
+	function PostZorunlu()
+	{
+		if($_SERVER['REQUEST_METHOD'] !== 'POST') {
+			http_response_code(405);
+			header('Allow: POST');
+			die('{"hata": "Bu istek POST ile yapılmalıdır"}');
+		}
+	}
+
+	// Verilen sayaç sorgusunu istekteki id ile çalıştırır
+	function SayacArtir($connect, $sql)
+	{
+		PostZorunlu();
+		$id = filter_var($_GET['id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+		if($id === false) {
+			http_response_code(400);
+			die('{"hata": "Geçersiz id"}');
+		}
+		$sorgu = $connect->prepare($sql);
+		$sorgu->bind_param('i', $id);
+		$sorgu->execute();
+	}
 
 	// Eger gelen index parametresinin degeri 1 ise json verileri isteniyor
 	if(isset($_GET['json']))
@@ -14,75 +41,30 @@
 			$json_array[] = $satir;
 		  }
 
-		echo json_encode($json_array,JSON_UNESCAPED_UNICODE); //Verileri Json ile encode ediyoruz
+		echo json_encode($json_array, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE); //Verileri Json ile encode ediyoruz
 	}
 
 	else if(isset($_GET['view']) && isset($_GET['id']))
 	{
-		$id = preg_replace("#[^0-9]#", '', $_GET['id']);
-		$sql="SELECT * FROM haber WHERE id=".$id;
-		$result = mysqli_query($connect, $sql);
-		
-		while ( $satir = mysqli_fetch_assoc($result))  { 
-			$view = $satir['Goruntulenme'];
-		  }
-		
-		$view++;
-		$sql = "UPDATE haber SET Goruntulenme=".$view." WHERE id=".$id;
-		mysqli_query($connect, $sql);
-
+		SayacArtir($connect, 'UPDATE haber SET Goruntulenme = Goruntulenme + 1 WHERE id = ?');
 	}
 
 	else if(isset($_GET['like']) && isset($_GET['id']))
 	{
-		$id = preg_replace("#[^0-9]#", '', $_GET['id']);
-		$sql="SELECT * FROM haber WHERE id=".$id;
-		$result = mysqli_query($connect, $sql);
-		
-		while ( $satir = mysqli_fetch_assoc($result))  { 
-			$like = $satir['Begenme'];
-		  }
-		
-		$like++;
-		$sql = "UPDATE haber SET Begenme=".$like." WHERE id=".$id;
-		mysqli_query($connect, $sql);
-		$sql = "UPDATE haber SET ButonKontrol= 1 WHERE id=".$id;
-		mysqli_query($connect, $sql);
-
+		SayacArtir($connect, 'UPDATE haber SET Begenme = Begenme + 1, ButonKontrol = 1 WHERE id = ?');
 	}
 
 	else if(isset($_GET['dislike']) && isset($_GET['id']))
 	{
-		$id = preg_replace("#[^0-9]#", '', $_GET['id']);
-		$sql="SELECT * FROM haber WHERE id=".$id; //Tüm haberlerin dönmesi için gerekli sql kodu
-		$result = mysqli_query($connect, $sql);
-		
-		while ( $satir = mysqli_fetch_assoc($result))  { 
-			$dislike = $satir['Begenmeme'];
-		  }
-		
-		$dislike++;
-		$sql = "UPDATE haber SET Begenmeme=".$dislike." WHERE id=".$id;
-		mysqli_query($connect, $sql);
-		$sql = "UPDATE haber SET ButonKontrol= 1 WHERE id=".$id;
-		mysqli_query($connect, $sql);
-
+		SayacArtir($connect, 'UPDATE haber SET Begenmeme = Begenmeme + 1, ButonKontrol = 1 WHERE id = ?');
 	}
 
 	else if(isset($_GET['notification']))
 	{	
-		$id;
-		$sql="SELECT * FROM haber WHERE BildirimKontrol=0"; //Tüm haberlerin dönmesi için gerekli sql kodu
-		$result = mysqli_query($connect, $sql);
-		
-		while ( $satir = mysqli_fetch_assoc($result))  { 
-			$id = $satir['id'];
-		  }
-		
-		$sql = "UPDATE haber SET BildirimKontrol=1 WHERE id=".$id;
-		echo "{\n\"bildirim\": \"true\"\n}";
-
-		mysqli_query($connect, $sql);
+		PostZorunlu();
+		//Bildirimi gönderilmemiş son haberi "gönderildi" yapar; böyle bir haber yoksa bildirim olmaz
+		mysqli_query($connect, 'UPDATE haber SET BildirimKontrol = 1 WHERE BildirimKontrol = 0 ORDER BY id DESC LIMIT 1');
+		echo json_encode(['bildirim' => mysqli_affected_rows($connect) > 0 ? 'true' : 'false']);
 	}
 
 

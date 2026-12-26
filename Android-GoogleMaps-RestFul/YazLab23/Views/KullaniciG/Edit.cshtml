@@ -18,8 +18,7 @@
         <div class="form-group">
             @Html.LabelFor(model => model.KullaniciID, htmlAttributes: new { @class = "control-label col-md-2" })
             <div class="col-md-10">
-                @Html.EditorFor(model => model.KullaniciID, new { htmlAttributes = new { @class = "form-control" } })
-                @Html.ValidationMessageFor(model => model.KullaniciID, "", new { @class = "text-danger" })
+                <p class="form-control-static">@Html.DisplayFor(model => model.KullaniciID)</p>
             </div>
         </div>
 
@@ -28,7 +27,7 @@
         <div class="form-group">
             @Html.LabelFor(model => model.Kullanicisifre, htmlAttributes: new { @class = "control-label col-md-2" })
             <div class="col-md-10">
-                @Html.EditorFor(model => model.Kullanicisifre, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.PasswordFor(model => model.Kullanicisifre, new { @class = "form-control", autocomplete = "new-password" })
                 @Html.ValidationMessageFor(model => model.Kullanicisifre, "", new { @class = "text-danger" })
             </div>
         </div>
@@ -44,7 +43,3 @@
 <div>
     @Html.ActionLink("Back to List", "Index")
 </div>
-
-@section Scripts {
-    @Scripts.Render("~/bundles/jqueryval")
-}

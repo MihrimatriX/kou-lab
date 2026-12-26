@@ -3,7 +3,7 @@ $ErrorActionPreference = "Stop"
 . "$PSScriptRoot\set-java-maven-env.ps1"
 $repoRoot = Split-Path -Parent $PSScriptRoot
 if (-not (Get-Command mvn -ErrorAction SilentlyContinue)) {
-    throw "mvn bulunamadi. Calistirin: powershell -File scripts/bootstrap-maven.ps1"
+    throw "mvn bulunamadi. Calistirin: powershell -File scripts/bootstrap-tools.ps1"
 }
 $fail = @()
 Get-ChildItem -Path $repoRoot -Recurse -Filter pom.xml -File | ForEach-Object {

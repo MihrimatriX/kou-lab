@@ -1,3 +1,8 @@
+// windows.h, "using namespace std" iceren basliklardan once gelmeli (std::byte cakismasi)
+#ifdef _WIN32
+#include <windows.h>
+#include <conio.h>
+#endif
 #include <iostream>
 #include <fstream>
 #include <vector>
@@ -15,7 +20,7 @@ using namespace std;
 
 string readFile(string path);
 
-int main(int argc, char* argv[])
+int calistir(int argc, char* argv[])
 {
     string inputPath = "input.txt";
     string outputPath = "output.txt";
@@ -46,6 +51,23 @@ int main(int argc, char* argv[])
     }
     
     return 0;
+}
+
+int main(int argc, char* argv[])
+{
+#ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8);
+#endif
+    int sonuc = calistir(argc, argv);
+#ifdef _WIN32
+    // Çift tıklamayla açıldıysa mesajlar okunmadan pencere kapanmasın
+    DWORD pid;
+    if (GetConsoleProcessList(&pid, 1) == 1) {
+        cout << "\nKapatmak için bir tuşa basın..." << flush;
+        _getch();
+    }
+#endif
+    return sonuc;
 }
 
 string readFile(string path)

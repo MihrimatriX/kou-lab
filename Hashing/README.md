@@ -4,9 +4,12 @@
 
 ## Dosyalar
 - `*ayrikTasma*.txt`, `*lineerYoklama*.txt`: Deney sonuçları
-- `kütüphane/`: BGI kütüphaneleri
+- `prolab_optimized.cpp`: Konsol sürümü
+- `prolab.cpp`: Sonunda BGI ile çubuk grafik çizen ilk sürüm (`graphics.h` kaynakları `../Prolab1-Kavsak` içinde)
 
 ## Derleme
-```bash
-g++ -O2 -o hashing "prolab2 final.cpp"  # örnek
+`RUN.bat` ile ya da:
+```powershell
+powershell -ExecutionPolicy Bypass -File ..\scripts\build-native.ps1 -Project Hashing
 ```
+Çıktı: `dist\Hashing\hashing.exe` (konsol) ve `hashing_grafik.exe` (grafikli).

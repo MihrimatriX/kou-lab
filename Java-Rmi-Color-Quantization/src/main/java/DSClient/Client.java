@@ -15,6 +15,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.io.ObjectInputFilter;
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
@@ -27,6 +28,7 @@ public class Client {
             "32","64","128","256"};
 
     public Client() {
+        initComponents();
         upload.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 JFileChooser jFileChooser = new JFileChooser(FileSystemView.getFileSystemView());
@@ -59,7 +61,23 @@ public class Client {
         });
     }
 
+    /**
+     * Arayüzü kurar. Client.form yalnızca IntelliJ derleyicisiyle koda dönüştüğü için
+     * bileşenler burada oluşturulur (Maven derlemesinde null kalıyorlardı).
+     */
+    private void initComponents() {
+        mainPanel = new JPanel(new GridLayout(1, 1));
+        upload = new JButton("Upload");
+        Dimension size = upload.getPreferredSize();
+        upload.setPreferredSize(new Dimension(Math.max(50, size.width), Math.max(50, size.height)));
+        mainPanel.add(upload);
+    }
+
     public static void main(String[] args) throws IOException {
+        // Sunucudan gelen nesnelerde yalnızca RMI'nin ihtiyaç duyduğu sınıflara izin ver
+        ObjectInputFilter.Config.setSerialFilter(ObjectInputFilter.Config.createFilter(
+                "maxdepth=20;java.lang.*;java.lang.reflect.*;java.util.*;java.io.*;java.rmi.**;sun.rmi.**;jdk.proxy*;"
+                        + "javax.imageio.*;DSOctreeServer.*;DSMedianCutServer.*;!*"));
         JFrame jFrame = new JFrame("App");
         jFrame.setContentPane(new Client().mainPanel);
         jFrame.setLocationRelativeTo(null);
@@ -131,7 +149,8 @@ public class Client {
             // BufferedImage'i byte array'e çevir
             byte[] imageBytes;
             try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-                ImageIO.write(sourceImage, "jpg", baos);
+                // JPEG saydamlık desteklemez; PNG/GIF dosyaları da yazılabilsin
+                ImageIO.write(toRgb(sourceImage), "jpg", baos);
                 imageBytes = baos.toByteArray();
             }
 
@@ -169,6 +188,17 @@ public class Client {
             System.err.println("Exception: " + e.getMessage());
             e.printStackTrace();
         }
+    }
+
+    /**
+     * Resmi saydamlık içermeyen RGB biçimine çevirir
+     */
+    private static BufferedImage toRgb(BufferedImage src) {
+        BufferedImage dest = new BufferedImage(src.getWidth(), src.getHeight(), BufferedImage.TYPE_INT_RGB);
+        Graphics2D graphics2D = dest.createGraphics();
+        graphics2D.drawImage(src, 0, 0, Color.WHITE, null);
+        graphics2D.dispose();
+        return dest;
     }
 
     /**

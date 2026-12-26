@@ -5,9 +5,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-using MySql.Data;
-using MySql.Data.MySqlClient;
-
 namespace ELibrary
 {
     public class Program
@@ -17,6 +14,8 @@ namespace ELibrary
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            // .NET'in yeni varsayılan yazı tipi (Segoe UI 9) form ölçülerini büyütür; tasarımdaki yazı tipi korunur.
+            Application.SetDefaultFont(new System.Drawing.Font("Microsoft Sans Serif", 8.25F));
             Application.Run(new Login_Window());
         }
     }

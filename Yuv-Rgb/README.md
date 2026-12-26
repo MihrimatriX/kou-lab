@@ -9,17 +9,17 @@ YUV ham video dosyasını **ITU-R BT.601** ile RGB’ye çevirip her kareyi **BM
 
 ## Çalıştırma (en kolay)
 
-`RUN.bat` dosyasına çift tıklayın: derler, ardından çözünürlük ve format sorar. İsterseniz `.yuv` dosyasını `RUN.bat` üzerine sürükleyip bırakın; yalnızca genişlik / yükseklik / format ve çıkış klasörü sorulur.
+`RUN.bat` dosyasına çift tıklayın: `dist\Yuv-Rgb\yuv_rgb_cli.exe` açılır (yoksa önce derlenir) ve dosya, çözünürlük, format sorulur. İsterseniz `.yuv` dosyasını exe'nin üzerine sürükleyip bırakın; yalnızca genişlik / yükseklik / format ve çıkış klasörü sorulur.
 
 ## Gereksinim
 
-- Windows: **Visual Studio** (C++ iş yükü) — `compile-cli-msvc.bat` `cl.exe` kullanır  
-- İsteğe bağlı: **CMake** ile `CMakeLists.txt`
+- `RUN.bat` için kurulum gerekmez (derleyici `.tools` altına iner)
+- İsteğe bağlı: **Visual Studio** ile `compile-cli-msvc.bat` veya **CMake** ile `CMakeLists.txt`
 
 ## Komut satırı
 
 ```
-build-msvc\yuv_rgb_cli.exe <dosya.yuv> <genişlik> <yükseklik> <format> [çıkış_klasörü]
+yuv_rgb_cli.exe <dosya.yuv> <genişlik> <yükseklik> <format> [çıkış_klasörü]
 ```
 
 - `format`: `0` = 4:4:4, `1` = 4:2:2, `2` = 4:2:0  
@@ -32,7 +32,7 @@ build-msvc\yuv_rgb_cli.exe <dosya.yuv> <genişlik> <yükseklik> <format> [çık�
 | `main.cpp` | Giriş noktası, BMP yazımı |
 | `YuvToRgbCore.cpp` / `.h` | YUV okuma ve dönüşüm |
 | `compile-cli-msvc.bat` | MSVC ile derleme |
-| `RUN.bat` | Derle + etkileşimli çalıştır |
+| `RUN.bat` | Hazır exe'yi açar, yoksa derler |
 | `CMakeLists.txt` | CMake hedefi `yuv_rgb_cli` |
 
 ## Teknik (BT.601)

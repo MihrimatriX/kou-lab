@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.Queue;
+import java.util.StringJoiner;
 
 import org.graphstream.graph.Edge;
 import org.graphstream.graph.Graph;
@@ -28,7 +29,7 @@ public class MinCut {
         boolean[] visited = new boolean[rGraph.length]; 
            
         
-        // Bir kuyruk olu�turulup, baslangic noktasi kuyruga eklendi
+        // Bir kuyruk oluşturulup, baslangic noktasi kuyruga eklendi
         Queue<Integer> q = new LinkedList<Integer>(); 
         q.add(s); 
         visited[s] = true; 
@@ -71,8 +72,9 @@ public class MinCut {
      * @param graph Grafın kapasite matrisi
      * @param s Kaynak düğüm
      * @param t Hedef düğüm
+     * @return Minimum kesit kenarları ("0-1, 2-3" biçiminde)
      */
-    public void minCutMethod(int[][] graph, int s, int t) { 
+    public String minCutMethod(int[][] graph, int s, int t) { 
         int[][] rGraph = new int[graph.length][graph.length];  
         
         // Residual graph oluştur
@@ -103,13 +105,14 @@ public class MinCut {
         dfs(rGraph, s, isVisited); 
           
         // Minimum kesit kenarlarını işaretle
-        markMinCutEdges(graph, isVisited); 
+        return markMinCutEdges(graph, isVisited); 
     }
     
     /**
      * Minimum kesit kenarlarını görsel olarak işaretler
      */
-    private void markMinCutEdges(int[][] graph, boolean[] isVisited) {
+    private String markMinCutEdges(int[][] graph, boolean[] isVisited) {
+        StringJoiner edges = new StringJoiner(", ");
         Graph graphInstance = FirstPageController.getGraph();
         ArrayList<EdgeInfo> edgeList = FirstPageController.getEdgeList();
         
@@ -117,17 +120,19 @@ public class MinCut {
             for (int j = 0; j < graph.length; j++) { 
                 if (graph[i][j] > 0 && isVisited[i] && !isVisited[j]) { 
                     System.out.println(i + " - " + j);
+                    edges.add(i + "-" + j);
                     updateEdgeStyle(graphInstance, edgeList, i, j, Constants.COLOR_EDGE_MIN_CUT);
                 } 
             } 
         }
+        return edges.toString();
     }
     
     /**
      * Kenar stilini günceller
      */
     private void updateEdgeStyle(Graph graph, ArrayList<EdgeInfo> edgeList, int from, int to, String color) {
-        Iterator<Edge> edgeIterator = graph.getEdgeIterator();
+        Iterator<Edge> edgeIterator = graph.edges().iterator();
         while (edgeIterator.hasNext()) {
             Edge edge = edgeIterator.next();
             int id = edge.getIndex();

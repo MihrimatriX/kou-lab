@@ -26,6 +26,11 @@ public class RegisterController {
 			return;
 		}
 		
+		if( !Database.isConnected() ) {
+			new ErrorMessage(Database.CONNECTION_ERROR);
+			return;
+		}
+		
 		UserRegisterModel user = new UserRegisterModel(username.getText(), password.getText(), address.getText(), age.getText());
 		int userId = Database.createUser(user);
 		if(userId == -1) {

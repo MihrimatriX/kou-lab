@@ -1,7 +1,3 @@
 #!/bin/bash
-echo "Running Gezgin Zeplin Application..."
-
-# Set JavaFX path (adjust this path according to your system)
-JAVAFX_PATH="/usr/share/openjfx/lib"
-
-java --module-path "$JAVAFX_PATH" --add-modules javafx.controls,javafx.fxml -cp out gui.MainObject
+# JDK 25 ve Maven gerekir; JavaFX, Maven ile iner.
+cd "$(dirname "$0")" && mvn -q compile javafx:run

@@ -546,7 +546,7 @@ void setlinestyle( int linestyle, unsigned upattern, int thickness )
 
 // The user calls this function to create a brush with a pattern they create
 //
-void setfillpattern( char *upattern, int color )
+void setfillpattern( const char *upattern, int color )
 {
     WindowData* pWndData = BGI__GetWindowDataPtr( );
     HBITMAP hBitmap;

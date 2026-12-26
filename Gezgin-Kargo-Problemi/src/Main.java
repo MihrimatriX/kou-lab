@@ -2,9 +2,11 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import javax.swing.JOptionPane;
 
 public class Main {
 	public static void main(String[] args) throws IOException {
@@ -28,10 +30,13 @@ public class Main {
 			if (!cityF.exists())
 				System.err
 						.println("HATA: res_sehirler.txt dosyasi bulunamadi. Aranan konum: " + cityF.getAbsolutePath());
+			JOptionPane.showMessageDialog(null,
+					"res_mesafeler.txt veya res_sehirler.txt bulunamadı.\nAranan klasör: " + projectRoot, "Hata",
+					JOptionPane.ERROR_MESSAGE);
 			return;
 		}
 
-		BufferedReader costsReader = new BufferedReader(new FileReader(costF));
+		BufferedReader costsReader = new BufferedReader(new FileReader(costF, StandardCharsets.UTF_8));
 		String line = costsReader.readLine();
 
 		HashMap<HashSet<Integer>, Integer> costs = new HashMap<>();
@@ -58,7 +63,7 @@ public class Main {
 
 		ArrayList<City> citiesArrayList = new ArrayList<>();
 
-		BufferedReader citiesReader = new BufferedReader(new FileReader(cityF));
+		BufferedReader citiesReader = new BufferedReader(new FileReader(cityF, StandardCharsets.UTF_8));
 		line = citiesReader.readLine();
 		while (line != null) {
 			String[] pairs = line.split(" ");

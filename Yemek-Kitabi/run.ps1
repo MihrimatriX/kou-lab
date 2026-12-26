@@ -7,7 +7,7 @@ try {
     $javaVersion = java -version 2>&1 | Select-String "version"
     Write-Host "Java Versiyonu: $javaVersion" -ForegroundColor Yellow
 } catch {
-    Write-Host "HATA: Java bulunamadi! Java 17 veya uzeri yukleyin." -ForegroundColor Red
+    Write-Host "HATA: Java bulunamadi! JDK 25 veya uzeri yukleyin." -ForegroundColor Red
     Read-Host "Devam etmek icin bir tusa basin"
     exit 1
 }
@@ -15,16 +15,16 @@ try {
 # JAVA_HOME ayarla (eğer tanımlı değilse)
 if (-not $env:JAVA_HOME) {
     $possibleJavaPaths = @(
-        "C:\Program Files\Java\jdk-17",
-        "C:\Program Files\Java\jdk-17.0.5",
-        "C:\Program Files\Eclipse Adoptium\jdk-17.0.5-hotspot",
-        "C:\Program Files\OpenJDK\jdk-17"
+        "$PSScriptRoot\..\.tools\jdk-25",
+        "$env:ProgramFiles\Java\jdk-25",
+        "$env:ProgramFiles\Eclipse Adoptium\jdk-25*",
+        "$env:ProgramFiles\OpenJDK\jdk-25"
     )
     
     foreach ($path in $possibleJavaPaths) {
         if (Test-Path $path) {
-            $env:JAVA_HOME = $path
-            Write-Host "JAVA_HOME ayarlandi: $path" -ForegroundColor Yellow
+            $env:JAVA_HOME = (Resolve-Path $path)[0].Path
+            Write-Host "JAVA_HOME ayarlandi: $env:JAVA_HOME" -ForegroundColor Yellow
             break
         }
     }

@@ -1,20 +1,24 @@
 package com.yavuzozguven.yazlab23;
 
 import android.content.Intent;
-import android.os.AsyncTask;
-import android.support.v7.app.AppCompatActivity;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.RelativeLayout;
 import android.widget.Toast;
 
-import java.util.ArrayList;
+import androidx.appcompat.app.AppCompatActivity;
+
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class LoginActivity extends AppCompatActivity {
 
-    ArrayList<Kullanicilar> kullanicilar = new ArrayList<Kullanicilar>();
+    private final ExecutorService arkaPlan = Executors.newSingleThreadExecutor();
+    private final Handler arayuz = new Handler(Looper.getMainLooper());
     EditText gelenAd;
     EditText gelenSifre;
     RelativeLayout rl;
@@ -48,7 +52,9 @@ public class LoginActivity extends AppCompatActivity {
         login.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                new getUsers(apiBase()).execute();
+                String ad = gelenAd.getText().toString().trim();
+                String sifre = gelenSifre.getText().toString().trim();
+                girisYap(ad, sifre);
             }
         });
 
@@ -57,106 +63,111 @@ public class LoginActivity extends AppCompatActivity {
             public void onClick(View v) {
                 String ad = gelenAd.getText().toString().trim();
                 String sifre = gelenSifre.getText().toString().trim();
-                new postUsers(apiBase(), ad, sifre).execute();
+                kaydol(ad, sifre);
             }
         });
     }
 
-    class getUsers extends AsyncTask<Void, Void, Void> {
-        private final String apiBase;
-
-        getUsers(String apiBase) {
-            this.apiBase = apiBase;
-        }
-
-        @Override
-        protected Void doInBackground(Void... voids) {
-            HttpHandler httpHandler = new HttpHandler();
-            kullanicilar = httpHandler.makeServiceCallKullanici(apiBase + "/api/Kullanici");
-            return null;
-        }
-
-        @Override
-        protected void onPostExecute(Void aVoid) {
-            String ad = gelenAd.getText().toString().trim();
-            String sifre = gelenSifre.getText().toString().trim();
-            int cntrl = 0;
-            for (int i = 0; i < kullanicilar.size(); i++) {
-                if (kullanicilar.get(i).getKullaniciAd().equals(ad)) {
-                    if (kullanicilar.get(i).getKullaniciSifre().equals(sifre)) {
-                        cntrl = 1;
-                        rl.setVisibility(View.VISIBLE);
-                        rl2.setVisibility(View.INVISIBLE);
-                        konumal.setOnClickListener(new View.OnClickListener() {
-                            @Override
-                            public void onClick(View v) {
-                                Intent intent = new Intent(getBaseContext(), MapsActivity.class);
-                                intent.putExtra("x_eksen", eksen_x.getText().toString());
-                                intent.putExtra("y_eksen", eksen_y.getText().toString());
-                                intent.putExtra("esik", esik.getText().toString());
-                                startActivity(intent);
-                            }
-                        });
-                    }
-                }
-            }
-            if (cntrl == 0) {
-                if (kullanicilar.isEmpty()) {
-                    Toast.makeText(getApplicationContext(),
-                            "Sunucuya baglanilamadi. API calisiyor mu? (api_base_url / IIS Express)",
-                            Toast.LENGTH_LONG).show();
-                } else {
-                    Toast.makeText(getApplicationContext(), "Basarisiz Giris", Toast.LENGTH_SHORT).show();
-                }
-            }
-            super.onPostExecute(aVoid);
-        }
+    @Override
+    protected void onDestroy() {
+        arkaPlan.shutdown();
+        super.onDestroy();
     }
 
     /**
-     * Kayit: once kullanici listesi cekilir, JSON POST ile Web API'ye uyumlu kayit.
+     * Giris: ad ve sifre sunucuda dogrulanir; kullanici listesi telefona indirilmez.
      */
-    class postUsers extends AsyncTask<Void, Void, String> {
-        private final String apiBase;
-        private final String ad;
-        private final String sifre;
-
-        postUsers(String apiBase, String ad, String sifre) {
-            this.apiBase = apiBase;
-            this.ad = ad;
-            this.sifre = sifre;
+    private void girisYap(final String ad, final String sifre) {
+        if (ad.isEmpty() || sifre.isEmpty()) {
+            Toast.makeText(this, "Kullanici adi ve sifre gerekli", Toast.LENGTH_SHORT).show();
+            return;
         }
-
-        @Override
-        protected String doInBackground(Void... voids) {
-            if (ad.isEmpty() || sifre.isEmpty()) {
-                return "empty";
+        final String url = apiBase() + "/api/Kullanici/giris";
+        arkaPlan.execute(new Runnable() {
+            @Override
+            public void run() {
+                final int kod = new HttpHandler().postKullaniciJson(url, ad, sifre);
+                arayuz.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        girisSonucu(kod);
+                    }
+                });
             }
-            HttpHandler h = new HttpHandler();
-            String url = apiBase + "/api/Kullanici";
-            ArrayList<Kullanicilar> list = h.makeServiceCallKullanici(url);
-            for (int i = 0; i < list.size(); i++) {
-                if (list.get(i).getKullaniciAd().equals(ad)) {
-                    return "exists";
+        });
+    }
+
+    private void girisSonucu(int kod) {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+        if (kod >= 200 && kod < 300) {
+            rl.setVisibility(View.VISIBLE);
+            rl2.setVisibility(View.INVISIBLE);
+            konumal.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Intent intent = new Intent(getBaseContext(), MapsActivity.class);
+                    intent.putExtra("x_eksen", eksen_x.getText().toString());
+                    intent.putExtra("y_eksen", eksen_y.getText().toString());
+                    intent.putExtra("esik", esik.getText().toString());
+                    startActivity(intent);
                 }
-            }
-            if (h.postKullaniciJson(url, ad, sifre)) {
-                return "ok";
-            }
-            return "fail";
+            });
+        } else if (kod == 400 || kod == 401) {
+            Toast.makeText(getApplicationContext(), "Basarisiz Giris", Toast.LENGTH_SHORT).show();
+        } else if (kod == 429) {
+            cokDenemeUyarisi();
+        } else if (kod > 0) {
+            Toast.makeText(getApplicationContext(), "Sunucu hatasi (HTTP " + kod + ")", Toast.LENGTH_LONG).show();
+        } else {
+            Toast.makeText(getApplicationContext(),
+                    "Sunucuya baglanilamadi. API calisiyor mu? (api_base_url)",
+                    Toast.LENGTH_LONG).show();
         }
+    }
 
-        @Override
-        protected void onPostExecute(String result) {
-            if ("empty".equals(result)) {
-                Toast.makeText(LoginActivity.this, "Kullanici adi ve sifre gerekli", Toast.LENGTH_SHORT).show();
-            } else if ("exists".equals(result)) {
-                Toast.makeText(LoginActivity.this, "Bu kullanici adi zaten var", Toast.LENGTH_SHORT).show();
-            } else if ("ok".equals(result)) {
-                Toast.makeText(LoginActivity.this, "Basariyla kaydolundu", Toast.LENGTH_SHORT).show();
-            } else {
-                Toast.makeText(LoginActivity.this, "Kayit basarisiz (API / ag kontrol)", Toast.LENGTH_LONG).show();
+    /** Sunucu ayni adresten dakikada 10 giris/kayit denemesine izin verir. */
+    private void cokDenemeUyarisi() {
+        Toast.makeText(getApplicationContext(),
+                "Cok fazla deneme yapildi. Bir dakika sonra tekrar deneyin.", Toast.LENGTH_LONG).show();
+    }
+
+    /**
+     * Kayit: JSON POST; kullanici adi alinmissa sunucu 409 doner.
+     */
+    private void kaydol(final String ad, final String sifre) {
+        if (ad.isEmpty() || sifre.isEmpty()) {
+            Toast.makeText(this, "Kullanici adi ve sifre gerekli", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final String url = apiBase() + "/api/Kullanici";
+        arkaPlan.execute(new Runnable() {
+            @Override
+            public void run() {
+                final int kod = new HttpHandler().postKullaniciJson(url, ad, sifre);
+                arayuz.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        kayitSonucu(kod);
+                    }
+                });
             }
+        });
+    }
+
+    private void kayitSonucu(int kod) {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+        if (kod == 409) {
+            Toast.makeText(LoginActivity.this, "Bu kullanici adi zaten var", Toast.LENGTH_SHORT).show();
+        } else if (kod >= 200 && kod < 300) {
+            Toast.makeText(LoginActivity.this, "Basariyla kaydolundu", Toast.LENGTH_SHORT).show();
+        } else if (kod == 429) {
+            cokDenemeUyarisi();
+        } else {
+            Toast.makeText(LoginActivity.this, "Kayit basarisiz (API / ag kontrol)", Toast.LENGTH_LONG).show();
         }
     }
 }

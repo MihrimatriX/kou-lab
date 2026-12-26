@@ -1,18 +1,19 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.Entity;
-using System.Linq;
-using System.Net;
-using System.Web;
-using System.Web.Mvc;
+﻿using System.Linq;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using YazLab23.Models;
 
 namespace YazLab23.Controllers
 {
+    [YalnizYerel]
     public class KampanyaGController : Controller
     {
-        private YazLab23Entities3 db = new YazLab23Entities3();
+        private readonly YazLab23Entities3 db;
+
+        public KampanyaGController(YazLab23Entities3 db)
+        {
+            this.db = db;
+        }
 
         // GET: KampanyaG
         public ActionResult Index()
@@ -23,16 +24,7 @@ namespace YazLab23.Controllers
         // GET: KampanyaG/Details/5
         public ActionResult Details(int? id)
         {
-            if (id == null)
-            {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
-            }
-            Kampanya kampanya = db.Kampanya.Find(id);
-            if (kampanya == null)
-            {
-                return HttpNotFound();
-            }
-            return View(kampanya);
+            return KampanyaGoster(id);
         }
 
         // GET: KampanyaG/Create
@@ -42,11 +34,10 @@ namespace YazLab23.Controllers
         }
 
         // POST: KampanyaG/Create
-        // Aşırı gönderim saldırılarından korunmak için, lütfen bağlamak istediğiniz belirli özellikleri etkinleştirin, 
-        // daha fazla bilgi için https://go.microsoft.com/fwlink/?LinkId=317598 sayfasına bakın.
+        // Aşırı gönderim saldırılarından korunmak için yalnızca aşağıdaki özellikler bağlanır.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Create([Bind(Include = "FirmaID,FirmaAdi,FirmaLokasyonX,FirmaLokasyonY,KampanyaIcerik,KampanyaSuresi,KampanyaTarih,Tur")] Kampanya kampanya)
+        public ActionResult Create([Bind("FirmaAdi,FirmaLokasyonX,FirmaLokasyonY,KampanyaIcerik,KampanyaSuresi,KampanyaTarih,Tur")] Kampanya kampanya)
         {
             if (ModelState.IsValid)
             {
@@ -61,27 +52,20 @@ namespace YazLab23.Controllers
         // GET: KampanyaG/Edit/5
         public ActionResult Edit(int? id)
         {
-            if (id == null)
-            {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
-            }
-            Kampanya kampanya = db.Kampanya.Find(id);
-            if (kampanya == null)
-            {
-                return HttpNotFound();
-            }
-            return View(kampanya);
+            return KampanyaGoster(id);
         }
 
         // POST: KampanyaG/Edit/5
-        // Aşırı gönderim saldırılarından korunmak için, lütfen bağlamak istediğiniz belirli özellikleri etkinleştirin, 
-        // daha fazla bilgi için https://go.microsoft.com/fwlink/?LinkId=317598 sayfasına bakın.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit([Bind(Include = "FirmaID,FirmaAdi,FirmaLokasyonX,FirmaLokasyonY,KampanyaIcerik,KampanyaSuresi,KampanyaTarih,Tur")] Kampanya kampanya)
+        public ActionResult Edit([Bind("FirmaID,FirmaAdi,FirmaLokasyonX,FirmaLokasyonY,KampanyaIcerik,KampanyaSuresi,KampanyaTarih,Tur")] Kampanya kampanya)
         {
             if (ModelState.IsValid)
             {
+                if (!db.Kampanya.Any(e => e.FirmaID == kampanya.FirmaID))
+                {
+                    return NotFound();
+                }
                 db.Entry(kampanya).State = EntityState.Modified;
                 db.SaveChanges();
                 return RedirectToAction("Index");
@@ -92,16 +76,7 @@ namespace YazLab23.Controllers
         // GET: KampanyaG/Delete/5
         public ActionResult Delete(int? id)
         {
-            if (id == null)
-            {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
-            }
-            Kampanya kampanya = db.Kampanya.Find(id);
-            if (kampanya == null)
-            {
-                return HttpNotFound();
-            }
-            return View(kampanya);
+            return KampanyaGoster(id);
         }
 
         // POST: KampanyaG/Delete/5
@@ -110,18 +85,27 @@ namespace YazLab23.Controllers
         public ActionResult DeleteConfirmed(int id)
         {
             Kampanya kampanya = db.Kampanya.Find(id);
+            if (kampanya == null)
+            {
+                return NotFound();
+            }
             db.Kampanya.Remove(kampanya);
             db.SaveChanges();
             return RedirectToAction("Index");
         }
 
-        protected override void Dispose(bool disposing)
+        private ActionResult KampanyaGoster(int? id)
         {
-            if (disposing)
+            if (id == null)
             {
-                db.Dispose();
+                return BadRequest();
             }
-            base.Dispose(disposing);
+            Kampanya kampanya = db.Kampanya.Find(id);
+            if (kampanya == null)
+            {
+                return NotFound();
+            }
+            return View(kampanya);
         }
     }
 }

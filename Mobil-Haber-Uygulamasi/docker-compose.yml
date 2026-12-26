@@ -1,0 +1,41 @@
+# Haber servisi: Apache + PHP + MySQL. Yalnızca bu bilgisayardan erişilir (127.0.0.1).
+#   docker compose up -d --build    ->  http://127.0.0.1:8000/giris.php
+#   docker compose exec web php parola-ayarla.php admin    (admin parolasını değiştirir)
+#   docker compose down -v          (veritabanıyla birlikte siler)
+services:
+  web:
+    build:
+      dockerfile_inline: |
+        FROM php:8.6.1-apache
+        RUN docker-php-ext-install mysqli && cp /usr/local/etc/php/php.ini-production /usr/local/etc/php/php.ini
+    ports:
+      - "127.0.0.1:8000:80"
+    environment:
+      DB_HOST: db
+      DB_USER: kou
+      DB_PASSWORD: ${DB_PASSWORD:-kou_lab}
+      DB_NAME: admin paneli
+    volumes:
+      - "./Web Servis-Haber Ekleme - PHP:/var/www/html:ro"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:9.7.4
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: admin paneli
+      MYSQL_USER: kou
+      MYSQL_PASSWORD: ${DB_PASSWORD:-kou_lab}
+    volumes:
+      - ./admin_paneli.sql:/docker-entrypoint-initdb.d/admin_paneli.sql:ro
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u kou -p\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  db:

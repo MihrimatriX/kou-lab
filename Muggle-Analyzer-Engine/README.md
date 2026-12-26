@@ -27,36 +27,29 @@ Muggle Analyzer Engine, web sitelerinin içerik analizini yaparak SEO ve içerik
 
 ## 🛠️ Teknolojiler
 
-- **Backend**: ASP.NET MVC 5 (.NET Framework 4.7.2)
-- **Frontend**: HTML5, CSS3, JavaScript, Bootstrap 4
-- **UI Framework**: AdminLTE 3
+- **Backend**: ASP.NET Core MVC (.NET 10)
+- **Frontend**: HTML5, CSS3, Bootstrap 4 (AdminLTE içinde)
+- **UI Framework**: AdminLTE 3.2
 - **HTML Parsing**: HtmlAgilityPack
 - **Styling**: Custom CSS + AdminLTE
 
 ## 📋 Gereksinimler
 
-- Visual Studio 2019 veya üzeri
-- .NET Framework 4.7.2
-- IIS Express (geliştirme için)
+- Windows 10/11 (hazır exe için başka bir şey gerekmez)
 - Internet bağlantısı (web sitesi analizi için)
+- Derlemek için .NET SDK 10 veya üzeri
 
-## 🚀 Kurulum
+## 🚀 Çalıştırma
 
-1. **Projeyi klonlayın:**
-   ```bash
-   git clone <repository-url>
-   cd Muggle-Analyzer-Engine
-   ```
+`dist\Muggle-Analyzer-Engine\MuggleAnalyzerEngine.exe` dosyasına çift tıklayın. Program kendi web sunucusunu başlatır ve tarayıcıda <http://127.0.0.1:5051/> adresini açar. Kapatmak için açılan siyah pencereyi kapatın.
 
-2. **Visual Studio'da açın:**
-   - `MuggleAnalyzerEngine.sln` dosyasını Visual Studio ile açın
+Exe yoksa `RUN.bat` onu üretip açar. Derleme (depo kökünden):
 
-3. **NuGet paketlerini geri yükleyin:**
-   - Solution Explorer'da projeye sağ tıklayın
-   - "Restore NuGet Packages" seçeneğini seçin
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build-dotnet.ps1 -Project Muggle-Analyzer-Engine
+```
 
-4. **Projeyi çalıştırın:**
-   - F5 tuşuna basın veya "Start Debugging" butonuna tıklayın
+Adres ve port `appsettings.json` içindeki `Sunucu` bölümündedir.
 
 ## 📖 Kullanım
 
@@ -100,14 +93,14 @@ Muggle-Analyzer-Engine/
 │   │   └── ResultPage.cshtml     # Sonuç sayfası
 │   └── Shared/
 │       └── _Layout.cshtml        # Ana layout
-├── Content/
-│   ├── css/                      # CSS dosyaları
-│   ├── img/                      # Resim dosyaları
-│   └── AdminLTE/                 # AdminLTE teması
-├── Scripts/                      # JavaScript dosyaları
-├── App_Start/                    # Konfigürasyon dosyaları
-└── Web.config                    # Web konfigürasyonu
+├── wwwroot/Content/              # CSS, yazı tipleri ve resimler
+├── SayfaIndirici.cs              # Sayfayı güvenli indirme (yalnızca genel adresler, en fazla 5 MB)
+├── Sunucu.cs                     # Exe'nin web sunucusu olarak başlatılması
+├── Program.cs
+└── appsettings.json              # Adres ve port
 ```
+
+`App_Start`, `Content`, `Scripts`, `packages` klasörleri ile `Global.asax`, `Web*.config` ve `packages.config` eski .NET Framework sürümünden kalmıştır, derlemeye girmez.
 
 ## 🎯 Özellik Detayları
 
@@ -144,7 +137,7 @@ Muggle-Analyzer-Engine/
 ## 🔒 Güvenlik
 
 - Anti-forgery token koruması
-- URL validasyonu
+- URL validasyonu; yerel ve özel ağ adreslerine istek yapılmaz (SSRF koruması)
 - XSS koruması için HTML encoding
 - Input sanitization
 
@@ -200,7 +193,7 @@ Analiz sonuçları şu şekilde görüntülenir:
 | Özellik | Değer |
 |---------|-------|
 | Ortalama Analiz Süresi | 2-5 saniye |
-| Desteklenen Site Boyutu | 1MB'a kadar |
+| Desteklenen Site Boyutu | 5 MB'a kadar |
 | Maksimum Kelime Sayısı | 10,000+ |
 | Memory Kullanımı | < 50MB |
 | Browser Desteği | Chrome, Firefox, Safari, Edge |

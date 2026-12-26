@@ -358,7 +358,8 @@ public class KayitSayfa extends javax.swing.JFrame {
             
             DefaultTableModel model = (DefaultTableModel)jTable_hepsi.getModel();     
         try {
-            for(int i=0;i<3;i++){
+            for(int i=0;i<3 && tur[i] != null;i++){
+                programAdi = new String[2]; // önceki türün sonuçları kalmasın
                 String sorgu = "SELECT TOP 2 program.adi FROM program,tur,programtur WHERE program.id = programtur.programId AND tur.id = programtur.turId AND tur.adi = ?";
                 as = Baglanti.bagla().prepareStatement(sorgu);
                 as.setString(1,tur[i]);
@@ -442,7 +443,7 @@ public class KayitSayfa extends javax.swing.JFrame {
             
             ps1.setString(1,isim);
             ps1.setString(2,email);
-            ps1.setString(3,parola);
+            ps1.setString(3,PasswordHash.hash(parola));
             ps1.setString(4,dogumTarihi);
             
             if(ps1.executeUpdate() >0){

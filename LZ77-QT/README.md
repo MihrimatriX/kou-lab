@@ -4,8 +4,16 @@ Qt Widgets ile LZ77 kullanarak basit metin sıkıştırma / açma aracı.
 
 ## Gereksinimler
 
-- [Qt](https://www.qt.io/download) **5.15+** veya **6.x**, Visual Studio ile uyumlu kit (ör. `msvc2022_64`).
-- Visual Studio 2022 (C++ iş yükü) ve CMake (“C++ CMake tools for Windows”).
+`RUN.bat` için kurulum gerekmez: Qt 6.13.0, CMake ve derleyici `.tools` altına iner, çıktı `dist\LZ77-QT\lz77_qt.exe` olur (Qt DLL'leriyle birlikte). Elle:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File ..\scripts\build-native.ps1 -Project LZ77-QT
+```
+
+Visual Studio ile derlemek için:
+
+- [Qt](https://www.qt.io/download) **6.x** (veya 5.15+), Visual Studio ile uyumlu kit (ör. `msvc2022_64`).
+- Visual Studio 2022 veya 2026 (C++ iş yükü) ve CMake (“C++ CMake tools for Windows”).
 
 ## Qt Creator
 

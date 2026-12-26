@@ -116,9 +116,12 @@ namespace YazLab21
             try
             {
                 ResetScore();
-                DisposeImage(ref _sourceImage);
-                _sourceImage = CreateResizedBitmap(filePath);
+                // Önce yeni resim okunur: dosya bozuksa ekrandaki eski resim geçerli kalır
+                Bitmap yeniResim = CreateResizedBitmap(filePath);
+                Image eskiResim = _sourceImage;
+                _sourceImage = yeniResim;
                 CreateFullPictureBox();
+                DisposeImage(ref eskiResim);
             }
             catch (Exception ex)
             {
@@ -154,6 +157,7 @@ namespace YazLab21
                 };
                 groupBoxPuzzle.Controls.Add(_fullPictureBox);
             }
+            _fullPictureBox.Image = _sourceImage;
         }
 
         #endregion

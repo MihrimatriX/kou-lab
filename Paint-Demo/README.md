@@ -13,39 +13,24 @@ Bu proje, C++ programlama dili kullanılarak geliştirilmiş basit bir Paint uyg
 
 ## 🛠️ Teknolojiler
 
-- **C++** (MinGW-W64 GCC 15.2.0)
+- **C++17** (llvm-mingw)
 - **Windows Graphics API** (GDI32)
-- **Custom Graphics Library** (WinBGIm benzeri)
+- **WinBGIm** (`graphics.h`, kaynakları `../Prolab1-Kavsak` içinde)
 - **Bitmap Image Library** (bitmap_image.hpp)
 
 ## 📋 Gereksinimler
 
-- Windows işletim sistemi
-- MinGW-W64 derleyicisi
-- GDI32 kütüphanesi
+- Windows işletim sistemi (derleyici `.tools` altına otomatik iner)
 
 ## 🚀 Kurulum ve Çalıştırma
 
-### 1. MinGW Kurulumu
-```bash
-# Winget ile MinGW kurulumu
-winget install BrechtSanders.WinLibs.POSIX.UCRT
+`RUN.bat` dosyasına çift tıklayın (exe yoksa önce derler) ya da:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File ..\scripts\build-native.ps1 -Project Paint-Demo
 ```
 
-### 2. Projeyi Derleme
-```bash
-# Proje dizinine gidin
-cd Paint-Demo
-
-# Projeyi derleyin
-g++ -I./winbgim -o paint.exe main.cpp winbgim/graphics.cpp -lgdi32
-```
-
-### 3. Uygulamayı Çalıştırma
-```bash
-# Uygulamayı başlatın
-./paint.exe
-```
+Çıktı: `dist\Paint-Demo\paint.exe`. Resim ve `.txt` dosyaları exe'nin yanında durmalıdır.
 
 ## 🎮 Kullanım
 
@@ -75,9 +60,7 @@ g++ -I./winbgim -o paint.exe main.cpp winbgim/graphics.cpp -lgdi32
 Paint-Demo/
 ├── main.cpp              # Ana program dosyası
 ├── bitmap_image.hpp      # BMP dosya işlemleri kütüphanesi
-├── winbgim/              # Grafik kütüphanesi
-│   ├── graphics.h        # Grafik fonksiyonları header
-│   └── graphics.cpp      # Grafik fonksiyonları implementasyonu
+├── winbgim/              # Eski grafik kütüphanesi denemesi (artık derlenmiyor)
 ├── *.bmp                 # Arayüz ve arka plan resimleri
 ├── *.txt                 # Geçici dosyalar
 └── README.md             # Bu dosya
@@ -100,7 +83,7 @@ Paint-Demo/
 ## 🔧 Geliştirme Notları
 
 ### Graphics Kütüphanesi
-Proje, WinBGIm benzeri özel bir grafik kütüphanesi kullanır:
+Proje, `Prolab1-Kavsak` klasöründeki WinBGIm kaynaklarını kullanır:
 - Windows GDI32 API'sini sarmalayan fonksiyonlar
 - Mouse olayları için Windows mesaj sistemi
 - Bitmap dosya okuma/yazma desteği

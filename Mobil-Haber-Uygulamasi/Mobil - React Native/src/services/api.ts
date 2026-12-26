@@ -37,10 +37,7 @@ export const haberService = {
   async checkNotification(): Promise<boolean> {
     try {
       const response = await fetch(API_ENDPOINTS.NOTIFICATION, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        method: 'POST',
       });
 
       if (!response.ok) {
@@ -61,7 +58,7 @@ export const haberService = {
   async incrementView(id: number): Promise<void> {
     try {
       const response = await fetch(API_ENDPOINTS.VIEW(id), {
-        method: 'GET',
+        method: 'POST',
       });
 
       if (!response.ok) {
@@ -78,7 +75,7 @@ export const haberService = {
   async incrementLike(id: number): Promise<void> {
     try {
       const response = await fetch(API_ENDPOINTS.LIKE(id), {
-        method: 'GET',
+        method: 'POST',
       });
 
       if (!response.ok) {
@@ -95,7 +92,7 @@ export const haberService = {
   async incrementDislike(id: number): Promise<void> {
     try {
       const response = await fetch(API_ENDPOINTS.DISLIKE(id), {
-        method: 'GET',
+        method: 'POST',
       });
 
       if (!response.ok) {

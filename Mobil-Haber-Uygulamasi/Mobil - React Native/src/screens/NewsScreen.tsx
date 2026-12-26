@@ -13,6 +13,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RouteProp } from '@react-navigation/native';
 import type { NavigationParamList, Haber } from '../types';
 import { haberService } from '../services/api';
+import { resimAdresi } from '../config/api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 type NewsScreenNavigationProp = NativeStackNavigationProp<
@@ -111,7 +112,7 @@ export const NewsScreen: React.FC<Props> = ({ navigation, route }) => {
         style={styles.scrollView}
         contentContainerStyle={styles.contentContainer}
       >
-        <Image source={{ uri: haber.Resim }} style={styles.image} />
+        <Image source={{ uri: resimAdresi(haber.Resim) }} style={styles.image} />
 
         <View style={styles.baslikContainer}>
           <Text style={styles.baslik}>{haber.Baslik}</Text>

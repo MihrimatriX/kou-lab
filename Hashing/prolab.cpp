@@ -9,7 +9,6 @@
 #include <iomanip>
 #include <string>
 #include "graphics.h"
-#include <Windows.h>
 
 
 using namespace std;
@@ -25,8 +24,8 @@ void sutun_ciz(float ilkkenar, float baslangic, colors renk, float yontem)
 		line(ilkkenar - i, baslangic, ilkkenar - i, 397);
 	}
 	char s1[20];
-	sprintf(s1, "%0.f", yontem);
-	settextstyle(BOLD_FONT, 0, 13);
+	snprintf(s1, sizeof(s1), "%.0f", yontem);
+	settextstyle(BOLD_FONT, 0, 1);
 	outtextxy(ilkkenar - 20, baslangic - 20, s1);
 }
 
@@ -83,7 +82,7 @@ void AnalizAdimSayisi_2(int lyBkSay, int lyKatSay, int lyKortSay, int atBkSay, i
 	
 	for (i = 0; i<7; i++)
 	{
-		if (dizi[i] == atBkSay&&dizi[i] == atKortSay) {
+		if (i < 6 && dizi[i] == atBkSay&&dizi[i] == atKortSay) {
 
 			sutun_ciz(385, 397 - (320 * atKortSay / lineerSay), colors(7), atKortSay);
 			satir_ciz(520 + (i * 20), 10 + (320 * atBkSay / atKortSay), colors(7), atKortSay);
@@ -173,7 +172,7 @@ void AnalizAdimSayisi_2(int lyBkSay, int lyKatSay, int lyKortSay, int atBkSay, i
 
 	}
 
-	settextstyle(BOLD_FONT, 0, 13);
+	settextstyle(BOLD_FONT, 0, 1);
 	setcolor(10);
 	outtextxy(275, 20, "KULLANILAN YONTEMLERIN ADIM SAYISINA GORE ANALIZ TABLOSU");
 	outtextxy(10, 480, "PERFORMANS TABLOSU");
@@ -250,7 +249,7 @@ void AnalizAdimSayisi(int lyBkSay, int lyKatSay, int lyKortSay, int atBkSay, int
 	printf("\nbaslangic:%d\n", baslangic);
 
 
-	settextstyle(BOLD_FONT, 0, 13);
+	settextstyle(BOLD_FONT, 0, 1);
 	setcolor(8);
 	outtextxy(275, 20, "KULLANILAN YONTEMLERIN ADIM SAYISINA GORE ANALIZ TABLOSU");
 	line(270, 40, 820, 40);
@@ -263,7 +262,7 @@ void AnalizAdimSayisi(int lyBkSay, int lyKatSay, int lyKortSay, int atBkSay, int
 
 struct Kayit
 {
-	char* adSoyad;
+	const char* adSoyad;
 	int numara;
 	int bagilAdr;
 
@@ -344,10 +343,10 @@ char *RasgeleIsimUret()
 	//alt + rand() % (ust - alt + 1) 
 	int AdUzunluk = 2 + rand() % 6;//en az 2 harfli ençok 7 harfli isim
 	int SoyadUzunluk = 5 + rand() % 6;//en az 5 harfli ençok 10 harfli soyisim
-	char *isim = new char[9 + 2];// isim soyisim arasýndaki boþluk ve cümle sonu \0 ý da ekleriz +2 olur.
+	char *isim = new char[9 + 3];// isim soyisim arasýndaki boþluk ve cümle sonu \0 ý da ekleriz +2 olur.
 								 //Toplam 10 karakterlik isim soyisim istendiði için 9+2 =11 char alaný ayýrýyoruz... (boþluðu dahil etmedim)
-	char *KuckHarf = "abcdefghijklmnopqrstuvwxyz";
-	char *BykHarf = "ABCDEFGHIJKLMOPRSTUVWXYZ";
+	const char *KuckHarf = "abcdefghijklmnopqrstuvwxyz";
+	const char *BykHarf = "ABCDEFGHIJKLMOPRSTUVWXYZ";
 	for (int i = 0; i < AdUzunluk; i++) {
 		if (i == 0)
 		{
@@ -433,7 +432,7 @@ void anaKayitDosyasi(struct Kayit anaKayit[500])
 int bolenKalan(int numara, string cakismaTipi)
 {
 
-	int bglAdres;
+	int bglAdres = 0;
 	if (cakismaTipi == "lineerYoklama")
 		bglAdres = numara %= 631;
 	else if (cakismaTipi == "ayrikTasma")
@@ -448,9 +447,9 @@ int katlama(int numara, string cakismaTipi)
 {
 
 	int bglAdres;
-	int dizi[9];
+	int dizi[9] = {};
 	//numarayý diziye cevirelim...
-	for (int i = 8; numara != 0; i--)
+	for (int i = 8; numara != 0 && i >= 0; i--)
 	{
 		dizi[i] = numara % 10;
 		numara /= 10;
@@ -490,8 +489,8 @@ int kareOrtasi(int numara, string cakismaTipi)
 	int bglAdres;
 
 
-	int dizi[17];
-	for (int i = 16; kare != 0; i--)
+	int dizi[17] = {};
+	for (int i = 16; kare != 0 && i >= 0; i--)
 	{
 		dizi[i] = kare % 10;
 		kare /= 10;
@@ -590,7 +589,7 @@ void LineerYoklamaBolenKalan(struct Kayit lineer[500])
 			lyBkSay++;
 			lyBolenKalanKayit[i].adSoyad = "";
 			lyBkSay++;
-			lyBolenKalanKayit[i].numara = NULL;
+			lyBolenKalanKayit[i].numara = 0;
 			lyBkSay++;
 			//boþ kayýtlarýda göstermek için kullanýyoruz. Yazdýrýrken Numarayý yazdýrmýyoruz çünkü null deðer 0 olarak okunuyor.
 			lyBolenKalan << setw(7) << lyBolenKalanKayit[i].bagilAdr << setw(20) << " " << setw(20) << lyBolenKalanKayit[i].adSoyad << endl;
@@ -723,7 +722,7 @@ void LineerYoklamaKatlama(struct Kayit lineer[500])
 			lyKatSay++;
 			lyKatlamaKayit[i].adSoyad = "";
 			lyKatSay++;
-			lyKatlamaKayit[i].numara = NULL;
+			lyKatlamaKayit[i].numara = 0;
 			lyKatSay++;
 			//boþ kayýtlarýda göstermek için kullanýyoruz. Yazdýrýrken Numarayý yazdýrmýyoruz çünkü null deðer 0 olarak okunuyor.
 			lyBolenKatlama << setw(7) << lyKatlamaKayit[i].bagilAdr << setw(20) << " " << setw(20) << lyKatlamaKayit[i].adSoyad << endl;
@@ -844,7 +843,7 @@ void LineerYoklamaKareOrt(struct Kayit lineer[500])
 			lyKortSay++;
 			lyKareOrtKayit[i].bagilAdr = i; lyKortSay++;
 			lyKareOrtKayit[i].adSoyad = ""; lyKortSay++;
-			lyKareOrtKayit[i].numara = NULL; lyKortSay++;
+			lyKareOrtKayit[i].numara = 0; lyKortSay++;
 			//boþ kayýtlarýda göstermek için kullanýyoruz. Yazdýrýrken Numarayý yazdýrmýyoruz çünkü null deðer 0 olarak okunuyor.
 			lyKareOrt << setw(7) << lyKareOrtKayit[i].bagilAdr << setw(20) << " " << setw(20) << lyKareOrtKayit[i].adSoyad << endl; lyKortSay++;
 		}
@@ -900,8 +899,8 @@ int lineerYoklamaKareOrtAra(struct Kayit lineer[500])
 
 }
 
-int bayrakAtBk[900] = { 0 };// öncelikle içeriðin hepsini 0 yapýyoruz, kayýt edilince 1 e çeviriyoruz (bayrak mantýðý).
-struct Kayit atBolenKalanKayit[900];//yazdýrdýðýmýz verileri tutmak için kullanýyoruz.
+int bayrakAtBk[1001] = { 0 };// öncelikle içeriðin hepsini 0 yapýyoruz, kayýt edilince 1 e çeviriyoruz (bayrak mantýðý).
+struct Kayit atBolenKalanKayit[1001];//yazdýrdýðýmýz verileri tutmak için kullanýyoruz.
 static int atBkAdimSay = 0;//Kayýt ve Aramanýn toplam adým sayilarýný bu þekilde tutacaðýz.
 
 void AyrikTasmaBolenKalan(struct Kayit lineer[500])
@@ -973,7 +972,7 @@ void AyrikTasmaBolenKalan(struct Kayit lineer[500])
 			atBkSay++;
 			atBolenKalanKayit[i].bagilAdr = i; atBkSay++;
 			atBolenKalanKayit[i].adSoyad = ""; atBkSay++;
-			atBolenKalanKayit[i].numara = NULL; atBkSay++;
+			atBolenKalanKayit[i].numara = 0; atBkSay++;
 			//boþ kayýtlarýda göstermek için kullanýyoruz. Yazdýrýrken Numarayý yazdýrmýyoruz çünkü null deðer 0 olarak okunuyor.
 			atBolenKalan << setw(7) << atBolenKalanKayit[i].bagilAdr << setw(20) << " " << setw(20) << atBolenKalanKayit[i].adSoyad << endl; atBkSay++;
 
@@ -1035,8 +1034,8 @@ int ayrikTasmaBolenKalanAra(struct Kayit lineer[500])
 	}
 	return ++atBkSay;
 }
-int bayrakAtKat[900] = { 0 };// öncelikle içeriðin hepsini 0 yapýyoruz, kayýt edilince 1 e çeviriyoruz (bayrak mantýðý).
-struct Kayit atKatKayit[900];//yazdýrdýðýmýz verileri tutmak için kullanýyoruz.
+int bayrakAtKat[1001] = { 0 };// öncelikle içeriðin hepsini 0 yapýyoruz, kayýt edilince 1 e çeviriyoruz (bayrak mantýðý).
+struct Kayit atKatKayit[1001];//yazdýrdýðýmýz verileri tutmak için kullanýyoruz.
 							 //static int atBkAdimSay = 0;//Kayýt ve Aramanýn toplam adým sayilarýný bu þekilde tutacaðýz.
 void AyrikTasmaKatlama(struct Kayit lineer[500])
 {
@@ -1103,7 +1102,7 @@ void AyrikTasmaKatlama(struct Kayit lineer[500])
 			atKatSay++;
 			atKatKayit[i].bagilAdr = i; atKatSay++;
 			atKatKayit[i].adSoyad = ""; atKatSay++;
-			atKatKayit[i].numara = NULL; atKatSay++;
+			atKatKayit[i].numara = 0; atKatSay++;
 			//boþ kayýtlarýda göstermek için kullanýyoruz. Yazdýrýrken Numarayý yazdýrmýyoruz çünkü null deðer 0 olarak okunuyor.
 			atKatlama << setw(7) << atKatKayit[i].bagilAdr << setw(20) << " " << setw(20) << atKatKayit[i].adSoyad << endl;
 			atKatSay++;
@@ -1170,8 +1169,8 @@ int ayrikTasmaKatlamaAra(struct Kayit lineer[500])
 	return  ++atKatSay;
 }
 
-int bayrakAtKareOrt[900] = { 0 };// öncelikle içeriðin hepsini 0 yapýyoruz, kayýt edilince 1 e çeviriyoruz (bayrak mantýðý).
-struct Kayit atKareOrtKayit[900];//yazdýrdýðýmýz verileri tutmak için kullanýyoruz.
+int bayrakAtKareOrt[1001] = { 0 };// öncelikle içeriðin hepsini 0 yapýyoruz, kayýt edilince 1 e çeviriyoruz (bayrak mantýðý).
+struct Kayit atKareOrtKayit[1001];//yazdýrdýðýmýz verileri tutmak için kullanýyoruz.
 								 //static int atBkAdimSay = 0;//Kayýt ve Aramanýn toplam adým sayilarýný bu þekilde tutacaðýz.
 void AyrikTasmaKareOrt(struct Kayit lineer[500])
 {
@@ -1233,7 +1232,7 @@ void AyrikTasmaKareOrt(struct Kayit lineer[500])
 			atKortSay++; atKortSay++; atKortSay++; atKortSay++; atKortSay++;
 			atKareOrtKayit[i].bagilAdr = i;
 			atKareOrtKayit[i].adSoyad = "";
-			atKareOrtKayit[i].numara = NULL;
+			atKareOrtKayit[i].numara = 0;
 			//boþ kayýtlarýda göstermek için kullanýyoruz. Yazdýrýrken Numarayý yazdýrmýyoruz çünkü null deðer 0 olarak okunuyor.
 			atKareOrtasi << setw(7) << atKareOrtKayit[i].bagilAdr << setw(20) << " " << setw(20) << atKareOrtKayit[i].adSoyad << endl;
 

@@ -5,6 +5,7 @@
 using namespace KruskalAlgorithm;
 
 int main() {
+    prepareConsole();
     try {
         std::cout << "=== KRUSKAL ALGORİTMASI - EN KISA YOL BULMA ===\n";
         std::cout << "Bu program Manhattan mesafesi kullanarak minimum spanning tree bulur.\n\n";
@@ -43,13 +44,12 @@ int main() {
         // Düğümleri göster
         mst.printNodes();
         
-        // Tüm kenarları göster
-        std::cout << "\nTüm kenarlar oluşturuluyor...\n";
-        mst.printAllEdges();
-        
         // Kruskal algoritmasını çalıştır
         std::cout << "\nKruskal algoritması çalıştırılıyor...\n";
         mst.findMST();
+        
+        // Tüm kenarları göster (findMST içinde oluşturulup sıralanıyorlar)
+        mst.printAllEdges();
         
         // Sonuçları göster
         mst.printResults();

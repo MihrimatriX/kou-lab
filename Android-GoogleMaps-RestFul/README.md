@@ -2,60 +2,64 @@
 
 Yapı:
 
-- **`YazLab23/`** — ASP.NET MVC + Web API (.NET Framework 4.7.1), Entity Framework, `api/Kullanici`, `api/Kampanya`
-- **`Android/YazLab23/`** — Eski support library + Google Maps + HTTP istemci
+- **`YazLab23/`** — ASP.NET Core MVC + Web API (.NET 10), EF Core + SQLite, `api/Kullanici`, `api/Kampanya`
+- **`Android/YazLab23/`** — Android uygulaması (Google Maps + HTTP istemci)
 
 ## Hızlı çalıştırma (yerel)
 
-### 1) Veritabanı (bir kez)
+### 1) Web API sunucusu
 
-SQL Server **LocalDB** varsayılandır:
+`dist\Android-GoogleMaps-RestFul\api\YazLab23.exe` dosyasına çift tıklayın (exe yoksa `RUN.bat` üretip açar). IIS Express, SQL Server veya .NET kurulumu gerekmez. Yönetim sayfası tarayıcıda açılır: **http://127.0.0.1:5050/**
 
-```powershell
-sqlcmd -S "(localdb)\MSSQLLocalDB" -i "Database\Schema.sql"
-```
+Veritabanı ilk açılışta exe'nin yanındaki `App_Data\YazLab23.db` dosyasında örnek kayıtlarla oluşturulur. Sıfırlamak için programı kapatıp dosyayı silin. Tabloların SQL Server karşılığı `Database\Schema.sql` içindedir.
 
-`Web.config` içindeki connection string `initial catalog=YazLab23Db` bu şemayı kullanır. Kendi SQL sunucunuz varsa connection string’i ve `Models\YazLabdb.edmx` içindeki `ProviderManifestToken` değerini buna göre güncelleyin.
-
-### 2) Web API sunucusu
+Derleme (.NET SDK 10 veya üzeri, depo kökünden):
 
 ```powershell
-# Depo kökünden
-powershell -ExecutionPolicy Bypass -File scripts\start-yazlab23-api.ps1
+powershell -ExecutionPolicy Bypass -File scripts\build-dotnet.ps1 -Project Android-GoogleMaps-RestFul
 ```
 
-Varsayılan: **http://localhost:5050/**  
-Test: tarayıcıda [http://localhost:5050/api/Kullanici](http://localhost:5050/api/Kullanici) (JSON dizi dönmeli).
+### 2) Bağlanma adresi
 
-Gerekirse port: `$env:YAZLAB23_API_PORT=8080` sonra aynı script.
+Sunucu varsayılan olarak yalnızca bu bilgisayarı dinler (`appsettings.json` → `Sunucu`: `Adres`, `Port`).
 
-**Gereksinim:** Visual Studio ile kurulmuş **IIS Express** (`Program Files\IIS Express`).
+- **Emülatör:** ek ayar gerekmez, uygulama `http://10.0.2.2:5050` adresini kullanır.
+- **Gerçek telefon (aynı Wi‑Fi):** `Adres` değerini `0.0.0.0` yapın veya `.\run-backend.ps1 -Ag` ile başlatın, Windows Güvenlik Duvarı'nda 5050'ye izin verin; uygulamadaki adres `http://BILGISAYAR_LAN_IP:5050` olmalı. Bağlantı şifresiz HTTP'dir, yalnızca güvendiğiniz ağda açın.
+- **Port:** `$env:YAZLAB23_API_PORT=8080` sonra `scripts\start-yazlab23-api.ps1`.
 
 ### 3) Android uygulaması
 
-1. **`Android/YazLab23`** klasörünü Android Studio ile açın.
-2. **`app/src/main/res/values/api_config.xml`** içindeki `api_base_url`:
-   - **Emülatör:** `http://10.0.2.2:5050` (PC’nin localhost’una gider)
-   - **Fiziksel cihaz:** `http://SIZIN_LAN_IP:5050` (PC ile aynı Wi‑Fi; Windows Güvenlik Duvarı’nda 5050’ye izin verin)
-3. **Google Maps:** `app/src/debug/res/values/google_maps_api.xml` ve `release` altında kendi API anahtarınızı yazın.
+Hazır APK: `dist\Android-GoogleMaps-RestFul\android\YazLab23.apk` (debug anahtarıyla imzalı). Yeniden üretmek için depo kökünden:
 
-Giriş için örnek kullanıcı: **`demo` / `demo123`** (`Schema.sql` ile gelir).
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build-mobile.ps1 -Project Android-GoogleMaps-RestFul
+adb install -r dist\Android-GoogleMaps-RestFul\android\YazLab23.apk
+```
 
-## Repo `RUN.bat`
+Kaynaktan çalıştırmak için **`Android/YazLab23`** klasörünü Android Studio ile açın (Gradle 9.9.4, AGP 9.5.3, JDK 17+, Android SDK 37).
 
-`Android-GoogleMaps-RestFul\RUN.bat` yalnızca **Web API’yi IIS Express ile ayrı bir pencerede** başlatır. Android’i Android Studio’dan çalıştırmanız gerekir.
+- Sunucu adresi: **`app/src/main/res/values/api_config.xml`** içindeki `api_base_url`. Şifresiz HTTP yalnızca bu dosyada yazan sunucuya açıktır; ağ güvenliği ayarı derlemede buradan üretilir, adres değişince yeniden derleyin.
+- **Google Maps** anahtarı: `Android/YazLab23/local.properties` dosyasına `MAPS_API_KEY=...` satırını ekleyin veya `MAPS_API_KEY` ortam değişkenini tanımlayın, sonra yeniden derleyin. Anahtar yoksa harita boş görünür.
+- Uygulama açılışta konum izni ister; izin verilmezse yalnızca "konumuma göre eşik" filtresi çalışmaz.
 
-## Düzeltilen sorunlar (özet)
+Giriş için örnek kullanıcı: **`demo` / `demo123`**.
 
-| Sorun | Çözüm |
-|--------|--------|
-| Sabit `yazlab23.azurewebsites.net` (genelde kapalı) | `api_config.xml` ile yapılandırılabilir taban URL |
-| `HttpsURLConnection` ile yalnızca HTTPS | `HttpURLConnection` — yerel `http://` IIS Express çalışır |
-| Kayıt POST form-encoded, API JSON bekliyor | `HttpHandler.postKullaniciJson` |
-| `postUsers` içinde `EditText` ile `equals` hatası | Düzeltildi; kullanıcı adı `String` olarak işleniyor |
-| Azure SQL + repoda parola | Yerel **LocalDB** + `Schema.sql`; Azure için `Web.config` connection string’i kendiniz doldurun |
-| EF `ProviderManifestToken` Azure | `YazLabdb.edmx` → `2012` (yerel SQL uyumu) |
+## API
 
-## Eski Azure dağıtımı
+Gövdeler ve yanıtlar JSON'dur; alan adları aşağıdaki yazımla kullanılır.
 
-Canlı Azure SQL / App Service kullanacaksanız `Web.config` içindeki `connectionStrings` ve Android `api_base_url` değerlerini kendi ortamınıza göre değiştirmeniz yeterlidir.
+| İstek | Gövde | Yanıt |
+|-------|-------|-------|
+| `POST api/Kullanici/giris` | `KullaniciAdi`, `Kullanicisifre` | `200` `{"KullaniciID":1,"KullaniciAdi":"demo"}` veya `401` |
+| `POST api/Kullanici` | `KullaniciAdi`, `Kullanicisifre` | `201`, ad alınmışsa `409` |
+| `GET api/Kullanici`, `GET api/Kullanici/{KullaniciAdi}` | — | `KullaniciID`, `KullaniciAdi` |
+| `GET api/Kampanya`, `GET api/Kampanya/{FirmaID}` | — | `FirmaID`, `FirmaAdi`, `FirmaLokasyonX`, `FirmaLokasyonY`, `KampanyaIcerik`, `KampanyaSuresi`, `KampanyaTarih`, `Tur` |
+| `PUT`/`DELETE api/Kullanici/{KullaniciAdi}`, `POST api/Kampanya`, `PUT`/`DELETE api/Kampanya/{FirmaID}` | kayıt | yalnızca sunucunun çalıştığı bilgisayardan; ağdan `403` |
+
+Eksik veya hatalı alan `400` döner. Giriş ve kayıt aynı adresten dakikada 10 denemeyle sınırlıdır (`429`).
+
+**Eski sürümden farkı:** kullanıcı listesi artık `Kullanicisifre` döndürmez; giriş, liste indirilip karşılaştırılarak değil `api/Kullanici/giris` ile yapılır. Şifreler PBKDF2 özeti olarak saklanır. CORS kapalıdır (Android uygulamasının ihtiyacı yok). Yönetim sayfaları (`KampanyaG`, `KullaniciG`) yalnızca `localhost`'tan açılır.
+
+## Eski dosyalar
+
+`App_Start`, `Areas\HelpPage`, `Content`, `Scripts`, `fonts`, `Models\YazLabdb.*`, `Properties`, `Global.asax`, `Web*.config` ve `packages.config` .NET Framework sürümünden kalmıştır, derlemeye girmez. Sayfaların kullandığı dosyalar `YazLab23\wwwroot` altındadır.

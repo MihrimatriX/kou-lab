@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import javax.swing.JOptionPane;
 import org.lwjgl.LWJGLException;
 import org.lwjgl.opengl.Display;
 import org.lwjgl.opengl.DisplayMode;
@@ -38,6 +39,10 @@ public class Artist {
             Display.create();
         } catch (LWJGLException ex) {
             Logger.getLogger(Artist.class.getName()).log(Level.SEVERE, null, ex);
+            // pencere yoksa OpenGL çağrıları da çöker; kullanıcıya söyleyip çık
+            JOptionPane.showMessageDialog(null, "Oyun penceresi açılamadı: " + ex.getMessage()
+                    + "\nEkran kartı sürücüsünün OpenGL desteklediğinden emin olun.", "Smurf Maze", JOptionPane.ERROR_MESSAGE);
+            System.exit(1);
         }
 
         glMatrixMode(GL_PROJECTION);

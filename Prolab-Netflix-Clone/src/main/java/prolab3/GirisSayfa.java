@@ -111,7 +111,7 @@ public class GirisSayfa extends javax.swing.JFrame {
             String email = jTextField_email.getText();
             String parola = String.valueOf(jPasswordField_parola.getPassword());
             
-            String sorgu = "select kullanici.id,kullanici.isim from kullanici where email= ? and parola=?";
+            String sorgu = "select kullanici.id,kullanici.isim,kullanici.parola from kullanici where email= ?";
             
 
             
@@ -119,12 +119,19 @@ public class GirisSayfa extends javax.swing.JFrame {
 
                         
             ps.setString(1,email);
-            ps.setString(2,parola);
             rs = ps.executeQuery();
             
-            if(rs.next()){
+            if(rs.next() && PasswordHash.verify(parola, rs.getString("kullanici.parola"))){
                 id = rs.getInt("kullanici.id");
                 kullaniciAdi = rs.getString("kullanici.isim");
+                if(!PasswordHash.isHashed(rs.getString("kullanici.parola"))){
+                    // eski duz metin parolayi ozetle degistir
+                    PreparedStatement guncelle = Baglanti.bagla().prepareStatement("UPDATE kullanici SET parola = ? WHERE id = ?");
+                    guncelle.setString(1,PasswordHash.hash(parola));
+                    guncelle.setInt(2,id);
+                    guncelle.executeUpdate();
+                    guncelle.close();
+                }
                 JOptionPane.showMessageDialog(rootPane,kullaniciAdi+" Hos Geldin! ");
                 Menu mf = new Menu(id);
                 mf.setVisible(true);

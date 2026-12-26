@@ -4,8 +4,6 @@
 vector<lz77out *>* tolz77(string input,int buffersize)
 {
     vector<lz77out *> *lzOutTable  = new vector<lz77out *>();
-    stringstream temp;
-    vector<string> result;
     int bufferSize=buffersize;
     vector<char> searchBuffer;
 
@@ -17,12 +15,12 @@ vector<lz77out *>* tolz77(string input,int buffersize)
     string leftStr;
     unsigned int spended=0;
 
-    for (int i=0;1;i++)
+    while (true)
     {
         int repeatLength=0;
         leftStr=input.substr(spended,spended+bufferSize+2>input.size()?input.size()-spended:bufferSize+2);//zamanın anasını siktik
 
-        if (leftStr[0] == '\0')
+        if (leftStr.empty())
         {
             break;
         }
@@ -43,7 +41,8 @@ vector<lz77out *>* tolz77(string input,int buffersize)
         {
             for (int j=location;j>-1;j--)
             {
-                if(searchBuffer[j]==leftStr[repeatLength])
+                // Metnin sonu aşılmasın (tampon '\0' ile dolu başlıyor)
+                if(repeatLength<(int)leftStr.size() && searchBuffer[j]==leftStr[repeatLength])
                 {
                     forAdd.push_back(searchBuffer[j]);
                     repeatLength++;
@@ -63,7 +62,6 @@ vector<lz77out *>* tolz77(string input,int buffersize)
             searchBuffer.pop_back();
         }
 
-        temp<<location+1<<repeatLength<<forAdd[forAdd.size()-1];
         lzOutTable->push_back(new lz77out);
         lzOutTable->back()->x = location+1;
         lzOutTable->back()->y = repeatLength;

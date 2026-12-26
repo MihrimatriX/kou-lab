@@ -1,7 +1,7 @@
 ﻿@model IEnumerable<SahanaKutuphane.Models.Kitap>
 
 @{
-    ViewBag.Title = "Admin Anasayfa";
+    ViewBag.Title = "Üye Anasayfa";
     Layout = "~/Views/Shared/_UyeLayout.cshtml";
 }
 
@@ -19,7 +19,7 @@
     <div class="col-lg-3 col-md-3 col-sm-12 col-xs-12">
         <div class="info-box blue-bg">
             <i class="fa fa-cloud-download"></i>
-            <div class="count">3</div>
+            <div class="count">@ViewBag.UstumdekiSayisi</div>
             <div class="title">Üstümdeki Kitap</div>
         </div>
         <!-- KAYILI KİTAP SAYISI -->
@@ -27,7 +27,7 @@
     <div class="col-lg-3 col-md-3 col-sm-12 col-xs-12">
         <div class="info-box dark-bg">
             <i class="fa fa-thumbs-o-up"></i>
-            <div class="count">2</div>
+            <div class="count">@ViewBag.GecenSayisi</div>
             <div class="title">Tarihi Geçenler</div>
         </div>
         <!-- UYE SAYISI -->
@@ -35,7 +35,7 @@
     <div class="col-lg-3 col-md-3 col-sm-12 col-xs-12">
         <div class="info-box green-bg">
             <i class="fa fa-cubes"></i>
-            <div class="count">2</div>
+            <div class="count">@ViewBag.CezaliSayisi</div>
             <div class="title">Cezalı Kitap</div>
         </div>
         <!-- CEZALI KİTAP SAYISI -->
@@ -65,10 +65,15 @@
                         <td>@item.KitapId</td>
                         <td>@item.KitapAd</td>
                         <td>@item.KitapISBN</td>
-                        <td><img src="@item.KitapResimURL" width="100" height="125" /></td>
-                        <td>@Html.Raw(@item.KitapAciklama)</td>
+                        <td><img src="@Url.Content(item.KitapResimURL)" width="100" height="125" /></td>
+                        <td>@SahanaKutuphane.Aciklama.Html(item.KitapAciklama)</td>
                         <td>@item.Kullanımda</td>
-                        <td><button><a href="/Uye/KitapVer/@item.KitapId">Kitabı Ver</a></button></td>
+                        <td>
+                            <form method="post" action="/Uye/KitapVer/@item.KitapId">
+                                @Html.AntiForgeryToken()
+                                <button type="submit"><a>Kitabı Ver</a></button>
+                            </form>
+                        </td>
                     </tr>
                 }
             </tbody>

@@ -329,7 +329,17 @@ HANDLE ReadDIBFile(HANDLE hFile)
     //
     // If it's not a Windows DIB (e.g. if biSize is wrong), return NULL.
 
-    if (lpbi->biSize == sizeof(BITMAPCOREHEADER))
+    if (lpbi->biSize != sizeof(BITMAPINFOHEADER))
+        goto ErrExit;
+
+    // The sizes below are used for allocation, so do not trust the file blindly.
+    if (lpbi->biWidth <= 0 || lpbi->biWidth > 32767 || lpbi->biHeight == 0 ||
+            lpbi->biHeight < -32767 || lpbi->biHeight > 32767)
+        goto ErrExit;
+    if (lpbi->biBitCount != 1 && lpbi->biBitCount != 4 && lpbi->biBitCount != 8 &&
+            lpbi->biBitCount != 16 && lpbi->biBitCount != 24 && lpbi->biBitCount != 32)
+        goto ErrExit;
+    if (lpbi->biClrUsed > 256 || lpbi->biSizeImage > 512u * 1024 * 1024)
         goto ErrExit;
 
     // Now determine the size of the color table and read it.  Since the
@@ -343,7 +353,7 @@ HANDLE ReadDIBFile(HANDLE hFile)
     {
         // no color table for 24-bit, default size otherwise
 
-        if (lpbi->biBitCount != 24)
+        if (lpbi->biBitCount <= 8)
             nNumColors = 1 << lpbi->biBitCount; // standard size table
     }
 
@@ -354,8 +364,11 @@ HANDLE ReadDIBFile(HANDLE hFile)
 
     if (lpbi->biSizeImage == 0)
     {
-        lpbi->biSizeImage = ((((lpbi->biWidth * (DWORD)lpbi->biBitCount) +
-                31) & ~31) >> 3) * lpbi->biHeight;
+        ULONGLONG size = (ULONGLONG)((((lpbi->biWidth * (DWORD)lpbi->biBitCount) +
+                31) & ~31) >> 3) * abs(lpbi->biHeight);
+        if (size > 512u * 1024 * 1024)
+            goto ErrExit;
+        lpbi->biSizeImage = (DWORD)size;
     }
 
     // get a proper-sized buffer for header, color table and bits

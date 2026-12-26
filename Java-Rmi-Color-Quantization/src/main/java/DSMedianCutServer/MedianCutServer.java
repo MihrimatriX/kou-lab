@@ -6,18 +6,31 @@ import ij.process.ImageProcessor;
 import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.awt.image.DataBufferByte;
-import java.awt.image.Raster;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
+import java.io.ObjectInputFilter;
+import java.net.InetAddress;
+import java.net.ServerSocket;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
+import java.rmi.server.RMIServerSocketFactory;
 import java.rmi.server.UnicastRemoteObject;
 
-public class MedianCutServer extends UnicastRemoteObject implements MedianCutServerInterface {
+public class MedianCutServer implements MedianCutServerInterface {
+    /** Sunucu yalnızca bu bilgisayardan bağlantı kabul eder. */
+    private static final RMIServerSocketFactory LOOPBACK =
+            port -> new ServerSocket(port, 50, InetAddress.getByName("127.0.0.1"));
+
+    /** İstemciden yalnızca byte dizisi kabul edilir. */
+    private static final ObjectInputFilter FILTER =
+            ObjectInputFilter.Config.createFilter("maxdepth=2;maxarray=134217728;!*");
+
+    // Çöp toplayıcı kaldırmasın diye tutuluyor
+    private static Registry registry;
+    private static MedianCutServer server;
+
     protected MedianCutServer() throws RemoteException {
     }
 
@@ -25,9 +38,9 @@ public class MedianCutServer extends UnicastRemoteObject implements MedianCutSer
     public static void main(String[] args) {
         try {
             System.setProperty("java.rmi.server.hostname", "127.0.0.1");
-            Registry registry = LocateRegistry.createRegistry(1100);
-            MedianCutServer server = new MedianCutServer();
-            registry.rebind("server", server);
+            registry = LocateRegistry.createRegistry(1100, null, LOOPBACK);
+            server = new MedianCutServer();
+            registry.rebind("server", UnicastRemoteObject.exportObject(server, 0, null, LOOPBACK, FILTER));
             System.out.println("========================================");
             System.out.println("Median Cut Sunucu başlatıldı!");
             System.out.println("Port: 1100");
@@ -44,15 +57,22 @@ public class MedianCutServer extends UnicastRemoteObject implements MedianCutSer
 
 
     public byte[] convert(byte[] hugeimage, int TreeDepth) throws RemoteException {
+        if (TreeDepth < 2 || TreeDepth > 256) {
+            throw new IllegalArgumentException("Renk seviyesi 2-256 arasında olmalı.");
+        }
 
         BufferedImage bufferedImage = createImageFromBytes(hugeimage);
+        if (bufferedImage == null) {
+            throw new IllegalArgumentException("Resim okunamadı.");
+        }
 
         /*BufferedImage bufferedImage = new BufferedImage(590,393,BufferedImage.TYPE_3BYTE_BGR);
         bufferedImage.setData(Raster.createRaster(bufferedImage.getSampleModel(),new DataBufferByte(hugeimage,hugeimage.length),new Point()));*/
 
 
         ImagePlus imp = new ImagePlus("MedianCut",bufferedImage);
-        ImageProcessor ip = imp.getProcessor();
+        // gri tonlamalı resimlerde pikseller byte[] gelir; MedianCut int[] (RGB) ister
+        ImageProcessor ip = imp.getProcessor().convertToRGB();
         ip.snapshot();
         int[] pixels = (int[])ip.getPixels();
         imp.trimProcessor();
@@ -99,8 +119,8 @@ public class MedianCutServer extends UnicastRemoteObject implements MedianCutSer
             return (BufferedImage) img;
         }
 
-        // Create a buffered image with transparency
-        BufferedImage bimage = new BufferedImage(img.getWidth(null), img.getHeight(null), BufferedImage.TYPE_INT_ARGB);
+        // JPEG saydamlık desteklemediği için RGB
+        BufferedImage bimage = new BufferedImage(img.getWidth(null), img.getHeight(null), BufferedImage.TYPE_INT_RGB);
 
         // Draw the image on to the buffered image
         Graphics2D bGr = bimage.createGraphics();

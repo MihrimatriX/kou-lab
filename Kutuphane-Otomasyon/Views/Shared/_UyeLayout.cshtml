@@ -10,37 +10,19 @@
     <meta name="description" content="Creative - Bootstrap 3 Responsive Admin Template">
     <meta name="author" content="GeeksLabs">
     <meta name="keyword" content="Creative, Dashboard, Admin, Template, Theme, Bootstrap, Responsive, Retina, Minimal">
-    <link rel="shortcut icon" href="img/favicon.png">
+    <link rel="icon" href="data:,">
 
     <!-- CSS DOSYALARI YUKLEME -->
     <link href="/Content/AdminLayout/css/bootstrap.min.css" rel="stylesheet">
     <link href="/Content/AdminLayout/css/bootstrap-theme.css" rel="stylesheet">
     <link href="/Content/AdminLayout/css/elegant-icons-style.css" rel="stylesheet" />
     <link href="/Content/AdminLayout/css/font-awesome.min.css" rel="stylesheet" />
-    <link href="/Content/AdminLayout/assets/fullcalendar/fullcalendar/bootstrap-fullcalendar.css" rel="stylesheet" />
-    <link href="/Content/AdminLayout/assets/fullcalendar/fullcalendar/fullcalendar.css" rel="stylesheet" />
-    <link href="/Content/AdminLayout/assets/jquery-easy-pie-chart/jquery.easy-pie-chart.css" rel="stylesheet" type="text/css" media="screen" />
-    <link rel="stylesheet" href="/Content/AdminLayout/css/owl.carousel.css" type="text/css">
-    <link href="/Content/AdminLayout/css/jquery-jvectormap-1.2.2.css" rel="stylesheet">
-    <link rel="stylesheet" href="/Content/AdminLayout/css/fullcalendar.css">
     <link href="/Content/AdminLayout/css/widgets.css" rel="stylesheet">
     <link href="/Content/AdminLayout/css/style.css" rel="stylesheet">
     <link href="/Content/AdminLayout/css/style-responsive.css" rel="stylesheet" />
-    <link href="/Content/AdminLayout/css/xcharts.min.css" rel=" stylesheet">
-    <link href="/Content/AdminLayout/css/jquery-ui-1.10.4.min.css" rel="stylesheet" />
-    <link href="/Content/AdminLayout/css/bootstrap-datepicker.css" rel="stylesheet" />
-
-    <script src="/Content/AdminLayout/js/jquery.js"></script>
-
-    <script src="/Content/AdminLayout/js/jquery-1.8.3.min.js"></script>
-
-
-    <script src="/Scripts/DataTables/jquery.dataTables.js"></script>
-    <link href="/Content/DataTables/css/jquery.dataTables.css" rel="stylesheet" />
-
-    <link href="/Content/DataTables/css/dataTables.bootstrap4.css" rel="stylesheet" />
-    <script src="/Scripts/DataTables/dataTables.bootstrap4.js"></script>
-
+    <link href="/Content/DataTables/dataTables.dataTables.min.css" rel="stylesheet" />
+    @RenderSection("Styles", required: false)
+    <link href="/Content/AdminLayout/css/uygulama.css" rel="stylesheet" />
     <!-- CSS DOSYALARI YUKLEME SONU -->
 
 </head>
@@ -51,7 +33,7 @@
         <!-- BASLIK CUBUGU START -->
         <header class="header dark-bg">
             <div class="toggle-nav">
-                <div class="icon-reorder tooltips" data-original-title="Menu Göster / Gizle" data-placement="bottom">
+                <div class="icon-reorder tooltips" title="Menu Göster / Gizle">
                     <i class="icon_menu"></i>
                 </div>
             </div>
@@ -65,16 +47,15 @@
                     <li class="dropdown">
                         <a data-toggle="dropdown" class="dropdown-toggle" href="#">
                             <span class="profile-ava">
-                                <img alt="" src="/Content/Adminlayout/img/avatar1_small.jpg">
+                                <img alt="" src="/Content/AdminLayout/img/avatar1_small.jpg">
                             </span>
-                            <span class="username">Animus Forem Desmond</span>
+                            <span class="username">@User.Identity.Name</span>
                             <b class="caret"></b>
                         </a>
                         <ul class="dropdown-menu extended logout">
                             <div class="log-arrow-up"></div>
                             <li>
-                                <!-----////////////////////////////////////////////////////////--->
-                                <a href="GİDECEĞİ YER"><i class="icon_key_alt"></i>Çıkış Yap</a>
+                                <a href="/Admin/Logout"><i class="icon_key_alt"></i>Çıkış Yap</a>
                             </li>
                         </ul>
                     </li>
@@ -127,81 +108,12 @@
     </section>
 
     <!-- SCRIPT YUKLEME -->
- 
-    <script src="/Content/AdminLayout/js/jquery-ui-1.10.4.min.js"></script>
-    <script type="text/javascript" src="/Content/AdminLayout/js/jquery-ui-1.9.2.custom.min.js"></script>
-    <script src="/Content/AdminLayout/js/bootstrap.min.js"></script>
-    <script src="/Content/AdminLayout/js/jquery.scrollTo.min.js"></script>
-    <script src="/Content/AdminLayout/js/jquery.nicescroll.js" type="text/javascript"></script>
-    <script src="/Content/AdminLayout/assets/jquery-knob/js/jquery.knob.js"></script>
-    <script src="/Content/AdminLayout/js/jquery.sparkline.js" type="text/javascript"></script>
-    <script src="/Content/AdminLayout/assets/jquery-easy-pie-chart/jquery.easy-pie-chart.js"></script>
-    <script src="/Content/AdminLayout/js/owl.carousel.js"></script>
-    <script src="/Content/AdminLayout/js/fullcalendar.min.js"></script>
-    <script src="/Content/AdminLayout/assets/fullcalendar/fullcalendar/fullcalendar.js"></script>
-    <script src="/Content/AdminLayout/js/calendar-custom.js"></script>
-    <script src="/Content/AdminLayout/js/jquery.rateit.min.js"></script>
-    <script src="/Content/AdminLayout/js/jquery.customSelect.min.js"></script>
-    <script src="/Content/AdminLayout/assets/chart-master/Chart.js"></script>
+    <script src="/Content/AdminLayout/js/jquery-3.8.0.min.js"></script>
+    <script src="/Content/AdminLayout/js/bootstrap-dropdown-3.4.1.js"></script>
+    <script src="/Content/AdminLayout/js/jquery.nicescroll.min.js"></script>
+    <script src="/Content/DataTables/dataTables.min.js"></script>
+    @RenderSection("Scripts", required: false)
     <script src="/Content/AdminLayout/js/scripts.js"></script>
-    <script src="/Content/AdminLayout/js/sparkline-chart.js"></script>
-    <script src="/Content/AdminLayout/js/easy-pie-chart.js"></script>
-    <script src="/Content/AdminLayout/js/jquery-jvectormap-1.2.2.min.js"></script>
-    <script src="/Content/AdminLayout/js/jquery-jvectormap-world-mill-en.js"></script>
-    <script src="/Content/AdminLayout/js/xcharts.min.js"></script>
-    <script src="/Content/AdminLayout/js/jquery.autosize.min.js"></script>
-    <script src="/Content/AdminLayout/js/jquery.placeholder.min.js"></script>
-    <script src="/Content/AdminLayout/js/gdp-data.js"></script>
-    <script src="/Content/AdminLayout/js/morris.min.js"></script>
-    <script src="/Content/AdminLayout/js/sparklines.js"></script>
-    <script src="/Content/AdminLayout/js/charts.js"></script>
-    <script src="/Content/AdminLayout/js/jquery.slimscroll.min.js"></script>
-    <script src="/Content/AdminLayout/js/bootstrap-datepicker.js"></script>
-    <script src="/Content/AdminLayout/js/form-component.js"></script>
-    <script src="/Content/AdminLayout/js/jquery.js"></script>
-    <script src="/Content/AdminLayout/js/bootstrap.min.js"></script>
-    <script src="/Content/AdminLayout/js/jquery.scrollTo.min.js"></script>
-    <script src="/Content/AdminLayout/js/jquery.nicescroll.js" type="text/javascript"></script>
-    <script src="/Content/AdminLayout/js/jquery-ui-1.9.2.custom.min.js"></script>
-    <script type="text/javascript" src="/Content/AdminLayout/js/ga.js"></script>
-    <script src="/Content/AdminLayout/js/bootstrap-switch.js"></script>
-    <script src="/Content/AdminLayout/js/jquery.tagsinput.js"></script>
-    <script src="/Content/AdminLayout/js/jquery.hotkeys.js"></script>
-    <script src="/Content/AdminLayout/js/bootstrap-wysiwyg.js"></script>
-    <script src="/Content/AdminLayout/js/bootstrap-wysiwyg-custom.js"></script>
-    <script src="/Content/AdminLayout/js/moment.js"></script>
-    <script src="/Content/AdminLayout/js/bootstrap-colorpicker.js"></script>
-    <script src="/Content/AdminLayout/js/daterangepicker.js"></script>
-    <script src="/Content/AdminLayout/js/bootstrap-datepicker.js"></script>
-    <script type="text/javascript" src="/Content/AdminLayout/assets/ckeditor/ckeditor.js"></script>
-    <script src="/Content/AdminLayout/js/form-component.js"></script>
-    <script src="/Content/AdminLayout/js/scripts.js"></script>
-    <script src="/Content/AdminLayout/js/form-component.js"></script>
     <!-- SCRIPT YUKLEME SON -->
-
-    <script>
-        $(function () {
-            $(".knob").knob(
-                {
-                    'draw': function () {
-                        $(this.i).val(this.cv + '%')
-                    }
-                })
-        });
-
-        $(document).ready(function () {
-            $("#owl-slider").owlCarousel({
-                navigation: true,
-                slideSpeed: 300,
-                paginationSpeed: 400,
-                singleItem: true
-
-            });
-        });
-
-        $(function () {
-            $('select.styled').customSelect();
-        });
-    </script>
 </body>
 </html>

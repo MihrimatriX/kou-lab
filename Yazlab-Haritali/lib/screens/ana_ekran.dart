@@ -1,18 +1,20 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_app/data/data.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_app/screens/soru_tip_bir.dart';
 import 'package:flutter_app/screens/soru_tip_iki.dart';
-import 'package:flutter_datetime_picker/flutter_datetime_picker.dart';
-import 'package:rflutter_alert/rflutter_alert.dart';
+import 'package:flutter_app/widgets/uyari.dart';
+import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
+    show DatePicker, LocaleType;
 
 class AnaSayfa extends StatefulWidget {
+  const AnaSayfa({super.key});
+
   @override
   State<StatefulWidget> createState() {
     return _AnaSayfaState();
   }
 }
 
-class _AnaSayfaState extends State {
+class _AnaSayfaState extends State<AnaSayfa> {
   String tipIkiTarihBir = "";
   String tipIkiTarihIki = "";
 
@@ -263,12 +265,8 @@ class _AnaSayfaState extends State {
   _mesafeBelirle(context) {
     Alert(
         context: context,
-        style: AlertStyle(
-          overlayColor: null,
-        ),
         title: "Referans Alınacak Mesafe",
         desc: "Mesafeyi Tam Sayı Giriniz",
-        onWillPopActive: true,
         closeIcon: Icon(Icons.close),
         content: Column(
           children: <Widget>[
@@ -299,12 +297,8 @@ class _AnaSayfaState extends State {
   _tarihlerArasiSayi(context) {
     Alert(
         context: context,
-        style: AlertStyle(
-          overlayColor: null,
-        ),
         title: "Tarih Aralığını Giriniz",
         desc: "Lokasyonu Girin",
-        onWillPopActive: true,
         closeIcon: Icon(Icons.close),
         content: Column(
           children: <Widget>[
@@ -313,11 +307,7 @@ class _AnaSayfaState extends State {
                   DatePicker.showDatePicker(context,
                       showTitleActions: true,
                       minTime: DateTime(2020, 1, 1),
-                      maxTime: DateTime(2021, 1, 1), onChanged: (date) {
-                    print('change $date');
-                  }, onConfirm: (date) {
-                    print('confirm $date');
-                  }, currentTime: DateTime.now(), locale: LocaleType.tr);
+                      maxTime: DateTime(2021, 1, 1), onConfirm: (date) {}, currentTime: DateTime.now(), locale: LocaleType.tr);
                 },
                 child: Text(
                   'İlk Tarih',
@@ -328,9 +318,7 @@ class _AnaSayfaState extends State {
                   DatePicker.showDatePicker(context,
                       showTitleActions: true,
                       minTime: DateTime(2020, 1, 1),
-                      maxTime: DateTime(2021, 1, 1), onChanged: (date) {
-                    print('change $date');
-                  }, onConfirm: (date) {
+                      maxTime: DateTime(2021, 1, 1), onConfirm: (date) {
                     setState(() {});
                   }, currentTime: DateTime.now(), locale: LocaleType.tr);
                 },
@@ -365,11 +353,7 @@ class _AnaSayfaState extends State {
   _tarihlerArasiYolculukSayi(context) {
     Alert(
         context: context,
-        style: AlertStyle(
-          overlayColor: null,
-        ),
         title: "Tarih Aralığı Giriniz",
-        onWillPopActive: true,
         closeIcon: Icon(Icons.close),
         content: Column(
           children: <Widget>[
@@ -378,12 +362,8 @@ class _AnaSayfaState extends State {
                   DatePicker.showDatePicker(context,
                       showTitleActions: true,
                       minTime: DateTime(2020, 1, 1),
-                      maxTime: DateTime(2021, 1, 1), onChanged: (date) {
-                    //print('change $date');
-                  }, onConfirm: (date) {
+                      maxTime: DateTime(2021, 1, 1), onConfirm: (date) {
                     tipIkiTarihBir = date.toString();
-                    print(tipIkiTarihBir);
-                    //print('confirm $date');
                   }, currentTime: DateTime.now(), locale: LocaleType.tr);
                 },
                 child: Text(
@@ -395,12 +375,9 @@ class _AnaSayfaState extends State {
                   DatePicker.showDatePicker(context,
                       showTitleActions: true,
                       minTime: DateTime(2020, 1, 1),
-                      maxTime: DateTime(2021, 1, 1), onChanged: (date) {
-                    //print('change $date');
-                  }, onConfirm: (date) {
+                      maxTime: DateTime(2021, 1, 1), onConfirm: (date) {
                     //////////////////burayı tamamla
                     tipIkiTarihIki = date.toString();
-                    print(tipIkiTarihIki);
                   }, currentTime: DateTime.now(), locale: LocaleType.tr);
                 },
                 child: Text(
@@ -426,14 +403,10 @@ class _AnaSayfaState extends State {
         ]).show();
   }
 
-  _enUzunSeyahatYolu(contet) {
+  _enUzunSeyahatYolu(context) {
     Alert(
         context: context,
-        style: AlertStyle(
-          overlayColor: null,
-        ),
         title: "En Uzun Seyahet Nereden Nereye",
-        onWillPopActive: true,
         closeIcon: Icon(Icons.close),
         content: Column(
           children: <Widget>[
@@ -442,11 +415,7 @@ class _AnaSayfaState extends State {
                   DatePicker.showDatePicker(context,
                       showTitleActions: true,
                       minTime: DateTime(2020, 1, 1),
-                      maxTime: DateTime(2021, 1, 1), onChanged: (date) {
-                    print('change $date');
-                  }, onConfirm: (date) {
-                    print('confirm $date');
-                  }, currentTime: DateTime.now(), locale: LocaleType.tr);
+                      maxTime: DateTime(2021, 1, 1), onConfirm: (date) {}, currentTime: DateTime.now(), locale: LocaleType.tr);
                 },
                 child: Text(
                   'Tarih Seç',
@@ -472,12 +441,8 @@ class _AnaSayfaState extends State {
   _rastgeleBesYolCiz(context) {
     Alert(
         context: context,
-        style: AlertStyle(
-          overlayColor: null,
-        ),
         title: "Tarih Seçiniz",
         desc: "Lokasyonu Girin",
-        onWillPopActive: true,
         closeIcon: Icon(Icons.close),
         content: Column(
           children: <Widget>[
@@ -486,11 +451,7 @@ class _AnaSayfaState extends State {
                   DatePicker.showDatePicker(context,
                       showTitleActions: true,
                       minTime: DateTime(2020, 1, 1),
-                      maxTime: DateTime(2021, 1, 1), onChanged: (date) {
-                    print('change $date');
-                  }, onConfirm: (date) {
-                    print('confirm $date');
-                  }, currentTime: DateTime.now(), locale: LocaleType.tr);
+                      maxTime: DateTime(2021, 1, 1), onConfirm: (date) {}, currentTime: DateTime.now(), locale: LocaleType.tr);
                 },
                 child: Text(
                   'Tarih Seçimi',

@@ -8,9 +8,6 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-using MySql.Data.MySqlClient;
-using MySql.Data;
-
 namespace ELibrary
 {
     public partial class Application_Window : Form
@@ -32,10 +29,12 @@ namespace ELibrary
 
         private void Application_Window_Load(object sender, EventArgs e)
         {
-            Book_Image17.Load("http://images.amazon.com/images/P/0684845989.01.THUMBZZZ.jpg");
-            Book_Image1.Load("http://images.amazon.com/images/P/0684845989.01.THUMBZZZ.jpg");
-            Book_Image3.Load("http://images.amazon.com/images/P/0684845989.01.THUMBZZZ.jpg");
-            Book_Image7.Load("http://images.amazon.com/images/P/0684845989.01.THUMBZZZ.jpg");
+            // LoadAsync: internet yoksa pencere donmaz, uygulama çökmez
+            const string kapak = "https://m.media-amazon.com/images/P/0684845989.01.THUMBZZZ.jpg";
+            Book_Image17.LoadAsync(kapak);
+            Book_Image1.LoadAsync(kapak);
+            Book_Image3.LoadAsync(kapak);
+            Book_Image7.LoadAsync(kapak);
             
             foreach (Control panel in Panel2.Controls)
             {

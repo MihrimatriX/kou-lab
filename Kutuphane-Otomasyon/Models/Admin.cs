@@ -15,7 +15,7 @@ namespace SahanaKutuphane.Models
         public string AdminAd { get; set; }
 
         [Required]
-        [StringLength(30)]
+        [StringLength(255)] // PBKDF2 özeti
         public string AdminSifre { get; set; }
 
         public int UyeId { get; set; }

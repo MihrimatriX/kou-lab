@@ -3,16 +3,13 @@
  * Sunucu URL'ini buradan yönetin
  */
 
-// TODO: Kendi sunucu IP adresinizi buraya yazın
-// Örnek: 'http://192.168.1.100/haber' veya 'http://localhost/haber'
-
-// __DEV__ Expo tarafından otomatik olarak tanımlanır
-declare const __DEV__: boolean;
-
-export const API_BASE_URL =
-  typeof __DEV__ !== 'undefined' && __DEV__
-    ? 'http://192.168.43.25/haber' // Development ortamı
-    : 'https://your-server.com/haber'; // Production ortamı
+// Adres koda yazılmaz: derleme/başlatma sırasında EXPO_PUBLIC_API_URL ortam
+// değişkeninden (ya da .env dosyasından) okunur. Varsayılan 10.0.2.2, Android
+// emülatöründe bilgisayarın kendisidir. Aynı değeri app.config.js de okur ve
+// şifresiz HTTP'ye yalnızca bu sunucu için izin verir.
+export const API_BASE_URL = (
+  process.env.EXPO_PUBLIC_API_URL || 'http://10.0.2.2:8000'
+).replace(/\/+$/, '');
 
 export const API_ENDPOINTS = {
   JSON: `${API_BASE_URL}/json.php?json`,
@@ -22,3 +19,10 @@ export const API_ENDPOINTS = {
   DISLIKE: (id: number) => `${API_BASE_URL}/json.php?dislike&id=${id}`,
 } as const;
 
+
+/**
+ * Haber görselinin adresi. Uygulama API sunucusu dışında şifresiz HTTP'ye izin
+ * vermediği için http:// görseller https:// ile istenir.
+ */
+export const resimAdresi = (adres: string): string =>
+  adres.startsWith(API_BASE_URL) ? adres : adres.replace(/^http:\/\//i, 'https://');

@@ -34,7 +34,17 @@ En-Kisa-Yol-Algoritmasi/
 
 - **C++17** uyumlu derleyici (GCC 7+, Clang 5+, MSVC 2017+)
 - **CMake** 3.16+
-- **SFML** 2.5+ (görsel uygulama için opsiyonel)
+- **SFML** 3.x (görsel uygulama için opsiyonel)
+
+### Windows (kurulumsuz)
+
+`RUN.bat` ya da aşağıdaki komut; derleyici, CMake ve SFML 3.1.0 `.tools` altına iner:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File ..\scripts\build-native.ps1 -Project En-Kisa-Yol-Algoritmasi
+```
+
+Çıktı `dist\En-Kisa-Yol-Algoritmasi\`: `en_kisa_yol.exe` (SFML görsel), `kruskal_konsol.exe`, `kruskal_ascii.exe` ve `matris.exe` (`Matris` klasöründeki BGI programı).
 
 ### Windows (Visual Studio)
 
@@ -44,7 +54,7 @@ En-Kisa-Yol-Algoritmasi/
 
 mkdir build
 cd build
-cmake .. -G "Visual Studio 16 2019"
+cmake .. -A x64
 cmake --build . --config Release
 ```
 
@@ -177,4 +187,4 @@ const auto& edges = mst.getMSTEdges();
 ## 🐛 Bilinen Sorunlar
 
 - SFML kurulu değilse görsel uygulama derlenmez
-- Windows'ta SFML DLL'leri manuel kopyalanması gerekebilir
+- SFML 3 gerekir; dağıtım paketindeki SFML 2.x ile derlenmez

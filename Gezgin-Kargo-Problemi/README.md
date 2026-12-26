@@ -11,11 +11,21 @@ Türkiye'nin 81 ili için Gezgin Kargo Problemi (TSP) çözücü Java uygulamas�
 
 ## 📋 Gereksinimler
 
-- Java 11 veya üzeri
+- JDK 17 veya üzeri
 - Maven 3.6+ (derleme için)
 - `res_mesafeler.txt` ve `res_sehirler.txt` dosyaları (proje kök dizininde)
 
 ## 🚀 Kurulum ve Çalıştırma
+
+### Windows exe
+
+`RUN.bat` hazır `dist\Gezgin-Kargo-Problemi\GezginKargo.exe` dosyasını açar, yoksa önce üretir. Elle üretmek için depo kökünde:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build-java.ps1 -Project Gezgin-Kargo-Problemi
+```
+
+Java çalışma ortamı pakete dahildir; başka bilgisayara taşırken `dist\Gezgin-Kargo-Problemi` klasörünün tamamını kopyalayın.
 
 ### Maven ile Derleme ve Çalıştırma
 

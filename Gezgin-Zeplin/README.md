@@ -13,10 +13,20 @@ Zeplin ile şehirler arası basit hareket simülasyonu. Arayüz ve mantık `src/
 
 ## Gereksinimler
 
-- Java 8 veya üzeri
+- JDK 17 veya üzeri
 - Windows/Linux/macOS işletim sistemi
 
 ## Kurulum ve Çalıştırma
+
+### Windows exe
+
+`RUN.bat` hazır `dist\Gezgin-Zeplin\GezginZeplin.exe` dosyasını açar, yoksa önce üretir. Elle üretmek için depo kökünde:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build-java.ps1 -Project Gezgin-Zeplin
+```
+
+Java çalışma ortamı pakete dahildir; başka bilgisayara taşırken `dist\Gezgin-Zeplin` klasörünün tamamını kopyalayın.
 
 ### Windows için:
 ```bash
@@ -42,7 +52,7 @@ chmod +x build.sh
 ### Manuel derleme:
 ```bash
 # Derleme
-javac -d out src/Zeplin.java src/Main.java
+javac -encoding UTF-8 -d out src/Zeplin.java src/Main.java
 
 # Çalıştırma
 java -cp out Main
@@ -110,7 +120,7 @@ Gezgin-Zeplin/
 
 ## Teknik Detaylar
 
-- **Dil**: Java 8+
+- **Dil**: Java 17+
 - **GUI**: Swing
 - **Algoritma**: Dijkstra + Açı kısıtlaması
 - **Veri Yapısı**: PriorityQueue, ArrayList
@@ -127,5 +137,5 @@ Gezgin-Zeplin/
 - Şehir konumları koordinat dosyasından alınır
 
 ### Dosya Hatası
-- `latlong.txt` veya `komsular.txt` bulunamazsa uygulama kapanır
+- `latlong.txt` veya `komsular.txt` bulunamazsa uygulama hata penceresi gösterip kapanır
 - Dosyaların proje dizininde olduğundan emin olun

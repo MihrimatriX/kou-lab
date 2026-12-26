@@ -13,12 +13,20 @@ JavaFX ile geliştirilmiş, SQLite veritabanı kullanan yemek tarifi yönetim uy
 ## 🚀 Hızlı Başlangıç
 
 ### Gereksinimler
-- **Java 17+** (JDK 17 veya üzeri)
+- **Exe için ek kurulum gerekmez** (Java ve JavaFX pakete gömülüdür)
+- Kaynaktan derlemek için **JDK 25**
 - **Maven 3.6+** (Proje içinde Maven Wrapper dahildir)
 
 ### Kurulum ve Çalıştırma
 
-#### Yöntem 1: Maven Wrapper ile (Önerilen)
+#### Exe
+```powershell
+# depo kökünde; çıktı: dist\Yemek-Kitabi\YemekKitabi.exe
+.\scripts\build-java.ps1 -Project Yemek-Kitabi
+```
+`yemek_kitabi.db` exe'nin yanında durur; silinirse örnek verilerle yeniden oluşturulur.
+
+#### Yöntem 1: Maven Wrapper ile
 ```bash
 # Windows
 .\mvnw.cmd clean compile
@@ -70,6 +78,11 @@ src/main/java/com/yazlab/
 2. Malzeme seçin ve miktar belirleyin
 3. "Tarif Kaydet" butonuna tıklayın
 
+### Tarif Düzenleme ve Silme
+1. Tarif listesinde tarifi seçin
+2. "Tarifi Düzenle" tarifi ekleme formunda açar; malzeme ekleyip çıkarabilirsiniz. "Değişiklikleri Kaydet" veya "Vazgeç" ile bitirin
+3. "Tarifi Sil" onay sorar; tarif ve malzeme bağlantıları silinir, malzemeler kalır
+
 ### Malzeme Ekleme
 1. "Malzeme Ekle" butonuna tıklayın
 2. Malzeme bilgilerini girin
@@ -90,11 +103,11 @@ src/main/java/com/yazlab/
 ## 🔧 Teknik Detaylar
 
 ### Kullanılan Teknolojiler
-- **JavaFX 17.0.6**: Modern UI framework
-- **SQLite JDBC 3.44.1.0**: Hafif ve güvenilir veritabanı
+- **JavaFX 27**: Modern UI framework
+- **SQLite JDBC 3.55.0.0**: Hafif ve güvenilir veritabanı
 - **Maven**: Bağımlılık yönetimi ve build aracı
-- **Java 17**: Module system ve modern Java özellikleri
-- **ControlsFX 11.2.1**: Gelişmiş UI kontrolleri
+- **Java 25**: Module system ve modern Java özellikleri
+- **ControlsFX 11.2.7**: Gelişmiş UI kontrolleri
 
 ### Mimari
 - **MVC Pattern**: Controller, Model ve View ayrımı
@@ -106,17 +119,17 @@ src/main/java/com/yazlab/
 ### JAVA_HOME Hatası
 ```bash
 # Windows
-set JAVA_HOME=C:\Program Files\Java\jdk-17
+set JAVA_HOME=%ProgramFiles%\Java\jdk-25
 
 # Linux/Mac
-export JAVA_HOME=/path/to/java17
+export JAVA_HOME=/path/to/java25
 ```
 
 ### Veritabanı Hatası
 - `yemek_kitabi.db` dosyasını silin ve yeniden başlatın
 
 ### JavaFX Hatası
-- Java 17+ kullandığınızdan emin olun
+- JDK 25 kullandığınızdan emin olun
 - JavaFX modüllerinin classpath'te olduğundan emin olun
 - Module path ayarlarını kontrol edin
 

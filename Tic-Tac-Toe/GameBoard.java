@@ -1,6 +1,7 @@
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 public class GameBoard {
 
@@ -130,16 +131,22 @@ public class GameBoard {
         }
     }
 
+    // Kayit bozuksa null doner: boyut 3/5/7 olmali, hucreler X/O/bosluk olmali ve en az bir bos hucre kalmali.
     static String load() throws IOException {
-        String content = null;
+        String content;
         try (FileInputStream in = new FileInputStream("game-save.txt")) {
-            content = (char) in.read() + "";
-            int size = Integer.parseInt(content);
-            for (int i = 0; i < size * size + 1; i++) content = content + (char) in.read();
+            content = new String(in.readNBytes(1 + 7 * 7 + 1), StandardCharsets.ISO_8859_1);
         } catch (Exception e) {
             System.out.println("Error: save file not found");
+            return null;
         }
-        return content;
+        int size = content.isEmpty() ? 0 : content.charAt(0) - '0';
+        if ((size != 3 && size != 5 && size != 7) || content.length() < size * size + 2) return null;
+        content = content.substring(0, size * size + 2);
+        String cells = content.substring(1, size * size + 1);
+        if (!cells.matches("[XO ]*") || cells.indexOf(' ') < 0) return null;
+        char mark = content.charAt(content.length() - 1);
+        return (mark == 'X' || mark == 'O') ? content : null;
     }
 
     public int getSize() {

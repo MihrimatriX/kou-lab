@@ -36,12 +36,14 @@ static bool MouseKindInRange( int kind )
 bool ismouseclick( int kind )
 {
     WindowData *pWndData = BGI__GetWindowDataPtr( );
+    QueueLock lock( pWndData );
     return ( MouseKindInRange( kind ) && pWndData->clicks[kind - WM_MOUSEFIRST].size( ) );
 }
 
 void clearmouseclick( int kind )
 {
     WindowData *pWndData = BGI__GetWindowDataPtr( );
+    QueueLock lock( pWndData );
 
     // Clear the mouse event
     if ( MouseKindInRange( kind ) && pWndData->clicks[kind - WM_MOUSEFIRST].size( ) )
@@ -56,6 +58,7 @@ void getmouseclick( int kind, int& x, int& y )
     // Check if mouse event is in range
     if ( !MouseKindInRange( kind ) )
         return;
+    QueueLock lock( pWndData );
 
     // Set position variables to mouse location, or to NO_CLICK if no event occured
     if ( MouseKindInRange( kind ) && pWndData->clicks[kind - WM_MOUSEFIRST].size( ) )

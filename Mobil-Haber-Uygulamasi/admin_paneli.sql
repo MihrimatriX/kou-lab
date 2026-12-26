@@ -22,6 +22,9 @@ SET time_zone = "+00:00";
 -- Veritabanı: `admin paneli`
 --
 
+CREATE DATABASE IF NOT EXISTS `admin paneli` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_turkish_ci;
+USE `admin paneli`;
+
 -- --------------------------------------------------------
 
 --
@@ -29,16 +32,18 @@ SET time_zone = "+00:00";
 --
 
 CREATE TABLE `admin` (
-  `kullaniciAdi` varchar(1024) COLLATE utf8_turkish_ci NOT NULL,
-  `parola` varchar(1024) COLLATE utf8_turkish_ci NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_turkish_ci;
+  `kullaniciAdi` varchar(191) NOT NULL,
+  `parola` varchar(255) NOT NULL,
+  PRIMARY KEY (`kullaniciAdi`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci;
 
 --
 -- Tablo döküm verisi `admin`
+-- Parola bcrypt özetidir (ilk parola: 123456). Değiştirmek için: php parola-ayarla.php admin
 --
 
 INSERT INTO `admin` (`kullaniciAdi`, `parola`) VALUES
-('admin', '123456');
+('admin', '$2y$12$vx5bIA13BgQxG9vJxfPMpedRAFzMqXBkG.ONSNn5qVJfHdjmA9qp2');
 
 -- --------------------------------------------------------
 
@@ -47,18 +52,18 @@ INSERT INTO `admin` (`kullaniciAdi`, `parola`) VALUES
 --
 
 CREATE TABLE `haber` (
-  `id` int(11) NOT NULL,
-  `Resim` varchar(1024) COLLATE utf8_turkish_ci NOT NULL,
-  `Baslik` varchar(1024) COLLATE utf8_turkish_ci NOT NULL,
-  `Icerik` longtext COLLATE utf8_turkish_ci NOT NULL,
-  `Tur` varchar(48) COLLATE utf8_turkish_ci NOT NULL,
-  `Tarih` varchar(16) COLLATE utf8_turkish_ci NOT NULL,
-  `Begenme` int(255) NOT NULL,
-  `Begenmeme` int(255) NOT NULL,
-  `Goruntulenme` int(255) NOT NULL,
-  `ButonKontrol` int(255) NOT NULL,
-  `BildirimKontrol` int(255) NOT NULL DEFAULT '0'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_turkish_ci;
+  `id` int NOT NULL,
+  `Resim` varchar(1024) NOT NULL,
+  `Baslik` varchar(1024) NOT NULL,
+  `Icerik` longtext NOT NULL,
+  `Tur` varchar(48) NOT NULL,
+  `Tarih` varchar(16) NOT NULL,
+  `Begenme` int NOT NULL DEFAULT 0,
+  `Begenmeme` int NOT NULL DEFAULT 0,
+  `Goruntulenme` int NOT NULL DEFAULT 0,
+  `ButonKontrol` int NOT NULL DEFAULT 0,
+  `BildirimKontrol` int NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci;
 
 --
 -- Tablo döküm verisi `haber`
@@ -97,8 +102,16 @@ ALTER TABLE `haber`
 -- Tablo için AUTO_INCREMENT değeri `haber`
 --
 ALTER TABLE `haber`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=58;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=58;
 COMMIT;
+
+--
+-- Uygulama hesabı; şifreyi değiştirirseniz DB_PASSWORD ortam değişkenini de verin.
+--
+CREATE USER IF NOT EXISTS 'kou'@'localhost' IDENTIFIED BY 'kou_lab';
+CREATE USER IF NOT EXISTS 'kou'@'127.0.0.1' IDENTIFIED BY 'kou_lab';
+GRANT SELECT, INSERT, UPDATE ON `admin paneli`.* TO 'kou'@'localhost';
+GRANT SELECT, INSERT, UPDATE ON `admin paneli`.* TO 'kou'@'127.0.0.1';
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;

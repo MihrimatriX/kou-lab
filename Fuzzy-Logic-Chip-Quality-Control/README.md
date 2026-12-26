@@ -15,14 +15,14 @@ Bu program, çiplerin kalite kontrolünü bulanık mantık yöntemiyle gerçekle
 ## Kullanım ve Çalıştırma (Türkçe)
 
 ### Gereksinimler
-- Python 3.x
-- Gerekli kütüphaneler: matplotlib, numpy, scikit-fuzzy, scipy
+- `RUN.bat` / hazır exe için gerekmez
+- Kaynaktan çalıştırmak için Python 3.12+ (exe 3.15 ile paketlenir) ve `requirements.txt`
 
 ### Kurulum
 Gerekli kütüphaneleri yüklemek için:
 
 ```bash
-pip install matplotlib numpy scikit-fuzzy scipy
+pip install -r requirements.txt
 ```
 
 ### Çalıştırma
@@ -35,7 +35,8 @@ python main.py
 ### Kullanım
 - Program başladığında, `data.txt` dosyasındaki verilerden birini seçmek için bir indeks girmeniz istenir.
 - Seçilen verinin sıcaklık dayanıklılığı ve sağlamlık değerleri kullanılarak kalite derecesi hesaplanır ve grafiklerle gösterilir.
-- Farklı verileri seçerek işlemi tekrarlayabilirsiniz.
+- Farklı verileri seçerek işlemi tekrarlayabilirsiniz; çıkmak için `q` yazın. Sonraki adım için açılan grafik penceresini kapatın.
+- Exe: `dist\Fuzzy-Logic-Chip-Quality-Control\chip_kalite.exe`; `data.txt` yanındadır ve değiştirilebilir.
 
 ---
 
@@ -53,8 +54,7 @@ This program is designed to perform chip quality control using fuzzy logic. The 
 ## Usage and Running (English)
 
 ### Requirements
-- Python 3.x
-- Required libraries: matplotlib, numpy, scikit-fuzzy, scipy
+- Python 3.12+ (built with 3.15) and `requirements.txt`; not needed for the packaged exe
 
 ### Installation
 To install the required libraries, run the following command in your terminal:

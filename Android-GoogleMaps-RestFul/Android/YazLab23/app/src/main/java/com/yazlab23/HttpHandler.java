@@ -31,25 +31,6 @@ public class HttpHandler {
         return connection.getInputStream();
     }
 
-    public ArrayList<Kullanicilar> makeServiceCallKullanici(String requestURL) {
-        ArrayList<Kullanicilar> kullanicilar = new ArrayList<Kullanicilar>();
-        try {
-            InputStream is = openGetStream(requestURL);
-            String response = convertStreamToString(is);
-            JSONArray ja = new JSONArray(response);
-            for (int i = 0; i < ja.length(); i++) {
-                JSONObject jo = ja.getJSONObject(i);
-                Kullanicilar kullanici = new Kullanicilar();
-                kullanici.setKullaniciAd("" + jo.get("KullaniciAdi"));
-                kullanici.setKullaniciSifre("" + jo.get("Kullanicisifre"));
-                kullanicilar.add(kullanici);
-            }
-        } catch (Exception e) {
-            Log.e(TAG, "makeServiceCallKullanici: " + requestURL, e);
-        }
-        return kullanicilar;
-    }
-
     public ArrayList<Kampanyalar> MakeServiceCallKampanya(String requestURL) {
         ArrayList<Kampanyalar> kampanyalar = new ArrayList<Kampanyalar>();
         try {
@@ -75,9 +56,12 @@ public class HttpHandler {
     }
 
     /**
-     * Web API POST api/Kullanici — JSON govde (KullaniciAdi, Kullanicisifre).
+     * Web API'ye JSON govde (KullaniciAdi, Kullanicisifre) ile POST gonderir.
+     * Kayit: api/Kullanici, giris: api/Kullanici/giris.
+     *
+     * @return HTTP durum kodu; sunucuya ulasilamadiysa -1
      */
-    public boolean postKullaniciJson(String requestURL, String kullaniciAdi, String sifre) {
+    public int postKullaniciJson(String requestURL, String kullaniciAdi, String sifre) {
         HttpURLConnection connection = null;
         try {
             URL url = new URL(requestURL);
@@ -97,15 +81,10 @@ public class HttpHandler {
             os.flush();
             os.close();
 
-            int code = connection.getResponseCode();
-            if (code < 200 || code >= 300) {
-                Log.w(TAG, "postKullaniciJson HTTP " + code);
-                return false;
-            }
-            return true;
+            return connection.getResponseCode();
         } catch (Exception e) {
             Log.e(TAG, "postKullaniciJson: " + requestURL, e);
-            return false;
+            return -1;
         } finally {
             if (connection != null) {
                 connection.disconnect();

@@ -1,0 +1,23 @@
+/* css/tailwind.css bu dosyadan uretilir (web-ui klasorunde):
+   npm install --no-save tailwindcss@4.3.5 @tailwindcss/cli@4.3.5
+   npx @tailwindcss/cli -i css/tailwind.src.css -o css/tailwind.css --minify
+   Renkler Tailwind 2 paletindendir. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../index.html";
+@source "../app.js";
+@theme {
+  --color-green-100: #D1FAE5; --color-green-500: #10B981; --color-green-600: #059669; --color-green-700: #047857; --color-green-800: #065F46;
+  --color-yellow-500: #F59E0B; --color-yellow-600: #D97706;
+  --color-purple-500: #8B5CF6; --color-purple-600: #7C3AED;
+  --color-blue-500: #3B82F6; --color-blue-600: #2563EB;
+  --color-red-500: #EF4444; --color-red-600: #DC2626; --color-red-700: #B91C1C;
+  --color-indigo-600: #4F46E5;
+  --color-gray-50: #F9FAFB; --color-gray-100: #F3F4F6; --color-gray-400: #9CA3AF; --color-gray-500: #6B7280; --color-gray-600: #4B5563; --color-gray-700: #374151; --color-gray-900: #111827;
+}
+@layer base { button { cursor: pointer; } }
+
+/* Font Awesome 7 simgeleri varsayilan olarak sabit genislikte; onceki gorunum korunur. */
+.fas { --fa-width: auto; }

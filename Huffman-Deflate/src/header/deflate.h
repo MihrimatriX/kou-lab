@@ -20,7 +20,7 @@ void deflate(string metin,int lz77bufferSize,int minhuffmanblocksize,string outp
 
 string deflateprint(string metin,map<char,string> table);
 
-string DeflateParser(vector<lz77out *> *tablo,int startindex,int lastindex,int *bitis);
+string DeflateParser(vector<lz77out *> *tablo,int startindex,int lastindex);
 
 double karhesaplayici(string metin);
 

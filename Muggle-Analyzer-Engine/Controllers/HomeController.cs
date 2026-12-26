@@ -1,12 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net;
-using System.Web;
-using System.Web.Mvc;
-using HtmlAgilityPack;
-using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using HtmlAgilityPack;
+using Microsoft.AspNetCore.Mvc;
 
 namespace MuggleAnalyzerEngine.Controllers
 {
@@ -20,6 +17,15 @@ namespace MuggleAnalyzerEngine.Controllers
         private readonly Dictionary<string, int> _sayfaCount = new Dictionary<string, int>();
         private readonly Dictionary<string, int> _digerSayfaCount = new Dictionary<string, int>();
 
+        private static readonly HashSet<string> StopWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "ve", "veya", "ile", "için", "bir", "bu", "şu", "o", "ben", "sen", "biz", "siz", "onlar",
+            "var", "yok", "olan", "oldu", "olacak", "olmuş", "olmuştu", "olacaktı", "olur", "olurdu",
+            "gibi", "kadar", "daha", "en", "çok", "az", "bile", "da", "de", "den", "dan", "e", "a",
+            "için", "göre", "karşı", "doğru", "yanında", "altında", "üstünde", "arasında", "içinde",
+            "dışında", "sonra", "önce", "beri", "kadar", "dolayı", "rağmen", "karşın", "göre", "üzere"
+        };
+
         [HttpGet]
         public ActionResult Index()
         {
@@ -28,7 +34,7 @@ namespace MuggleAnalyzerEngine.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Index(string urlFirst, string urlSecond)
+        public async Task<ActionResult> Index(string urlFirst, string urlSecond)
         {
             try
             {
@@ -41,7 +47,7 @@ namespace MuggleAnalyzerEngine.Controllers
                 ViewBag.uriFirst = urlFirst;
 
                 // İlk sayfayı analiz et
-                var firstPageAnalysis = AnalyzeWebsite(urlFirst);
+                var firstPageAnalysis = await AnalyzeWebsite(urlFirst);
                 ViewBag.data = firstPageAnalysis.Words;
                 ViewBag.count = firstPageAnalysis.Counts;
 
@@ -49,7 +55,7 @@ namespace MuggleAnalyzerEngine.Controllers
                 if (!string.IsNullOrWhiteSpace(urlSecond))
                 {
                     ViewBag.uriSecond = urlSecond;
-                    var secondPageAnalysis = AnalyzeWebsite(urlSecond);
+                    var secondPageAnalysis = await AnalyzeWebsite(urlSecond);
                     ViewBag.data2 = secondPageAnalysis.Words;
                     ViewBag.count2 = secondPageAnalysis.Counts;
 
@@ -84,37 +90,24 @@ namespace MuggleAnalyzerEngine.Controllers
         /// <summary>
         /// Web sitesini analiz eder ve kelime frekanslarını hesaplar
         /// </summary>
-        private WebsiteAnalysis AnalyzeWebsite(string url)
+        private async Task<WebsiteAnalysis> AnalyzeWebsite(string url)
         {
             try
             {
-                if (!Uri.IsWellFormedUriString(url, UriKind.Absolute))
+                var document = await SayfaIndirici.IndirAsync(url);
+
+                // Tüm metin içeriğini al
+                var textContent = ExtractTextContent(document);
+
+                // Kelimeleri ayır ve say
+                var wordCounts = CountWords(textContent);
+
+                return new WebsiteAnalysis
                 {
-                    if (!url.StartsWith("http://") && !url.StartsWith("https://"))
-                        url = "https://" + url;
-                }
-
-                using (var client = new WebClient())
-                {
-                    client.Headers.Add("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
-                    string html = client.DownloadString(url);
-
-                    var document = new HtmlDocument();
-                    document.LoadHtml(html);
-
-                    // Tüm metin içeriğini al
-                    var textContent = ExtractTextContent(document);
-                    
-                    // Kelimeleri ayır ve say
-                    var wordCounts = CountWords(textContent);
-
-                    return new WebsiteAnalysis
-                    {
-                        Words = wordCounts.Keys.ToList(),
-                        Counts = wordCounts.Values.ToArray(),
-                        WordCounts = wordCounts
-                    };
-                }
+                    Words = wordCounts.Keys.ToList(),
+                    Counts = wordCounts.Values.ToArray(),
+                    WordCounts = wordCounts
+                };
             }
             catch (Exception ex)
             {
@@ -175,16 +168,7 @@ namespace MuggleAnalyzerEngine.Controllers
         /// </summary>
         private bool IsStopWord(string word)
         {
-            var stopWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-            {
-                "ve", "veya", "ile", "için", "bir", "bu", "şu", "o", "ben", "sen", "biz", "siz", "onlar",
-                "var", "yok", "olan", "oldu", "olacak", "olmuş", "olmuştu", "olacaktı", "olur", "olurdu",
-                "gibi", "kadar", "daha", "en", "çok", "az", "bile", "da", "de", "den", "dan", "e", "a",
-                "için", "göre", "karşı", "doğru", "yanında", "altında", "üstünde", "arasında", "içinde",
-                "dışında", "sonra", "önce", "beri", "kadar", "dolayı", "rağmen", "karşın", "göre", "üzere"
-            };
-
-            return stopWords.Contains(word);
+            return StopWords.Contains(word);
         }
 
         /// <summary>

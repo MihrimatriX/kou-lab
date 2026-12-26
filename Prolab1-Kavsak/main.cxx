@@ -27,11 +27,25 @@ const char *yol1 = "Yol1.jpg";
 const char *yol2 = "Yol2.jpg";
 const char *basayolu = "SecT.JPG";
 
-char *kayanbildiri = "L�tfen Haritalardan Birini Se�iniz. ( �ki Giri� �ki ��k�� Girmeniz Rica Olunur. )";
-char *birincimap = "L�ften �ki Giri� Ve ��k�� Yollarini Seciniz..";
-char *ikincimap = "L�tfen �ki Giri� Ve ��k�� Yolu Se�iniz..";
+const char *kayanbildiri = "Lütfen Haritalardan Birini Seçiniz. ( İki Giriş İki Çıkış Girmeniz Rica Olunur. )";
+const char *birincimap = "Lütfen İki Giriş Ve Çıkış Yollarını Seçiniz..";
+const char *ikincimap = "Lütfen İki Giriş Ve Çıkış Yolu Seçiniz..";
 
 using namespace std; 
+
+// Hatali giriste (or. sayi yerine harf) cin takilip sonsuz donguye girmesin.
+template <class T>
+static void oku(T &deger)
+{
+	while (!(cin >> deger))
+	{
+		if (cin.eof())
+			exit(0);
+		cin.clear();
+		cin.ignore(10000, '\n');
+		cout << " Gecerli Bir Girdi Giriniz..." << endl;
+	}
+}
 
 int main()
 {
@@ -56,11 +70,11 @@ int main()
 	ilkekran();
 	//------------------------------------------------
 	/*
-	*Buraya Kadarki B�l�mde �lk A��l�� ��lemleri Yap�ld�...
+	*Buraya Kadarki Bölümde İlk Açılış İşlemleri Yapıldı...
 	*/
 	//------------------------------------------------
 
-	cin >> haritasecim;
+	oku(haritasecim);
 
 	if (haritasecim == 1)
 	{
@@ -69,17 +83,17 @@ int main()
 		ekran1();
 		cout << "Giris Yollarini Seciniz : \n";
 		outtextxy(680, 20, "<-----::OUTPOT::----->");
-		//----------------------------------------------------------G�R��LER BURDAN
+		//----------------------------------------------------------GİRİŞLER BURDAN
 		cout << "Birinci Giris : ";
-		cin >> girisharitabir_bir;
+		oku(girisharitabir_bir);
 		cout << endl;
 
-		outtextxy(600, 50, " - Birinci Giri� Girildi.");
+		outtextxy(600, 50, " - Birinci Giriş Girildi.");
 
 		cout << "Ikinci Giris : ";
-		cin >> girisharitabir_iki;
+		oku(girisharitabir_iki);
 		cout << endl;
-		outtextxy(600, 75, " - �kinci Giri� Girildi.");
+		outtextxy(600, 75, " - İkinci Giriş Girildi.");
 
 		while (kontrol == true)
 		{
@@ -105,50 +119,50 @@ int main()
 			{
 				if (girisharitabir_bir == 'T')
 				{
-					//BURADA G�R�� 1 T SE��LD�.
+					//BURADA GİRİŞ 1 T SEÇİLDİ.
 					cout << "GIRIS 1 " << girisharitabir_bir << " SECILDI" << endl;
 				
 
 				}
 				if (girisharitabir_bir == 'X')
 				{
-					//BURADA G�R�� 1 X SE��LD�.
+					//BURADA GİRİŞ 1 X SEÇİLDİ.
 					cout << "GIRIS 1 " << girisharitabir_bir << " SECILDI" << endl;
 
 				}
 				if (girisharitabir_bir == 'Y')
 				{
-					//BURADA G�R�� 1 Y SE��LD�.
+					//BURADA GİRİŞ 1 Y SEÇİLDİ.
 					cout << "GIRIS 1 " << girisharitabir_bir << " SECILDI" << endl;
 
 				}
 				if (girisharitabir_bir == 'Z')
 				{
-					//BURADA G�R�� 1 Z SE��LD�.
+					//BURADA GİRİŞ 1 Z SEÇİLDİ.
 					cout << "GIRIS 1 " << girisharitabir_bir << " SECILDI" << endl;
 
 				}
 				if (girisharitabir_iki == 'T')
 				{
-					//BURADA G�R�� 2 T SE��LD�.
+					//BURADA GİRİŞ 2 T SEÇİLDİ.
 					cout << "GIRIS 2 " << girisharitabir_iki << " SECILDI" << endl;
 
 				}
 				if (girisharitabir_iki == 'X')
 				{
-					//BURADA G�R�� 2 X SE��LD�.
+					//BURADA GİRİŞ 2 X SEÇİLDİ.
 					cout << "GIRIS 2 " << girisharitabir_iki << " SECILDI" << endl;
 
 				}
 				if (girisharitabir_iki == 'Y')
 				{
-					//BURADA G�R�� 2 Y SE��LD�.
+					//BURADA GİRİŞ 2 Y SEÇİLDİ.
 					cout << "GIRIS 2 " << girisharitabir_iki << " SECILDI" << endl;
 
 				}
 				if (girisharitabir_iki == 'Z')
 				{
-					//BURADA G�R�� 2 Z SE��LD�.
+					//BURADA GİRİŞ 2 Z SEÇİLDİ.
 					cout << "GIRIS 2 " << girisharitabir_iki << " SECILDI" << endl;
 
 				}
@@ -160,25 +174,25 @@ int main()
 			{
 				cout << " Gecerli Bir Girdi Giriniz..." << endl;
 				cout << "Birinci Giris....:";
-				cin >> girisharitabir_bir;
+				oku(girisharitabir_bir);
 				cout << endl;
 				cout << "Ikinci Giris....:";
-				cin >> girisharitabir_iki;
+				oku(girisharitabir_iki);
 			}
 		}
 		//--------------------------------------------------------------------------
-		//-----------------------------------------------------------�IKI�LAR BURDAN 
+		//-----------------------------------------------------------ÇIKIŞLAR BURDAN 
 		cout << "Birinci Cikis : ";
-		cin >> cikisharitabir_bir;
+		oku(cikisharitabir_bir);
 		cout << endl;
 
-		outtextxy(600, 100, " - Birinci ��k�� Girildi.");
+		outtextxy(600, 100, " - Birinci Çıkış Girildi.");
 				
 		cout << "Ikinci Cikis : ";
-		cin >> cikisharitabir_iki;
+		oku(cikisharitabir_iki);
 		cout << endl;
 
-		outtextxy(600, 125, " - Ikinci ��k�� Girildi.");
+		outtextxy(600, 125, " - İkinci Çıkış Girildi.");
 				
 		while (kontrolcikis == true)
 		{
@@ -204,49 +218,49 @@ int main()
 			{
 				if (cikisharitabir_bir == 'T')
 				{
-					//BURADA �IKI� 1 T SE��LD�.
+					//BURADA ÇIKIŞ 1 T SEÇİLDİ.
 					cout << "CIKIS 1 " << cikisharitabir_bir << " SECILDI" << endl;
 
 				}
 				if (cikisharitabir_bir == 'X')
 				{
-					//BURADA �IKI� 1 X SE��LD�.
+					//BURADA ÇIKIŞ 1 X SEÇİLDİ.
 					cout << "CIKIS 1 " << cikisharitabir_bir << " SECILDI" << endl;
 
 				}
 				if (cikisharitabir_bir == 'Y')
 				{
-					//BURADA �IKI� 1 Y SE��LD�.
+					//BURADA ÇIKIŞ 1 Y SEÇİLDİ.
 					cout << "CIKIS 1 " << cikisharitabir_bir << " SECILDI" << endl;
 
 				}
 				if (cikisharitabir_bir == 'Z')
 				{
-					//BURADA �IKI� 1 Z SE��LD�.
+					//BURADA ÇIKIŞ 1 Z SEÇİLDİ.
 					cout << "CIKIS 1 " << cikisharitabir_bir << " SECILDI" << endl;
 
 				}
 				if (cikisharitabir_iki == 'T')
 				{
-					//BURADA �IKI� 2 T SE��LD�.
+					//BURADA ÇIKIŞ 2 T SEÇİLDİ.
 					cout << "CIKIS 2 " << cikisharitabir_iki << " SECILDI" << endl;
 
 				}
 				if (cikisharitabir_iki == 'X')
 				{
-					//BURADA �IKI� 2 X SE��LD�.
+					//BURADA ÇIKIŞ 2 X SEÇİLDİ.
 					cout << "CIKIS 2 " << cikisharitabir_iki << " SECILDI" << endl;
 
 				}
 				if (cikisharitabir_iki == 'Y')
 				{
-					//BURADA �IKI� 2 Y SE��LD�.
+					//BURADA ÇIKIŞ 2 Y SEÇİLDİ.
 					cout << "CIKIS 2 " << cikisharitabir_iki << " SECILDI" << endl;
 
 				}
 				if (cikisharitabir_iki == 'Z')
 				{
-					//BURADA �IKI� 2 Z SE��LD�.
+					//BURADA ÇIKIŞ 2 Z SEÇİLDİ.
 					cout << "CIKIS 2 " << cikisharitabir_iki << " SECILDI" << endl;
 
 				}
@@ -257,9 +271,9 @@ int main()
 			{
 				cout << " Gecerli Bir Girdi Giriniz..." << endl;
 				cout << "Birinci Cikis....:" << endl;
-				cin >> cikisharitabir_bir;
+				oku(cikisharitabir_bir);
 				cout << "Ikinci cikis....:" << endl;
-				cin >> cikisharitabir_iki;
+				oku(cikisharitabir_iki);
 			}
 
 			
@@ -274,47 +288,47 @@ int main()
 			delay(50);
 		}
 		/*
-		A y�n�nde bir ok oynat
+		A yönünde bir ok oynat
 		*/
 
 		cout << "Girislerdeki Arac Miktarlarini Giriniz : " << endl;
 
 		cout << "T : ";
-		cin >> T;
+		oku(T);
 		cout << endl;
 		//outtextxy(,,);
 	
 		cout << "X : ";
-		cin >> X;
+		oku(X);
 		cout << endl;
 		//outtextxy(,,);
 
 		cout << "Y : ";
-		cin >> Y;
+		oku(Y);
 		cout << endl;
 		//outtextxy(,,);
 
 		cout << "Z : ";
-		cin >> Z;
+		oku(Z);
 		cout << endl;
 		//outtextxy(,,);
 
 		cout << "Yollarin Yogunluklarini Giriniz :" << endl;
 
 		cout << "a : ";
-		cin >> a;
+		oku(a);
 		cout << endl;
 	
 		cout << "b : ";
-		cin >> b;
+		oku(b);
 		cout << endl;
 	
 		cout << "d : ";
-		cin >> d;
+		oku(d);
 		cout << endl;
 	
 		cout << "c : ";
-		cin >> c;
+		oku(c);
 		cout << endl;
 			
 
@@ -338,10 +352,10 @@ int main()
 		cout << "Giris Yollarini Seciniz : \n";
 
 		cout << "Birinci Giris :";
-		cin >> girisharitaiki_bir;
+		oku(girisharitaiki_bir);
 
 		cout << "Ikinci Giris :";
-		cin >> girisharitaiki_iki;
+		oku(girisharitaiki_iki);
 	}
 	
 	getch();
@@ -413,17 +427,19 @@ void ilkekran()
 void matrisHesap()
 {
 	int birinciSayac, ikinciSayac, ucuncuSayac, matrisBoyutu;
-	int matris[20][20], geciciDegisken, sonuclarDizisi[10];
+	float matris[20][20], geciciDegisken, sonuclarDizisi[10];
 
-	//std::cout << "\nMatrisin boyutunu giriniz: ";
-	//scanf("%d", &matrisBoyutu);
+	std::cout << "\nMatrisin boyutunu giriniz: ";
+	if (!(std::cin >> matrisBoyutu) || matrisBoyutu < 1 || matrisBoyutu > 9)
+		return;
 
 	for (birinciSayac = 1; birinciSayac <= matrisBoyutu; birinciSayac++)
 	{
 		for (ikinciSayac = 1; ikinciSayac <= (matrisBoyutu + 1); ikinciSayac++)
 		{
-			std::cout << " matris[%d][%d]:", birinciSayac, ikinciSayac;
-			scanf("%f", &matris[birinciSayac][ikinciSayac]);
+			std::cout << " matris[" << birinciSayac << "][" << ikinciSayac << "]:";
+			if (!(std::cin >> matris[birinciSayac][ikinciSayac]))
+				return;
 		}
 	}
 	/* Now finding the elements of diagonal matrix */
@@ -445,11 +461,11 @@ void matrisHesap()
 	for (birinciSayac = 1; birinciSayac <= matrisBoyutu; birinciSayac++)
 	{
 		sonuclarDizisi[birinciSayac] = matris[birinciSayac][matrisBoyutu + 1] / matris[birinciSayac][birinciSayac];
-		std::cout << "\n sonuclarDizisi%d=%f\n", birinciSayac, sonuclarDizisi[birinciSayac];
+		std::cout << "\n sonuclarDizisi" << birinciSayac << "=" << sonuclarDizisi[birinciSayac] << "\n";
 	}
 }
 
-void matris(float x1, float x2, float x3, float x4)// gauss jordan i�in eliminisyar
+void matris(float x1, float x2, float x3, float x4)// gauss jordan için eliminisyar
 {
 
 	float yeniX1 = 0;
@@ -464,7 +480,7 @@ void matris(float x1, float x2, float x3, float x4)// gauss jordan i�in elimin
 	b1bolen = b1bolen / x1;
 
 	yeniX3 = x3 - yeniX1 * x3;
-	yeniX4 = x4 - yeniX2 * x3;// bilinmeyenleri ��zmek i�in katsay�lar� veriyor
+	yeniX4 = x4 - yeniX2 * x3;// bilinmeyenleri çözmek için katsayıları veriyor
 	b2bolen = b2bolen - b1bolen * x3;
 
 	yeniX3 = yeniX3 / yeniX4;
@@ -484,7 +500,7 @@ void iterasyon()
 			cin >> kontrol[i][j];
 		}
 
-	} // b�t�n de�erler  girildi.
+	} // bütün değerler  girildi.
 	int sayac = 0;
 	for (int i = 0; i <4; i++)
 	{

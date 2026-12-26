@@ -3,6 +3,7 @@ package yazlab11;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 /**
  * Oyun olaylarini dosyaya yazar; ayrica {@link System#out}'a yazar (Maven/CMD penceresinde gorunur).
@@ -20,7 +21,7 @@ public class Logger
 			System.out.println(message);
 		try
 		{
-			BufferedWriter writer = new BufferedWriter(new FileWriter(String.format("%s_oyuncusu_hareketleri.txt",playerName),true));
+			BufferedWriter writer = new BufferedWriter(new FileWriter(String.format("%s_oyuncusu_hareketleri.txt",playerName),StandardCharsets.UTF_8,true));
 			writer.append(message);
 			writer.newLine();
 			writer.close();

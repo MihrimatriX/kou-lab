@@ -22,8 +22,7 @@ Bu proje, bir kavşak trafik simülasyonu uygulamasıdır. WinBGI grafik kütüp
 ## 🔧 Gereksinimler
 
 - **İşletim Sistemi**: Windows (32-bit veya 64-bit)
-- **Derleyici**: Microsoft Visual Studio 2019 veya üzeri
-- **Platform Toolset**: v142 veya üzeri
+- **Derleyici**: `RUN.bat` için gerekmez (llvm-mingw `.tools` altına iner); isteğe bağlı Visual Studio 2026 (v145)
 - **C++ Standardı**: C++14 veya üzeri
 
 ## 📦 Kurulum
@@ -108,6 +107,14 @@ Prolab1-Kavsak/
 
 ## 🔨 Derleme
 
+### Tek Komutla (önerilen)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File ..\scripts\build-native.ps1 -Project Prolab1-Kavsak
+```
+
+Çıktı: `dist\Prolab1-Kavsak\kavsak.exe` (resimler yanında). `RUN.bat` da aynı exe'yi açar.
+
 ### Visual Studio ile Derleme
 
 1. Visual Studio'yu açın
@@ -120,13 +127,13 @@ Prolab1-Kavsak/
 
 ```powershell
 # MSBuild ile derleme (Debug)
-& "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" Prolab1.sln /p:Configuration=Debug /p:Platform=Win32
+& "$env:ProgramFiles\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe" Prolab1.sln /p:Configuration=Debug /p:Platform=Win32
 
 # Release derleme
-& "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" Prolab1.sln /p:Configuration=Release /p:Platform=Win32
+& "$env:ProgramFiles\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe" Prolab1.sln /p:Configuration=Release /p:Platform=Win32
 ```
 
-**Not**: Visual Studio 2022 kullanılıyorsa platform toolset otomatik olarak v143'e güncellenmiştir.
+**Not**: Proje v145 toolset kullanır; daha eski Visual Studio'da **Retarget Projects** ile kendi sürümünüzü seçin.
 
 ## ▶️ Çalıştırma
 

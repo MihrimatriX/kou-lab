@@ -27,7 +27,7 @@ int yuvFrameByteSize(int width, int height, int format)
 	return width * height + calculateUvSize(width, height, format);
 }
 
-static void getUvValue(const YuvFrame& frame, int img_width, int img_height, int img_format,
+static void getUvValue(const YuvFrame& frame, int img_width, int img_format,
 	int x, int y, int& u, int& v)
 {
 	switch (img_format) {
@@ -116,6 +116,15 @@ bool yuvReadAllFrames(const std::string& path, int width, int height, int format
 		errorOut = "Gecersiz genislik veya yukseklik.";
 		return false;
 	}
+	// Boyut carpimlari int ile yapiliyor: 16384 x 16384 x 3 sinirin altinda kalir.
+	if (width > 16384 || height > 16384) {
+		errorOut = "Genislik ve yukseklik en fazla 16384 olabilir.";
+		return false;
+	}
+	if (format < 0 || format > 2) {
+		errorOut = "Gecersiz format. 0, 1 veya 2 olmali.";
+		return false;
+	}
 
 	std::ifstream ifs(path, std::ios::binary);
 	if (!ifs.is_open()) {
@@ -129,6 +138,10 @@ bool yuvReadAllFrames(const std::string& path, int width, int height, int format
 	const long long fileSize = static_cast<long long>(fileOff);
 
 	const int frameSize = yuvFrameByteSize(width, height, format);
+	if (fileSize <= 0) {
+		errorOut = "Dosya bos: " + path;
+		return false;
+	}
 	if (frameSize == 0 || fileSize % static_cast<long long>(frameSize) != 0) {
 		errorOut = "Dosya boyutu uyumsuz. Beklenen frame boyutu: " + std::to_string(frameSize)
 			+ ", dosya: " + std::to_string(fileSize);
@@ -156,7 +169,7 @@ void yuvFrameToRgb(const YuvFrame& frame, int img_width, int img_height, int img
 			int yIdx = y * img_width + x;
 			int yValue = static_cast<int>(frame.yData[static_cast<size_t>(yIdx)]);
 			int uValue, vValue;
-			getUvValue(frame, img_width, img_height, img_format, x, y, uValue, vValue);
+			getUvValue(frame, img_width, img_format, x, y, uValue, vValue);
 			int r, g, b;
 			yuvToRgbPixel(yValue, uValue, vValue, r, g, b);
 			rgbOut[p++] = static_cast<unsigned char>(r);

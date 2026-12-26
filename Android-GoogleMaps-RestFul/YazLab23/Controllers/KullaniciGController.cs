@@ -1,18 +1,18 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.Entity;
-using System.Linq;
-using System.Net;
-using System.Web;
-using System.Web.Mvc;
+﻿using System.Linq;
+using Microsoft.AspNetCore.Mvc;
 using YazLab23.Models;
 
 namespace YazLab23.Controllers
 {
+    [YalnizYerel]
     public class KullaniciGController : Controller
     {
-        private YazLab23Entities3 db = new YazLab23Entities3();
+        private readonly YazLab23Entities3 db;
+
+        public KullaniciGController(YazLab23Entities3 db)
+        {
+            this.db = db;
+        }
 
         // GET: KullaniciG
         public ActionResult Index()
@@ -20,19 +20,10 @@ namespace YazLab23.Controllers
             return View(db.Kullanici.ToList());
         }
 
-        // GET: KullaniciG/Details/5
+        // GET: KullaniciG/Details/demo
         public ActionResult Details(string id)
         {
-            if (id == null)
-            {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
-            }
-            Kullanici kullanici = db.Kullanici.Find(id);
-            if (kullanici == null)
-            {
-                return HttpNotFound();
-            }
-            return View(kullanici);
+            return KullaniciGoster(id);
         }
 
         // GET: KullaniciG/Create
@@ -42,14 +33,22 @@ namespace YazLab23.Controllers
         }
 
         // POST: KullaniciG/Create
-        // Aşırı gönderim saldırılarından korunmak için, lütfen bağlamak istediğiniz belirli özellikleri etkinleştirin, 
-        // daha fazla bilgi için https://go.microsoft.com/fwlink/?LinkId=317598 sayfasına bakın.
+        // Aşırı gönderim saldırılarından korunmak için yalnızca aşağıdaki özellikler bağlanır.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Create([Bind(Include = "KullaniciID,KullaniciAdi,Kullanicisifre")] Kullanici kullanici)
+        public ActionResult Create([Bind("KullaniciAdi,Kullanicisifre")] Kullanici kullanici)
         {
+            if (string.IsNullOrEmpty(kullanici.Kullanicisifre))
+            {
+                ModelState.AddModelError("Kullanicisifre", "Şifre boş olamaz.");
+            }
+            if (Bul(kullanici.KullaniciAdi) != null)
+            {
+                ModelState.AddModelError("KullaniciAdi", "Bu kullanıcı adı alınmış.");
+            }
             if (ModelState.IsValid)
             {
+                kullanici.Kullanicisifre = Sifreleme.Ozetle(kullanici.Kullanicisifre);
                 db.Kullanici.Add(kullanici);
                 db.SaveChanges();
                 return RedirectToAction("Index");
@@ -58,70 +57,73 @@ namespace YazLab23.Controllers
             return View(kullanici);
         }
 
-        // GET: KullaniciG/Edit/5
+        // GET: KullaniciG/Edit/demo
         public ActionResult Edit(string id)
         {
-            if (id == null)
-            {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
-            }
-            Kullanici kullanici = db.Kullanici.Find(id);
-            if (kullanici == null)
-            {
-                return HttpNotFound();
-            }
-            return View(kullanici);
+            return KullaniciGoster(id);
         }
 
-        // POST: KullaniciG/Edit/5
-        // Aşırı gönderim saldırılarından korunmak için, lütfen bağlamak istediğiniz belirli özellikleri etkinleştirin, 
-        // daha fazla bilgi için https://go.microsoft.com/fwlink/?LinkId=317598 sayfasına bakın.
+        // POST: KullaniciG/Edit/demo  (yeni şifre verir)
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit([Bind(Include = "KullaniciID,KullaniciAdi,Kullanicisifre")] Kullanici kullanici)
+        public ActionResult Edit([Bind("KullaniciAdi,Kullanicisifre")] Kullanici kullanici)
         {
+            Kullanici kayit = Bul(kullanici.KullaniciAdi);
+            if (kayit == null)
+            {
+                return NotFound();
+            }
+            if (string.IsNullOrEmpty(kullanici.Kullanicisifre))
+            {
+                ModelState.AddModelError("Kullanicisifre", "Yeni şifreyi girin.");
+            }
             if (ModelState.IsValid)
             {
-                db.Entry(kullanici).State = EntityState.Modified;
+                kayit.Kullanicisifre = Sifreleme.Ozetle(kullanici.Kullanicisifre);
                 db.SaveChanges();
                 return RedirectToAction("Index");
             }
-            return View(kullanici);
+            return View(kayit);
         }
 
-        // GET: KullaniciG/Delete/5
+        // GET: KullaniciG/Delete/demo
         public ActionResult Delete(string id)
         {
-            if (id == null)
-            {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
-            }
-            Kullanici kullanici = db.Kullanici.Find(id);
-            if (kullanici == null)
-            {
-                return HttpNotFound();
-            }
-            return View(kullanici);
+            return KullaniciGoster(id);
         }
 
-        // POST: KullaniciG/Delete/5
+        // POST: KullaniciG/Delete/demo
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public ActionResult DeleteConfirmed(string id)
         {
-            Kullanici kullanici = db.Kullanici.Find(id);
+            Kullanici kullanici = Bul(id);
+            if (kullanici == null)
+            {
+                return NotFound();
+            }
             db.Kullanici.Remove(kullanici);
             db.SaveChanges();
             return RedirectToAction("Index");
         }
 
-        protected override void Dispose(bool disposing)
+        private ActionResult KullaniciGoster(string id)
         {
-            if (disposing)
+            if (id == null)
             {
-                db.Dispose();
+                return BadRequest();
             }
-            base.Dispose(disposing);
+            Kullanici kullanici = Bul(id);
+            if (kullanici == null)
+            {
+                return NotFound();
+            }
+            return View(kullanici);
+        }
+
+        private Kullanici Bul(string ad)
+        {
+            return db.Kullanici.FirstOrDefault(e => e.KullaniciAdi == ad);
         }
     }
 }

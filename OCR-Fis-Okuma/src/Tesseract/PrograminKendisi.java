@@ -15,9 +15,12 @@ import net.sourceforge.tess4j.Tesseract;
 import net.sourceforge.tess4j.TesseractException;
 import org.opencv.core.Core;
 import org.opencv.core.Mat;
+import org.opencv.core.MatOfByte;
 import org.opencv.imgcodecs.Imgcodecs;
 import org.opencv.imgproc.Imgproc;
+import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.regex.Pattern;
 
 public class PrograminKendisi extends javax.swing.JFrame {
     String SecilenDosya;
@@ -25,6 +28,9 @@ public class PrograminKendisi extends javax.swing.JFrame {
     DefaultTableModel sonuc;
     DefaultTableModel ilk;
     Program araclar = new Program();
+    // Tablodaki satırların kayıtları (model ile aynı sırada)
+    private ArrayList<Veri> satirlar = new ArrayList<Veri>();
+    private boolean opencvHazir = false;
     
     public PrograminKendisi() {
         initComponents();
@@ -36,39 +42,29 @@ public class PrograminKendisi extends javax.swing.JFrame {
     private void loadOpenCV() {
         try {
             // OpenCV native library'yi yükle
-            System.loadLibrary(Core.NATIVE_LIBRARY_NAME);
-            log("OpenCV yüklendi: " + Core.VERSION);
-        } catch (UnsatisfiedLinkError e) {
-            log("OpenCV native library yüklenemedi: " + e.getMessage());
-            log("OpenCV kullanılamayacak, görüntü işleme özellikleri devre dışı.");
+            nu.pattern.OpenCV.loadLocally();
+            opencvHazir = true;
+            log("OpenCV yüklendi: " + Core.VERSION + "\n");
+        } catch (Exception | LinkageError e) {
+            log("OpenCV native library yüklenemedi: " + e.getMessage() + "\n");
+            log("OpenCV kullanılamayacak, görüntü işleme özellikleri devre dışı.\n");
         }
     }
     
     private static String getTessDataPath() {
-        // Önce Tess4J klasöründeki tessdata'yı kontrol et
+        // Önce programın çalıştığı dizindeki tessdata (tur + eng birlikte gelir)
         String projectPath = System.getProperty("user.dir");
-        String tessDataPath = Paths.get(projectPath, "Tess4J", "tessdata").toString();
-        
+        String tessDataPath = Paths.get(projectPath, "tessdata").toString();
         if (new java.io.File(tessDataPath).exists()) {
             return tessDataPath;
         }
         
-        // Eğer yoksa, kullanıcı dizininde arama yap
-        String userHome = System.getProperty("user.home");
-        tessDataPath = Paths.get(userHome, "Tess4J", "tessdata").toString();
-        
-        if (new java.io.File(tessDataPath).exists()) {
-            return tessDataPath;
+        // Exe başka bir klasörden başlatıldıysa exe'nin yanındaki tessdata
+        String exe = System.getProperty("jpackage.app-path");
+        if (exe != null) {
+            return Paths.get(exe).resolveSibling("tessdata").toString();
         }
-        
-        // Son çare olarak mevcut dizinde tessdata klasörünü kontrol et
-        tessDataPath = Paths.get(projectPath, "tessdata").toString();
-        if (new java.io.File(tessDataPath).exists()) {
-            return tessDataPath;
-        }
-        
-        // Varsayılan olarak Tess4J klasörünü döndür (kullanıcı daha sonra ekleyebilir)
-        return Paths.get(projectPath, "Tess4J", "tessdata").toString();
+        return tessDataPath;
     }
     
     @SuppressWarnings("unchecked")
@@ -272,7 +268,7 @@ public class PrograminKendisi extends javax.swing.JFrame {
     public void dinamikAra(String ara) {
         TableRowSorter<DefaultTableModel> tr = new TableRowSorter<DefaultTableModel>(model);
         tablodesen.setRowSorter(tr);
-        tr.setRowFilter(RowFilter.regexFilter(ara));
+        tr.setRowFilter(RowFilter.regexFilter(Pattern.quote(ara)));
     }
     private void dosyaSecActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_dosyaSecActionPerformed
         JFileChooser jfc = new JFileChooser(FileSystemView.getFileSystemView().getHomeDirectory());
@@ -308,7 +304,7 @@ public class PrograminKendisi extends javax.swing.JFrame {
             File tessDataDir = new File(tessDataPath);
             if (!tessDataDir.exists() || !tessDataDir.isDirectory()) {
                 log("UYARI: Tesseract data klasörü bulunamadı: " + tessDataPath + "\n");
-                log("Lütfen Tess4J/tessdata klasörünün varlığından emin olun.\n");
+                log("Lütfen tessdata klasörünün varlığından emin olun.\n");
             }
             
             tesseract.setDatapath(tessDataPath);
@@ -320,7 +316,7 @@ public class PrograminKendisi extends javax.swing.JFrame {
             
             // OpenCV ile görüntü işleme (opsiyonel)
             try {
-                if (Core.NATIVE_LIBRARY_NAME != null) {
+                if (opencvHazir) {
                     log("Görüntü ön işleme başlatılıyor...\n");
                     processImageWithOpenCV(selectedFile.getAbsolutePath());
                 }
@@ -349,8 +345,11 @@ public class PrograminKendisi extends javax.swing.JFrame {
             if (!"0".equals(fisno)) {
                 try {
                     int yollafis = Integer.parseInt(fisno.trim());
-                    araclar.VeriEkle(isletmeadi, tarih, yollafis, fiyaturunkdv, toplamyazisi);
-                    log("Veri başarıyla veritabanına eklendi.\n");
+                    if (araclar.VeriEkle(isletmeadi, tarih, yollafis, fiyaturunkdv, toplamyazisi)) {
+                        log("Veri başarıyla veritabanına eklendi.\n");
+                    } else {
+                        log("HATA: Veri veritabanına eklenemedi.\n");
+                    }
                     VeriGoruntule(); // Tabloyu güncelle
                 } catch (NumberFormatException e) {
                     log("HATA: Fiş numarası geçerli bir sayı değil: " + fisno + "\n");
@@ -376,7 +375,8 @@ public class PrograminKendisi extends javax.swing.JFrame {
                 preprocessDir.mkdirs();
             }
             
-            Mat img = Imgcodecs.imread(imagePath);
+            // imread Türkçe karakterli yolları açamadığı için dosya Java ile okunur
+            Mat img = Imgcodecs.imdecode(new MatOfByte(Files.readAllBytes(Paths.get(imagePath))), Imgcodecs.IMREAD_COLOR);
             if (img.empty()) {
                 log("Görüntü yüklenemedi: " + imagePath + "\n");
                 return;
@@ -404,8 +404,11 @@ public class PrograminKendisi extends javax.swing.JFrame {
     }
     private void tablodesenMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tablodesenMouseClicked
         int selectedrow = tablodesen.getSelectedRow();
-        CompanyArea.setText(model.getValueAt(selectedrow, 1).toString());
-        HistoryArea.setText(model.getValueAt(selectedrow, 2).toString());
+        if (selectedrow == -1) return;
+        // arama filtresi açıkken görünen satır ile model satırı farklıdır
+        Veri secilen = satirlar.get(tablodesen.convertRowIndexToModel(selectedrow));
+        CompanyArea.setText(secilen.getCompanyName());
+        HistoryArea.setText(secilen.getTarih());
     }//GEN-LAST:event_tablodesenMouseClicked
     private void aramacubukKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_aramacubukKeyReleased
         String ara = aramacubuk.getText();
@@ -419,9 +422,14 @@ public class PrograminKendisi extends javax.swing.JFrame {
     }//GEN-LAST:event_aramacubukMouseExited
     private void eklemeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_eklemeActionPerformed
         FisEkleme fisekle = new FisEkleme();
+        fisekle.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent e) {
+                VeriGoruntule();
+            }
+        });
         fisekle.setVisible(true);
         fisekle.setResizable(false);
-        VeriGoruntule();
     }//GEN-LAST:event_eklemeActionPerformed
     private void silActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_silActionPerformed
         log("Veri Silme Islemi\n");
@@ -435,16 +443,8 @@ public class PrograminKendisi extends javax.swing.JFrame {
             }
         } else {
             try {
-                Object idObj = model.getValueAt(selectedrow, 0);
-                int id;
-                if (idObj instanceof Integer) {
-                    id = (Integer) idObj;
-                } else {
-                    // Eğer id değilse, fisno'yu kullan (tablodan)
-                    // Tablodaki ilk sütun fisno olabilir, kontrol et
-                    id = Integer.parseInt(idObj.toString());
-                }
-                araclar.veriSil(id);
+                // ilk sütun fiş numarasıdır; silme kaydın id'si ile yapılır
+                araclar.veriSil(satirlar.get(tablodesen.convertRowIndexToModel(selectedrow)).getId());
                 VeriGoruntule();
                 log("Veri başarıyla silindi.\n");
             } catch (Exception e) {
@@ -477,6 +477,7 @@ public class PrograminKendisi extends javax.swing.JFrame {
             verii = araclar.VeriGuncelAra(company, date);
         }
 
+        satirlar = verii != null ? verii : new ArrayList<Veri>();
         if (verii != null && !verii.isEmpty()) {
             for (Veri verigirisi : verii) {
                 Object[] eklenecek

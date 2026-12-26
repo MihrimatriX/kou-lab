@@ -380,7 +380,7 @@ void closegraph(int wid)
 	for ( int i = 0; i < BGI__WindowCount; i++ )
 	    closegraph(i);
     }
-    else if (wid >= 0 && wid <= BGI__WindowCount && BGI__WindowTable[wid] != NULL)
+    else if (wid >= 0 && wid < BGI__WindowCount && BGI__WindowTable[wid] != NULL)
     {
         // DestroyWindow cannot delete a window created by another thread.
         // Thus, use SendMessage to close the requested window.
@@ -427,39 +427,30 @@ void getaspectratio( int *xasp, int *yasp )
 //
 int getch( )
 {
-    char c;
     WindowData *pWndData = BGI__GetWindowDataPtr( );
 
-    // TODO: Start critical section
-    // check queue empty
-    // end critical section
-
-    if ( pWndData->kbd_queue.empty( ) )
+    // The event may still be set from a key that was already read, so check the
+    // queue again after every wait.
+    while ( true )
+    {
+        {
+            QueueLock lock( pWndData );
+            if ( !pWndData->kbd_queue.empty( ) )
+            {
+                char c = pWndData->kbd_queue.front( );  // Obtain the next element in the queue
+                pWndData->kbd_queue.pop( );             // Remove the element from the queue
+                return c;
+            }
+        }
         WaitForSingleObject( pWndData->key_waiting, INFINITE );
-    else
-    // Make sure the event is not signaled.  It will remain signaled until a
-    // thread is woken up by it.  This could cause problems if the queue was
-    // not empty and we got characters from it, never having to wait.  If the
-	// queue then becomes empty, the WaitForSingleObjectX will immediately
-    // return since it's still signaled.  If no key was pressed, this would
-    // obviously be an error.
-        ResetEvent( pWndData->key_waiting );
-
-    // TODO: Start critical section
-    // access queue
-    // end critical section
-
-    c = pWndData->kbd_queue.front( );             // Obtain the next element in the queue
-    pWndData->kbd_queue.pop( );                   // Remove the element from the queue
-
-    return c;
+    }
 }
 
 
 // This function returns the name of the current driver in use.  For WinBGI,
 // this is always "EGAVGA"
 //
-char *getdrivername( )
+const char *getdrivername( )
 {
     return "EGAVGA";
 }
@@ -488,10 +479,10 @@ int getmaxmode( )
 //
 char *getmodename( int mode_number )
 {
-    static char mode[20];
+    static char mode[40];
     WindowData *pWndData = BGI__GetWindowDataPtr( );
 
-    sprintf( mode, "%d*%d VGAHI", pWndData->width, pWndData->height );
+    snprintf( mode, sizeof( mode ), "%d*%d VGAHI", pWndData->width, pWndData->height );
     return mode;
 }
 
@@ -558,9 +549,9 @@ void getmoderange( int graphdriver, int *lomode, int *himode )
 // This function returns an error string corresponding to the given error code.
 // This code is returned by graphresult()
 //
-char *grapherrormsg( int errorcode )
+const char *grapherrormsg( int errorcode )
 {
-    static char *msg[16] = { "No error", "Graphics not installed",
+    static const char *msg[16] = { "No error", "Graphics not installed",
         "Graphics hardware not detected", "Device driver not found",
         "Invalid device driver file", "Insufficient memory to load driver",
         "Out of memory in scan fill", "Out of memory in flood fill",
@@ -569,7 +560,7 @@ char *grapherrormsg( int errorcode )
         "Graphics I/O error", "Invalid font file",
         "Invalid font number", "Invalid device number" };
 
-    if ( ( errorcode < -16 ) || ( errorcode > 0 ) )
+    if ( ( errorcode < -15 ) || ( errorcode > 0 ) )
         return NULL;
     else
         return msg[-errorcode];
@@ -594,7 +585,7 @@ int graphresult( )
 // This function uses the information in graphdriver and graphmode to select
 // the appropriate size for the window to be created.
 //
-void initgraph( int *graphdriver, int *graphmode, char *pathtodriver )
+void initgraph( int *graphdriver, int *graphmode, const char * )
 {
     WindowData *pWndData;
     int width = 0, height = 0;
@@ -657,7 +648,7 @@ void initgraph( int *graphdriver, int *graphmode, char *pathtodriver )
         break;
     case HERCMONO:
         width = 720;
-        width = 348;
+        height = 348;
         break;
     case ATT400:
         switch ( *graphmode )
@@ -756,10 +747,8 @@ void restorecrtmode( )
 //
 int kbhit( )
 {
-    // TODO: start critical section
-    // check queue empty
-    // end critical section
     WindowData *pWndData = BGI__GetWindowDataPtr( );
+    QueueLock lock( pWndData );
 
     return !pWndData->kbd_queue.empty( );
 }
@@ -776,7 +765,7 @@ void setaspectratio( int xasp, int yasp )
 }
 
 
-void setgraphmode( int mode )
+void setgraphmode( int )
 {
     // Reset graphics stuff to default
     graphdefaults( );
@@ -850,7 +839,7 @@ void setactivepage( int page )
 {
     WindowData *pWndData = BGI__GetWindowDataPtr( );
 
-    if ( (page < 0) || (page > MAX_PAGES) )
+    if ( (page < 0) || (page >= MAX_PAGES) )
         return;
 
     pWndData->ActivePage = page;
@@ -866,7 +855,7 @@ void setvisualpage( int page )
 {
     WindowData *pWndData = BGI__GetWindowDataPtr( );
 
-    if ( (page < 0) || (page > MAX_PAGES) )
+    if ( (page < 0) || (page >= MAX_PAGES) )
         return;
 
     pWndData->VisualPage = page;

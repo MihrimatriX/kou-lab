@@ -13,16 +13,15 @@ Netflix benzeri bir film ve dizi takip uygulaması. Kullanıcılar kayıt olabil
 
 ## 🛠️ Teknolojiler
 
-- **Java 8+**: Programlama dili
+- **Java 17+**: Programlama dili
 - **Java Swing**: GUI framework
-- **MS Access**: Veritabanı (UCanAccess ile)
+- **MS Access**: Veritabanı (UCanAccess 5.5 ile; Access kurulu olması gerekmez)
 - **Maven**: Bağımlılık yönetimi
 
 ## 📋 Gereksinimler
 
-- Java JDK 8 veya üzeri
-- Maven 3.6+
-- Windows işletim sistemi (MS Access desteği için)
+- Exe için ek kurulum gerekmez (Java pakete gömülüdür)
+- Kaynaktan derlemek için JDK 17 veya üzeri ve Maven 3.6+
 
 ## 🚀 Kurulum
 
@@ -47,7 +46,16 @@ Uygulama ilk çalıştırıldığında otomatik olarak `data/netflix_db.accdb` d
 
 ## 💻 Çalıştırma
 
-### Maven ile Çalıştırma (Önerilen)
+### Exe
+
+```powershell
+# depo kökünde; çıktı: dist\Prolab-Netflix-Clone\NetflixClone.exe
+.\scripts\build-java.ps1 -Project Prolab-Netflix-Clone
+```
+
+Veritabanı exe'nin yanındaki `data` klasöründe oluşturulur.
+
+### Maven ile Çalıştırma
 
 ```bash
 mvn exec:java
@@ -156,6 +164,7 @@ Prolab-Netflix-Clone/
 │               ├── KayitSayfa.java        # Kayıt sayfası
 │               ├── Menu.java              # Ana menü (içerik listesi)
 │               ├── Baglanti.java          # Veritabanı bağlantı sınıfı
+│               ├── PasswordHash.java      # Parola özetleme (PBKDF2)
 │               └── DatabaseInitializer.java # Veritabanı başlatma
 ├── data/                      # Veritabanı dosyası (otomatik oluşturulur)
 ├── pom.xml                    # Maven yapılandırması
@@ -185,7 +194,6 @@ mvn package
 
 ### MS Access Veritabanı
 
-- MS Access veritabanı Windows'ta çalışır, Linux/Mac'te sorun olabilir
 - Veritabanı dosyası kilitlenirse uygulama çalışmayabilir (Access dosyasını kapatın)
 - Veritabanı dosyası `data/netflix_db.accdb` konumunda oluşturulur
 
@@ -211,7 +219,7 @@ Eğer veritabanı bağlantısı kurulamıyorsa:
 
 ### Uygulama Başlamıyor
 
-1. Java versiyonunuzun 8 veya üzeri olduğunu kontrol edin: `java -version`
+1. Java versiyonunuzun 17 veya üzeri olduğunu kontrol edin: `java -version`
 2. Maven'in doğru yüklendiğini kontrol edin: `mvn -version`
 3. Bağımlılıkların yüklendiğini kontrol edin: `mvn dependency:resolve`
 

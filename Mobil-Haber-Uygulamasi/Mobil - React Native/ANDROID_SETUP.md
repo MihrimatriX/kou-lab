@@ -22,7 +22,7 @@ Bu rehber, React Native/Expo projeleri için Android SDK kurulumunu ve yapıland
 ### Adım 1: Android Studio Kurulumu
 
 1. [Android Studio](https://developer.android.com/studio) indirin ve kurun
-2. İlk açılışta SDK'yı kurun (varsayılan konum: `C:\Users\[KullanıcıAdı]\AppData\Local\Android\Sdk`)
+2. İlk açılışta SDK'yı kurun (varsayılan konum: `%LOCALAPPDATA%\Android\Sdk`)
 
 ### Adım 2: Android SDK Bileşenleri
 
@@ -47,8 +47,8 @@ Android Studio'da:
 #### PowerShell ile (Geçici - Sadece Mevcut Oturum)
 
 ```powershell
-$env:ANDROID_HOME = "C:\Users\AFU\AppData\Local\Android\Sdk"
-$env:ANDROID_SDK_ROOT = "C:\Users\AFU\AppData\Local\Android\Sdk"
+$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
+$env:ANDROID_SDK_ROOT = "$env:LOCALAPPDATA\Android\Sdk"
 $env:Path += ";$env:ANDROID_HOME\platform-tools;$env:ANDROID_HOME\tools"
 ```
 
@@ -59,12 +59,12 @@ $env:Path += ";$env:ANDROID_HOME\platform-tools;$env:ANDROID_HOME\tools"
 3. **User variables** bölümünde **New** butonuna tıklayın:
 
    **Variable name:** `ANDROID_HOME`  
-   **Variable value:** `C:\Users\AFU\AppData\Local\Android\Sdk`
+   **Variable value:** `%LOCALAPPDATA%\Android\Sdk`
 
 4. Tekrar **New** butonuna tıklayın:
 
    **Variable name:** `ANDROID_SDK_ROOT`  
-   **Variable value:** `C:\Users\AFU\AppData\Local\Android\Sdk`
+   **Variable value:** `%LOCALAPPDATA%\Android\Sdk`
 
 5. **Path** değişkenini seçin → **Edit** → **New** butonlarıyla şunları ekleyin:
    - `%ANDROID_HOME%\platform-tools`

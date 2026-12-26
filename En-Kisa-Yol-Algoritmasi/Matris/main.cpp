@@ -2,6 +2,7 @@
 #include <graphics.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 
 //NOTLAR: Matriste hane sayısı parametriktir. Arttırılabilinir Ancak 16 lık matriste
 //yüksek haneli sayılar için goruntu bozuldugundan sayılar 3 haneli seçilmiştir. Program
@@ -77,55 +78,65 @@ void Hadamard(int matris[][16],int boyut,int secim)
     }
 
 }
+// Determinant sifir mi diye bakar (sifirsa 0, degilse 1 doner).
+// Kofaktor acilimi 16x16 icin 16! adim surer ve int tasar; bu yuzden buyuk bir asala gore
+// (2^61-1) Gauss eleme yapilir.
 int Determinant(int matris[][16],int boyut)
 {
-    int satir,sutun,sutun1,sutun2 ;
-    int determinant = 0 ;
-    int yedekmatris[16][16];
-    if (boyut == 2)
+    const unsigned long long asal=(1ULL<<61)-1;
+    unsigned long long m[16][16];
+    int satir,sutun,k;
+    if (boyut<1) return 0;
+    for (satir=0; satir<boyut; satir++)
+        for (sutun=0; sutun<boyut; sutun++)
+            m[satir][sutun]= matris[satir][sutun]>=0 ? (unsigned long long)matris[satir][sutun]
+                             : asal-(unsigned long long)(-(long long)matris[satir][sutun]);
+    for (k=0; k<boyut; k++)
     {
-        determinant = (matris[0][0] * matris[1][1]) - (matris[1][0] * matris[0][1]);
-    }
-    else
-    {
-        determinant = 0 ;
-        for (sutun1 = 0 ; sutun1 < boyut ; sutun1++)
+        int pivot=k;
+        while (pivot<boyut&&m[pivot][k]==0) pivot++;
+        if (pivot==boyut) return 0;
+        for (sutun=0; sutun<boyut; sutun++)
         {
-            for (satir = 1 ; satir < boyut ; satir++)
+            unsigned long long gecici=m[k][sutun];
+            m[k][sutun]=m[pivot][sutun];
+            m[pivot][sutun]=gecici;
+        }
+        for (satir=k+1; satir<boyut; satir++)
+        {
+            // satir = satir*pivot - pivotsatiri*carpan (bolme gerekmez, sifirlik degismez)
+            unsigned long long carpan=m[satir][k],p=m[k][k];
+            for (sutun=k; sutun<boyut; sutun++)
             {
-                sutun2 = 0 ;
-                for (sutun = 0 ; sutun < boyut ; sutun++)
-                {
-                    if (sutun == sutun1)
-                        continue ;
-                    yedekmatris[satir-1][sutun2] = matris[satir][sutun] ;
-                    sutun2++;
-                }
+                unsigned long long x=(unsigned long long)((unsigned __int128)m[satir][sutun]*p%asal);
+                unsigned long long y=(unsigned long long)((unsigned __int128)m[k][sutun]*carpan%asal);
+                m[satir][sutun]=(x+asal-y)%asal;
             }
-            int carp;
-            if ((sutun1%2)==0) carp=1;
-            else carp=-1;
-            determinant +=  carp* matris[0][sutun1] * Determinant(yedekmatris,boyut-1);
         }
     }
-    return(determinant) ;
+    return 1;
+}
+
+// Matrisin kendisi ve icindeki butun bitisik kare alt matrisler tersinir mi?
+int MdsMi(int matris[][16],int boyut)
+{
+    int sayac,satir,sutun,x,y,alt[16][16];
+    if (boyut<2) return 0;
+    for (sayac=2; sayac<=boyut; sayac++)
+        for (satir=0; satir+sayac<=boyut; satir++)
+            for (sutun=0; sutun+sayac<=boyut; sutun++)
+            {
+                for (x=0; x<sayac; x++)
+                    for (y=0; y<sayac; y++)
+                        alt[x][y]=matris[satir+x][sutun+y];
+                if (Determinant(alt,sayac)==0) return 0;
+            }
+    return 1;
 }
 
 void Mds(int matris[][16],int boyut,int secim)
 {
-    int satir,sutun,determinant,sonuc=1;
-    while (1)
-    {
-        if ((Determinant(matris,boyut)==0)||(boyut<2))
-        {
-            sonuc=0;
-            break ;
-        }
-        else
-        {
-            Altmatris(matris,boyut,2);
-        }
-    }
+    int satir,sutun,sonuc=MdsMi(matris,boyut);
 
     if (secim==1)
     {
@@ -284,7 +295,7 @@ void Dairesel (int matris[][16],int boyut, int secim)
 }
 void Altmatris(int matris[16][16],int boyut,int secim)
 {
-    int satir,sutun,xsatir,xsutun,sayac,yenimatris[16][16],x,y,x1,y1;
+    int satir,sutun,xsatir,xsutun,sayac,yenimatris[16][16],x,y;
     for (sayac=2; sayac<boyut; sayac++)
     {
         for (satir=0; satir<boyut; satir++)
@@ -340,7 +351,9 @@ void Altmatris(int matris[16][16],int boyut,int secim)
 // bar kısmı
 int DegerAl(int x,int y,int hanesayisi,int index)
 {
-    char karakter, girilen[hanesayisi-1];
+    // en fazla 9 hane: int tasmasin, dizi yetsin
+    if (hanesayisi>9) hanesayisi=9;
+    char karakter, girilen[11]="";
     int sayi=0,sayac=0,sayac1=0;
     bar(x-5,y-3,x+(hanesayisi*10),y+18);
     while (1)
@@ -367,7 +380,7 @@ int DegerAl(int x,int y,int hanesayisi,int index)
                 if (karakter==13)
                 {
                     sayi=0;
-                    for (sayac1=0; sayac1<strlen(girilen); sayac1++)
+                    for (sayac1=0; sayac1<(int)strlen(girilen); sayac1++)
                         sayi=sayi*10+girilen[sayac1]-48;
                     //printf("%d",sayi);
                     if (index==1)
@@ -403,9 +416,32 @@ int DegerAl(int x,int y,int hanesayisi,int index)
     }
     return sayi;
 }
+// matris.txt dosyasindan mboyut x mboyut eleman okur (fazlasi diziyi tasirmaz)
+void MatrisOku(int matris[16][16])
+{
+    FILE *dosya= fopen("matris.txt", "r");
+    if( dosya == NULL )
+    {
+        printf("%s","Dosya Acilamadi");
+        exit(1);
+    }
+    for (int satir=0; satir<mboyut; satir++)
+    {
+        for (int sutun=0; sutun<mboyut; sutun++)
+        {
+            if (fscanf(dosya,"%d",&matris[satir][sutun])!=1)
+            {
+                printf("%s","matris.txt eksik veya bozuk");
+                fclose(dosya);
+                exit(1);
+            }
+        }
+    }
+    fclose(dosya);
+}
 void MenuGiris()
 {
-    int satir=0,sutun=0,matris[16][16],menusec;
+    int matris[16][16]= {},menusec;
     while(1)
     {
         outtextxy(440,50,"          MENU        ");
@@ -447,92 +483,28 @@ void MenuGiris()
     {
     case 1:
     {
-        FILE *dosya= fopen("matris.txt", "r");
-        if( dosya == NULL )
-        {
-            printf("%s","Dosya Acilamadi");
-            exit(1);
-        }
-        while( !feof(dosya) )
-        {
-            fscanf(dosya,"%d",&matris[satir][sutun]);
-            sutun++;
-            if ((sutun%mboyut)==0)
-            {
-                satir++;
-                sutun=0;
-            }
-        }
-        fclose(dosya);
+        MatrisOku(matris);
         Hadamard(matris,mboyut,1);
         Altmatris(matris,mboyut,1);
         break;
     }
     case 2:
     {
-        FILE *dosya= fopen("matris.txt", "r");
-        if( dosya == NULL )
-        {
-            printf("%s","Dosya Acilamadi");
-            exit(1);
-        }
-        while( !feof(dosya) )
-        {
-            fscanf(dosya,"%d",&matris[satir][sutun]);
-            sutun++;
-            if ((sutun%mboyut)==0)
-            {
-                satir++;
-                sutun=0;
-            }
-        }
-        fclose(dosya);
+        MatrisOku(matris);
         Mds(matris,mboyut,1);
         Altmatris(matris,mboyut,2);
         break;
     }
     case 3:
     {
-        FILE *dosya= fopen("matris.txt", "r");
-        if( dosya == NULL )
-        {
-            printf("%s","Dosya Acilamadi");
-            exit(1);
-        }
-        while( !feof(dosya) )
-        {
-            fscanf(dosya,"%d",&matris[satir][sutun]);
-            sutun++;
-            if ((sutun%mboyut)==0)
-            {
-                satir++;
-                sutun=0;
-            }
-        }
-        fclose(dosya);
+        MatrisOku(matris);
         Simetrik(matris,mboyut,1);
         Altmatris(matris,mboyut,3);
         break;
     }
     case 4:
     {
-        FILE *dosya= fopen("matris.txt", "r");
-        if( dosya == NULL )
-        {
-            printf("%s","Dosya Acilamadi");
-            exit(1);
-        }
-        while( !feof(dosya) )
-        {
-            fscanf(dosya,"%d",&matris[satir][sutun]);
-            sutun++;
-            if ((sutun%mboyut)==0)
-            {
-                satir++;
-                sutun=0;
-            }
-        }
-        fclose(dosya);
+        MatrisOku(matris);
         Dairesel(matris,mboyut,1);
         Altmatris(matris,mboyut,4);
         break;
@@ -549,13 +521,13 @@ void MenuGiris()
 }
 void MatrisGiris()
 {
-    int satir,sutun,secim;
-    char meleman[5];
+    int satir,sutun;
+    char meleman[12];
     outtextxy(60,20,"Matrisin Boyutunu Giriniz....:");
     mboyut=DegerAl(260,20,2,1);
     outtextxy(60,45,"Matrisin Elemanlarini Giriniz:");
 
-    int matris[mboyut][mboyut];
+    int matris[16][16];
     bar(10,65,15,475);
     bar(15,65,25,70);
     bar(15,470,25,475);
@@ -568,7 +540,7 @@ void MatrisGiris()
         for (sutun=0; sutun<mboyut; sutun++)
         {
             matris[satir][sutun]=DegerAl(260,45,3,0);
-            sprintf(meleman,"%d",matris[satir][sutun]);
+            snprintf(meleman,sizeof(meleman),"%d",matris[satir][sutun]);
             outtextxy(x1,y1,meleman);
             x1=x1+(400/(mboyut+1));
         }
@@ -576,25 +548,15 @@ void MatrisGiris()
         x1=15+(400/(mboyut+1));
     }
 
-    FILE *dosya= fopen("matris.txt", "r");
+    FILE *dosya= fopen("matris.txt", "w");
     if( dosya == NULL )
     {
-       // printf("%s"," Matrix.txt dosyasi yok ");
         outtextxy(450,410,"           HATA         ");
-        outtextxy(450,435," Matrix.txt dosyasi yok ");
+        outtextxy(450,435," matris.txt yazilamadi  ");
         outtextxy(450,460,"    Bir Tusa Basiniz    ");
-        char sec;
-        sec=getch();
+        getch();
         exit(1);
     }
-    else
-    {
-        fclose(dosya);
-        //FILE *dosya1= fopen("matris.txt", "w");
-        //    fclose(dosya1);
-        FILE *dosya= fopen("matris.txt", "a");
-    }
-
 
     for (satir=0; satir<mboyut; satir++)
     {
@@ -610,14 +572,11 @@ void MatrisGiris()
 int main()
 {
     //Garafik Sürücülerini Yukle
-    int satir,sutun;
-
-
     // grafik için lazım
     // buradan
     int driver,mode,errcode=0;
     driver=DETECT;
-    initgraph(&driver,&mode,"C:\\TC\\BGI");
+    initgraph(&driver,&mode,"");
 
     //Garafik Ekran Yükleme Hatalarý
     errcode=graphresult();

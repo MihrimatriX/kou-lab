@@ -58,7 +58,7 @@ public class GameSettingsDrawer
 		hiddenGoldPercentLabel.setBorder(new EmptyBorder(10, 0, 0, 0));
 
 		JLabel xSizeLabel = new JLabel("Yatay eksende kaç tane kare olacak:");
-		final JSpinner xSize = new JSpinner();
+		final JSpinner xSize = createSpinner(2);
 		xSize.setValue(settings.get("xsize"));
 		xSize.addChangeListener(new ChangeListener()
 		{
@@ -73,7 +73,7 @@ public class GameSettingsDrawer
 		JLabel ySizeLabel = new JLabel("Dikey eksende kaç tane kare olacak:");
 		ySizeLabel.setBorder(new EmptyBorder(10, 0, 0, 0));
 
-		final JSpinner ySize = new JSpinner();
+		final JSpinner ySize = createSpinner(2);
 		ySize.setValue(settings.get("ysize"));
 		ySize.addChangeListener(new ChangeListener()
 		{
@@ -119,7 +119,7 @@ public class GameSettingsDrawer
 		final JLabel startingGoldLabel = new JLabel("Oyuncuların başlangıç parası:");
 		startingGoldLabel.setBorder(new EmptyBorder(10, 0, 0, 0));
 
-		final JSpinner startingGold = new JSpinner();
+		final JSpinner startingGold = createSpinner(1);
 		startingGold.setValue(settings.get("startinggold"));
 		startingGold.addChangeListener(new ChangeListener()
 		{
@@ -132,7 +132,7 @@ public class GameSettingsDrawer
 		final JLabel moveCount = new JLabel("1 hamledeki maksimum adım sayısı:");
 		moveCount.setBorder(new EmptyBorder(10, 0, 0, 0));
 
-		final JSpinner moveCountSpinner = new JSpinner();
+		final JSpinner moveCountSpinner = createSpinner(1);
 		moveCountSpinner.setValue(settings.get("movecount"));
 		moveCountSpinner.addChangeListener(new ChangeListener()
 		{
@@ -185,13 +185,19 @@ public class GameSettingsDrawer
 		frame.requestFocus();
 	}
 
+	// Sıfır/negatif kare veya adım sayısı oyunu çökertiyordu; alt sınır konur, üst sınır yok.
+	private static JSpinner createSpinner(int min)
+	{
+		return new JSpinner(new SpinnerNumberModel(Integer.valueOf(min), Integer.valueOf(min), null, Integer.valueOf(1)));
+	}
+
 	private JPanel generatePlayerSettingsPanel(final String name)
 	{
 		JPanel playerSettingsPanel = new JPanel();
 		JLabel playerChooseCostLabel = new JLabel(String.format("Hedef seçme maliyeti:", name));
-		final JSpinner playerChooseCostSpinner = new JSpinner();
+		final JSpinner playerChooseCostSpinner = createSpinner(0);
 		JLabel playerMoveCostLabel = new JLabel(String.format("Hamle maliyeti:", name));
-		final JSpinner playerMoveCostSpinner = new JSpinner();
+		final JSpinner playerMoveCostSpinner = createSpinner(0);
 
 		playerSettingsPanel.setBorder(BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), String.format("%s oyuncusu için ayarlar", name)));
 		playerSettingsPanel.setLayout(new BoxLayout(playerSettingsPanel, BoxLayout.PAGE_AXIS));

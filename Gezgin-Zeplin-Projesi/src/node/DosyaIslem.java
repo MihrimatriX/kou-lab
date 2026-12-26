@@ -8,6 +8,7 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 
 import javafx.collections.ObservableList;
 
@@ -92,7 +93,7 @@ public class DosyaIslem {
 		try {
 			if (!maksimum.exists())
 				maksimum.createNewFile();
-			FileWriter fileWriter = new FileWriter(maksimum, false);
+			FileWriter fileWriter = new FileWriter(maksimum, StandardCharsets.UTF_8, false);
 			BufferedWriter bWriter = new BufferedWriter(fileWriter);
 			for (int i = 0; i < YolHesap.cizimYolu.length - 1; i++) {
 				bWriter.write(plakadanSehirBul(YolHesap.cizimYolu[i]).getIsim() + "\n");
@@ -114,11 +115,11 @@ public class DosyaIslem {
 		try {
 			if (!maksimum.exists())
 				maksimum.createNewFile();
-			FileWriter fileWriter = new FileWriter(maksimum, false);
+			FileWriter fileWriter = new FileWriter(maksimum, StandardCharsets.UTF_8, false);
 			BufferedWriter bWriter = new BufferedWriter(fileWriter);
 			for (int yolcu = 10; yolcu <= 50; yolcu += 10) {
 				y1.minMaliyet(kalkis, varis, yolcu);
-				bWriter.write(yolcu + " ki�i i�in\n");
+				bWriter.write(yolcu + " kişi için\n");
 				for (int i = 0; i < YolHesap.cizimYolu.length - 1; i++) {
 					bWriter.write(plakadanSehirBul(YolHesap.cizimYolu[i]).getIsim() + "\n");
 					bWriter.write("Mesafe: " + plakadanSehirBul(YolHesap.cizimYolu[i])

@@ -4,7 +4,7 @@ echo =====================================
 
 echo.
 echo Java dosyalari derleniyor...
-javac -d out src/Zeplin.java src/Main.java
+javac -encoding UTF-8 -d out src/Zeplin.java src/Main.java
 
 if %errorlevel% neq 0 (
     echo HATA: Derleme basarisiz!

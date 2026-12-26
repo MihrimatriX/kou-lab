@@ -38,9 +38,8 @@ Bu proje, kullanıcının bilgisayara karşı futbolcu ve basketbolcu kartlarıy
 
 ## 📦 Gereksinimler
 
-- **Java**: JDK 11 veya üzeri
-- **Maven**: 3.6+ (opsiyonel, ancak önerilir)
-- **JavaFX SDK**: 17+ (Maven ile otomatik indirilir)
+- **Exe**: ek kurulum gerekmez (Java ve JavaFX pakete gömülüdür)
+- **Kaynaktan derleme**: JDK 25 ve Maven 3.6+ (JavaFX 27, Maven ile otomatik indirilir)
 
 ### Kontrol Etme
 
@@ -74,7 +73,14 @@ Bu komut:
 
 ## ▶️ Çalıştırma
 
-### Yöntem 1: Maven ile Çalıştırma (Önerilen)
+### Exe
+
+```powershell
+# depo kökünde; çıktı: dist\Sporcu-Kart-Oyunu\SporcuKartOyunu.exe
+.\scripts\build-java.ps1 -Project Sporcu-Kart-Oyunu
+```
+
+### Yöntem 1: Maven ile Çalıştırma
 
 ```bash
 mvn javafx:run
@@ -97,7 +103,7 @@ mvn clean package
 java --module-path <javafx-sdk-path>/lib --add-modules javafx.controls,javafx.fxml -jar target/sporcu-kart-oyunu-1.0.0.jar
 ```
 
-**Not**: JavaFX 17+ için modül yolu gereklidir. Maven ile çalıştırma en kolay yöntemdir.
+**Not**: JavaFX için modül yolu gereklidir. Maven ile çalıştırma en kolay yöntemdir.
 
 ## 🎮 Oyun Kuralları
 

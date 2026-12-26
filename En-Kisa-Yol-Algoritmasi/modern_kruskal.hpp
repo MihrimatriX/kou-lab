@@ -8,7 +8,21 @@
 #include <stdexcept>
 #include <string>
 
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
+
 namespace KruskalAlgorithm {
+
+    // Windows konsolunda Türkçe karakterler (UTF-8) doğru görünsün
+    inline void prepareConsole() {
+#ifdef _WIN32
+        SetConsoleOutputCP(CP_UTF8);
+#endif
+    }
 
     // Koordinat yapısı
     struct Point {
@@ -100,8 +114,8 @@ namespace KruskalAlgorithm {
             edges.clear();
             int edgeIndex = 0;
             
-            for (int i = 0; i < nodes.size(); ++i) {
-                for (int j = 0; j < nodes.size(); ++j) {
+            for (int i = 0; i < static_cast<int>(nodes.size()); ++i) {
+                for (int j = 0; j < static_cast<int>(nodes.size()); ++j) {
                     if (i != j) {
                         int weight = nodes[i].manhattanDistance(nodes[j]);
                         edges.emplace_back(i, j, weight, edgeIndex++);
@@ -234,7 +248,9 @@ namespace KruskalAlgorithm {
             
             while (true) {
                 std::cout << prompt;
-                std::getline(std::cin, input);
+                if (!std::getline(std::cin, input)) {
+                    throw std::runtime_error("Girdi sona erdi!"); // yoksa sonsuz döngü olur
+                }
                 
                 try {
                     value = std::stoi(input);

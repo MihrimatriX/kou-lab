@@ -42,7 +42,7 @@ public class Grafpaneli extends JPanel implements MouseListener, MouseMotionList
         graphics2d.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
                 RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         if (arkaPlan != null) {
-            g.drawImage(arkaPlan, 0, 0, getWidth(), getHeight(), null);
+            g.drawImage(arkaPlan, 0, 0, getWidth(), getHeight(), this);
         } else {
             g.setColor(new Color(220, 235, 250));
             g.fillRect(0, 0, getWidth(), getHeight());
@@ -65,13 +65,15 @@ public class Grafpaneli extends JPanel implements MouseListener, MouseMotionList
         }
 
         for (Dugum dugum : graf.getDugums()) {
+            // Halka yalnizca secili/vurgulanan dugume, dugumun kendisi her zaman cizilir.
             if (dugum == seciliDugum || dugum == VurgulanmisDugum)
-                if (graf.kaynaksa(dugum))
-                    cizimaraclari.kaynakdugumciz(dugum);
-                else if (graf.hedefse(dugum))
-                    cizimaraclari.hedefdugumciz(dugum);
-                else
-                    cizimaraclari.dugumciz(dugum);
+                cizimaraclari.dishalkaciz(dugum);
+            if (graf.kaynaksa(dugum))
+                cizimaraclari.kaynakdugumciz(dugum);
+            else if (graf.hedefse(dugum))
+                cizimaraclari.hedefdugumciz(dugum);
+            else
+                cizimaraclari.dugumciz(dugum);
         }
     }
 

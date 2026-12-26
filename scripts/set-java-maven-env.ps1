@@ -1,18 +1,11 @@
-# KOU-Lab: JAVA_HOME + repodaki .tools/apache-maven-3.9.6/bin PATH'e eklenir
+# KOU-Lab: bu PowerShell oturumunda JAVA_HOME ve PATH'i .tools altindaki JDK 25 + Maven'e ayarlar.
+#   . .\scripts\set-java-maven-env.ps1
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$jdkHome = "${env:ProgramFiles}\Java\jdk-17.0.5"
-if (-not (Test-Path $jdkHome)) {
-    $out = java -XshowSettings:properties -version 2>&1 | Out-String
-    if ($out -match "java\.home = (.+)") {
-        $jdkHome = $Matches[1].Trim()
-    }
+$jdkHome = Join-Path $repoRoot ".tools\jdk-25"
+$mvnBin = Join-Path $repoRoot ".tools\maven\bin"
+if (-not (Test-Path (Join-Path $jdkHome "bin\java.exe")) -or -not (Test-Path (Join-Path $mvnBin "mvn.cmd"))) {
+    & (Join-Path $PSScriptRoot "bootstrap-tools.ps1") -Only jdk,maven
 }
 $env:JAVA_HOME = $jdkHome
-$mvnBin = Join-Path $repoRoot ".tools\apache-maven-3.9.6\bin"
-if (Test-Path $mvnBin) {
-    $env:PATH = "$mvnBin;$env:JAVA_HOME\bin;$env:PATH"
-} else {
-    $env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
-    Write-Warning "Maven yok: $mvnBin ; once scripts/bootstrap-maven.ps1 calistirin."
-}
+$env:PATH = "$mvnBin;$jdkHome\bin;$env:PATH"

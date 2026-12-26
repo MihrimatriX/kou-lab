@@ -1,84 +1,97 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data;
-using System.Data.Entity;
-using System.Data.Entity.Infrastructure;
 using System.Linq;
-using System.Net;
-using System.Net.Http;
-using System.Web.Http;
-using System.Web.Http.Description;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
 using YazLab23.Models;
 
 namespace YazLab23.Controllers
 {
-    public class KullaniciController : ApiController
+    [ApiController]
+    [Route("api/Kullanici")]
+    public class KullaniciController : ControllerBase
     {
-        private YazLab23Entities3 db = new YazLab23Entities3();
+        // Olmayan kullanıcıda da aynı hesap yapılsın diye; yanıt süresi kullanıcı adını ele vermez.
+        private static readonly string BosOzet = Sifreleme.Ozetle(Guid.NewGuid().ToString());
 
-        // GET: api/Kullanici
-        public IQueryable<Kullanici> GetKullanici()
+        private readonly YazLab23Entities3 db;
+
+        public KullaniciController(YazLab23Entities3 db)
         {
-            return db.Kullanici;
+            this.db = db;
         }
 
-        // GET: api/Kullanici/5
-        [ResponseType(typeof(Kullanici))]
-        public IHttpActionResult GetKullanici(string id)
+        // GET: api/Kullanici  (şifre alanı dönmez)
+        [HttpGet]
+        public IEnumerable<Kullanici> GetKullanici()
         {
-            Kullanici kullanici = db.Kullanici.Find(id);
+            return db.Kullanici.AsNoTracking().ToList();
+        }
+
+        // GET: api/Kullanici/demo
+        [HttpGet("{id}")]
+        public ActionResult<Kullanici> GetKullanici(string id)
+        {
+            Kullanici kullanici = Bul(id);
             if (kullanici == null)
             {
                 return NotFound();
             }
 
-            return Ok(kullanici);
+            return kullanici;
         }
 
-        // PUT: api/Kullanici/5
-        [ResponseType(typeof(void))]
-        public IHttpActionResult PutKullanici(string id, Kullanici kullanici)
+        // POST: api/Kullanici/giris  -> 200 (KullaniciID, KullaniciAdi) veya 401
+        [HttpPost("giris")]
+        [EnableRateLimiting("giris")]
+        public ActionResult<Kullanici> Giris(KullaniciIstek istek)
         {
-            if (!ModelState.IsValid)
+            Kullanici kullanici = Bul(istek.KullaniciAdi);
+            if (!Sifreleme.Dogrula(istek.Kullanicisifre, kullanici?.Kullanicisifre ?? BosOzet) || kullanici == null)
             {
-                return BadRequest(ModelState);
+                return Unauthorized();
             }
 
-            if (id != kullanici.KullaniciAdi)
+            return kullanici;
+        }
+
+        // PUT: api/Kullanici/demo
+        [YalnizYerel]
+        [HttpPut("{id}")]
+        public IActionResult PutKullanici(string id, KullaniciIstek istek)
+        {
+            if (id != istek.KullaniciAdi)
             {
                 return BadRequest();
             }
 
-            db.Entry(kullanici).State = EntityState.Modified;
-
-            try
+            Kullanici kullanici = Bul(id);
+            if (kullanici == null)
             {
-                db.SaveChanges();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!KullaniciExists(id))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
+                return NotFound();
             }
 
-            return StatusCode(HttpStatusCode.NoContent);
+            kullanici.Kullanicisifre = Sifreleme.Ozetle(istek.Kullanicisifre);
+            db.SaveChanges();
+            return NoContent();
         }
 
-        // POST: api/Kullanici
-        [ResponseType(typeof(Kullanici))]
-        public IHttpActionResult PostKullanici(Kullanici kullanici)
+        // POST: api/Kullanici  -> 201, ad alınmışsa 409
+        [HttpPost]
+        [EnableRateLimiting("giris")]
+        public ActionResult<Kullanici> PostKullanici(KullaniciIstek istek)
         {
-            if (!ModelState.IsValid)
+            if (Bul(istek.KullaniciAdi) != null)
             {
-                return BadRequest(ModelState);
+                return Conflict();
             }
 
+            var kullanici = new Kullanici
+            {
+                KullaniciAdi = istek.KullaniciAdi,
+                Kullanicisifre = Sifreleme.Ozetle(istek.Kullanicisifre)
+            };
             db.Kullanici.Add(kullanici);
 
             try
@@ -87,24 +100,24 @@ namespace YazLab23.Controllers
             }
             catch (DbUpdateException)
             {
-                if (KullaniciExists(kullanici.KullaniciAdi))
+                // Aynı ad aynı anda iki kez kaydedildiyse benzersiz indeks ikinciyi reddeder.
+                db.Entry(kullanici).State = EntityState.Detached;
+                if (Bul(istek.KullaniciAdi) != null)
                 {
                     return Conflict();
                 }
-                else
-                {
-                    throw;
-                }
+                throw;
             }
 
-            return CreatedAtRoute("DefaultApi", new { id = kullanici.KullaniciAdi }, kullanici);
+            return CreatedAtAction(nameof(GetKullanici), new { id = kullanici.KullaniciAdi }, kullanici);
         }
 
-        // DELETE: api/Kullanici/5
-        [ResponseType(typeof(Kullanici))]
-        public IHttpActionResult DeleteKullanici(string id)
+        // DELETE: api/Kullanici/demo
+        [YalnizYerel]
+        [HttpDelete("{id}")]
+        public ActionResult<Kullanici> DeleteKullanici(string id)
         {
-            Kullanici kullanici = db.Kullanici.Find(id);
+            Kullanici kullanici = Bul(id);
             if (kullanici == null)
             {
                 return NotFound();
@@ -113,21 +126,12 @@ namespace YazLab23.Controllers
             db.Kullanici.Remove(kullanici);
             db.SaveChanges();
 
-            return Ok(kullanici);
+            return kullanici;
         }
 
-        protected override void Dispose(bool disposing)
+        private Kullanici Bul(string ad)
         {
-            if (disposing)
-            {
-                db.Dispose();
-            }
-            base.Dispose(disposing);
-        }
-
-        private bool KullaniciExists(string id)
-        {
-            return db.Kullanici.Count(e => e.KullaniciAdi == id) > 0;
+            return db.Kullanici.FirstOrDefault(e => e.KullaniciAdi == ad);
         }
     }
 }

@@ -4,10 +4,17 @@
 
 ## Gereksinimler
 
-- Java JDK 8 veya üzeri
-- Maven 3.6 veya üzeri
+- Exe için ek kurulum gerekmez (Java ve LWJGL DLL'leri pakettedir); OpenGL destekli ekran kartı yeterlidir
+- Kaynaktan derlemek için JDK 17 veya üzeri ve Maven 3.6 veya üzeri
 
 ## Kurulum ve Çalıştırma
+
+### Exe
+
+```powershell
+# depo kökünde; çıktı: dist\Smurf-Maze\SmurfMaze.exe
+.\scripts\build-java.ps1 -Project Smurf-Maze
+```
 
 ### Maven ile Derleme ve Çalıştırma
 
@@ -38,15 +45,15 @@ JAR dosyasını manuel olarak çalıştırmak için:
 
 ```bash
 # Windows
-java -Djava.library.path=native -cp target/smurf-maze-1.0-SNAPSHOT-jar-with-dependencies.jar data.Boot
+java -Djava.library.path=target/natives -cp target/smurf-maze-1.0-SNAPSHOT-jar-with-dependencies.jar data.Boot
 
 # Linux/Mac
-java -Djava.library.path=native -cp target/smurf-maze-1.0-SNAPSHOT-jar-with-dependencies.jar data.Boot
+java -Djava.library.path=target/natives -cp target/smurf-maze-1.0-SNAPSHOT-jar-with-dependencies.jar data.Boot
 ```
 
 ## Notlar
 
-- Native kütüphaneler `native/` klasöründe bulunmaktadır
+- Native kütüphaneler (LWJGL 2.9.3) derlemede `target/natives/` klasörüne açılır
 - Kaynak dosyalar (resimler, harita) `src/res/` klasöründe bulunmaktadır
 - Oyun penceresi 832x704 piksel boyutundadır
 
@@ -59,8 +66,7 @@ Smurf-Maze/
 │   ├── helpers/       # Yardımcı sınıflar (Artist, Clock, Node)
 │   ├── okulister/     # Karakter sınıfları
 │   └── res/           # Kaynak dosyalar (resimler, harita)
-├── native/            # LWJGL native kütüphaneleri
-├── libs/              # Bağımlılık JAR dosyaları
+├── exe.psd1           # Exe paketleme ayarları
 ├── pom.xml            # Maven yapılandırması
 ├── run.bat            # Windows çalıştırma scripti
 └── run.sh             # Linux/Mac çalıştırma scripti

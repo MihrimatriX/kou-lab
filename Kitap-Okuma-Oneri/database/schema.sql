@@ -1,6 +1,8 @@
 -- Kitap Okuma Öneri Sistemi Veritabanı Şeması
 -- MySQL 5.7+ için uyumludur
 
+SET NAMES utf8mb4;
+
 CREATE DATABASE IF NOT EXISTS kitap CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 USE kitap;
@@ -9,7 +11,7 @@ USE kitap;
 CREATE TABLE IF NOT EXISTS bx_users (
     user_id INT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(255) NOT NULL UNIQUE,
-    password VARCHAR(255) NOT NULL,
+    password VARCHAR(255) NOT NULL, -- PBKDF2 özeti (PasswordHash.java)
     location VARCHAR(255),
     age VARCHAR(10),
     book_number INT DEFAULT 0,
@@ -46,8 +48,14 @@ CREATE TABLE IF NOT EXISTS bx_book_ratings (
     INDEX idx_rating (book_rating)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Örnek Admin Kullanıcısı (user_id = 1)
+-- Örnek Admin Kullanıcısı (user_id = 1), şifre: admin123
 INSERT INTO bx_users (user_id, username, password, location, age, book_number) 
-VALUES (1, 'admin', 'admin123', 'İstanbul', '25', 0)
+VALUES (1, 'admin', 'pbkdf2$600000$RDcCP19uXW6jLyYAdgGlrg==$s4N8gXlvcghObEhFl9eb1G/uUeDSHtJQHBgePcMEct0=', 'İstanbul', '25', 0)
 ON DUPLICATE KEY UPDATE username=username;
+
+-- Uygulama hesabı; şifreyi değiştirirseniz db.properties dosyasını da güncelleyin.
+CREATE USER IF NOT EXISTS 'kou'@'localhost' IDENTIFIED BY 'kou_lab';
+CREATE USER IF NOT EXISTS 'kou'@'127.0.0.1' IDENTIFIED BY 'kou_lab';
+GRANT SELECT, INSERT, UPDATE, DELETE ON kitap.* TO 'kou'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON kitap.* TO 'kou'@'127.0.0.1';
 

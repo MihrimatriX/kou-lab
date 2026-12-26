@@ -13,8 +13,8 @@ Kullanıcı tabanlı işbirlikçi filtreleme (UBCF - User-Based Collaborative Fi
 
 ## Gereksinimler
 
-- **Java**: JDK 11 veya üzeri
-- **Maven**: 3.6+ (otomatik bağımlılık yönetimi için)
+- **Exe için**: yalnızca MySQL (Java ve JavaFX pakete gömülüdür)
+- **Kaynaktan derleme için**: JDK 25 ve Maven 3.6+
 - **MySQL**: 5.7+ veya 8.0+
 - **İşletim Sistemi**: Windows, Linux, macOS
 
@@ -37,15 +37,16 @@ mysql -u root -p < database/sample_data.sql
 
 ### 2. Veritabanı Bağlantı Ayarları
 
-Parola ve kullanıcı adı repoda tutulmaz. Ortam değişkenleri ile verin (PowerShell örneği):
+Ayarlar programın yanındaki `db.properties` dosyasından okunur (`db.host`, `db.port`, `db.name`, `db.user`, `db.password`).
+`schema.sql`, bu dosyadaki varsayılan `kou` / `kou_lab` hesabını da oluşturur. Ortam değişkenleri önceliklidir (PowerShell örneği):
 
 ```powershell
-$env:KITAP_DB_URL = "jdbc:mysql://localhost:3306/kitap?useUnicode=yes&characterEncoding=UTF-8"
-$env:KITAP_DB_USER = "root"
+$env:KITAP_DB_URL = "jdbc:mysql://127.0.0.1:3306/kitap?useUnicode=true&characterEncoding=UTF-8"
+$env:KITAP_DB_USER = "kullanici"
 $env:KITAP_DB_PASSWORD = "kendi_sifreniz"
 ```
 
-Varsayılan: `root` kullanıcı, boş şifre, yukarıdaki JDBC URL (yerel MySQL).
+Şifreler veritabanında PBKDF2 özeti olarak tutulur; eski düz metin kayıtlar ilk girişte özetle değiştirilir.
 
 ### 3. Projeyi Derleme
 
@@ -58,16 +59,17 @@ mvn clean compile
 
 ## Çalıştırma
 
+### Exe
+
+```powershell
+# depo kökünde; çıktı: dist\Kitap-Okuma-Oneri\KitapOneri.exe
+.\scripts\build-java.ps1 -Project Kitap-Okuma-Oneri
+```
+
 ### Maven ile Çalıştırma
 
 ```bash
 mvn javafx:run
-```
-
-veya
-
-```bash
-mvn exec:java
 ```
 
 ### IDE ile Çalıştırma
@@ -102,6 +104,8 @@ Kitap-Okuma-Oneri/
 ├── controller/          # Controller sınıfları (UI ve iş mantığı)
 │   ├── YazLab1.java    # Ana uygulama sınıfı
 │   ├── Database.java   # Veritabanı işlemleri
+│   ├── DbSettings.java # db.properties / ortam değişkeni ayarları
+│   ├── PasswordHash.java # Şifre özetleme (PBKDF2)
 │   ├── UBCF.java       # Öneri algoritması
 │   └── *.fxml          # JavaFX UI tanımları
 ├── model/              # Veri modelleri
@@ -112,6 +116,8 @@ Kitap-Okuma-Oneri/
 ├── database/           # Veritabanı dosyaları
 │   ├── schema.sql      # Veritabanı şeması
 │   └── sample_data.sql # Örnek veriler
+├── db.properties      # Bağlantı ayarları
+├── resource/          # no-image.png (kapaksız kitaplar); "İncele" için kendi pdf1.pdf..pdf5.pdf dosyalarınızı buraya koyun
 ├── pom.xml            # Maven yapılandırması
 └── README.md          # Bu dosya
 ```
@@ -137,7 +143,7 @@ A ve B: iki kullanıcının kitap değerlendirme vektörleri
 
 ### JavaFX Modül Hatası
 
-Java 11+ kullanıyorsanız, JavaFX'i module path'e eklemeniz gerekebilir. Maven plugin'i bunu otomatik yönetir.
+JavaFX'i module path'e eklemeniz gerekebilir. Maven plugin'i bunu otomatik yönetir.
 
 ### FXML Dosyaları Bulunamıyor
 

@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--
-      Yerel API (IIS Express scripts/start-yazlab23-api.ps1 varsayilan port 5050).
+      Yerel API: dist\Android-GoogleMaps-RestFul\api\YazLab23.exe (varsayilan port 5050).
       - Android Emulator: http://10.0.2.2:5050  (makinenin localhost'u)
       - Gercek telefon: http://BILGISAYAR_LAN_IP:5050  (ayni WiFi, Windows guvenlik duvari 5050)
-      Sonunda / koymayin.
+      Sonunda / koymayin. Sifresiz HTTP yalnizca burada yazan sunucuya aciktir; adresi
+      degistirince uygulamayi yeniden derleyin.
     -->
     <string name="api_base_url" translatable="false">http://10.0.2.2:5050</string>
 </resources>

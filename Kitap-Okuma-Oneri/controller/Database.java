@@ -19,30 +19,37 @@ public class Database {
 
 	private static Connection connection;
 
-	private static String firstNonBlank(String value, String fallback) {
-		if (value != null && !value.isBlank()) {
-			return value.trim();
-		}
-		return fallback;
-	}
+	public static final String CONNECTION_ERROR = "Veritabanına bağlanılamadı.\n"
+			+ "MySQL'in çalıştığını ve db.properties ayarlarını kontrol edin.";
+
 	// Database Methods
 	public static void setConnection() {
-		String url = firstNonBlank(System.getenv("KITAP_DB_URL"),
-				"jdbc:mysql://localhost:3306/kitap?useUnicode=yes&characterEncoding=UTF-8");
-		String username = firstNonBlank(System.getenv("KITAP_DB_USER"), "root");
-		String password = System.getenv("KITAP_DB_PASSWORD");
-		if (password == null) {
-			password = "";
-		}
-
 		try {
-			connection = DriverManager.getConnection(url, username, password);
+			connection = DriverManager.getConnection(DbSettings.getUrl(), DbSettings.getUser(), DbSettings.getPassword());
 		} catch (SQLException e) {
-			System.out.println("Error while accessing database");
-			// e.printStackTrace();
+			connection = null;
+			System.out.println("Error while accessing database: " + e.getMessage());
 			return;
 		}
 		System.out.println("Success");
+	}
+
+	// Baglanti yoksa (veya koptuysa) yeniden dener; hala yoksa false doner
+	public static boolean isConnected() {
+		try {
+			if (connection != null && connection.isValid(2)) {
+				return true;
+			}
+		} catch (SQLException e) {
+			connection = null;
+		}
+		setConnection();
+		if (connection == null) {
+			return false;
+		}
+		// acilista yuklenemeyen degerlendirmeleri simdi yukle
+		new Thread(UBCF::getMapData).start();
+		return true;
 	}
 
 	public static Connection getConnection() {
@@ -56,13 +63,13 @@ public class Database {
 					.prepareStatement("INSERT INTO bx_users ( username , password , location , age, book_number )"
 							+ "VALUES( ? , ? , ? , ?, ?)");
 			stmt.setString(1, user.getUsername());
-			stmt.setString(2, user.getPassword());
+			stmt.setString(2, PasswordHash.hash(user.getPassword()));
 			stmt.setString(3, user.getAdress());
 			stmt.setString(4, user.getAge());
 			stmt.setInt(5, 0);
 			stmt.executeUpdate();
 
-			// kullan�c�n�n idisini dondur
+			// kullanıcının idsini dondur
 			System.out.println(getUserId(user.getUsername()));
 			return getUserId(user.getUsername());
 
@@ -89,13 +96,19 @@ public class Database {
 	}*/
 
 	public static boolean isUserExist(String username, String password) {
-		String sqlOrder = "Select user_id FROM bx_users WHERE username = ? and password = ?";
+		String sqlOrder = "Select user_id, password FROM bx_users WHERE username = ?";
 		try {
 			PreparedStatement stmt = connection.prepareStatement(sqlOrder);
 			stmt.setString(1, username);
-			stmt.setString(2, password);
 			ResultSet rs = stmt.executeQuery();
-			if (rs.next()) {
+			if (rs.next() && PasswordHash.verify(password, rs.getString("password"))) {
+				if (!PasswordHash.isHashed(rs.getString("password"))) {
+					// eski duz metin sifreyi ozetle degistir
+					PreparedStatement upd = connection.prepareStatement("UPDATE bx_users SET password = ? WHERE user_id = ?");
+					upd.setString(1, PasswordHash.hash(password));
+					upd.setInt(2, rs.getInt("user_id"));
+					upd.executeUpdate();
+				}
 				return true;
 			}
 			rs.close();
@@ -122,8 +135,9 @@ public class Database {
 			PreparedStatement stmt = connection.prepareStatement("SELECT user_id FROM bx_users WHERE username= ? LIMIT 1");
 			stmt.setString(1, username);
 			ResultSet user = stmt.executeQuery();
-			user.first();
-			return (user.getInt("user_id"));
+			if (user.next()) {
+				return (user.getInt("user_id"));
+			}
 		} catch (SQLException e) {
 			e.printStackTrace();
 		}
@@ -136,9 +150,9 @@ public class Database {
 		try {
 			Statement state = connection.createStatement();
 			ResultSet rs = state.executeQuery(sql_order);
-			rs.first();
-			return rs.getInt(1);
-				
+			if (rs.next()) {
+				return rs.getInt(1);
+			}
 		} catch(SQLException e) {
 			System.out.println("Cannot get nums of books");
 			e.printStackTrace();
@@ -170,7 +184,9 @@ public class Database {
 			PreparedStatement state = connection.prepareStatement(sql_order);
 			state.setString(1, isbn);
 			ResultSet rs = state.executeQuery();
-			rs.first();
+			if (!rs.next()) {
+				return null;
+			}
 			BookModel bm = new BookModel(rs.getString("isbn"), rs.getString("book_title"), rs.getString("book_author"),
 					rs.getString("year_of_publication"), rs.getString("publisher"), rs.getString("image_url_l"));
 			return bm;
@@ -201,8 +217,7 @@ public class Database {
 	}
 	
 	public static void getBooks(ObservableList<BookModel> books, int pageIndex, int limit) {
-		int end = (pageIndex+1) * limit;
-		int start = end - limit + 1;
+		int start = pageIndex * limit; // LIMIT 0'dan sayar
 		//sql_order i degistir
 		String sql_order = "SELECT * FROM `bx_books` LIMIT "+ start +","+ limit +" "; // startla end arasındaki getir
                 System.out.println(sql_order);
@@ -258,7 +273,8 @@ public class Database {
 
         try {
             PreparedStatement stmt = connection.prepareStatement(
-                    "SELECT * FROM bx_books WHERE isbn IN (SELECT isbn FROM bx_book_ratings GROUP BY isbn ORDER BY AVG(book_rating) DESC ) LIMIT 10");
+                    "SELECT b.* FROM bx_books b JOIN (SELECT isbn, AVG(book_rating) AS ortalama FROM bx_book_ratings GROUP BY isbn) r"
+                            + " ON b.isbn = r.isbn ORDER BY r.ortalama DESC LIMIT 10");
             ResultSet rs = stmt.executeQuery();
                 while (rs.next()) {
                     books.add(new BookModel(rs.getString("isbn"), rs.getString("book_title"),
@@ -302,7 +318,9 @@ public class Database {
 					.prepareStatement("Select book_number FROM bx_users WHERE user_id= ? ");
 			stmt.setInt(1, userId);
 			ResultSet rs = stmt.executeQuery();
-			rs.first();
+			if (!rs.next()) {
+				return 0;
+			}
 			int book_number = rs.getInt("book_number");
 			return book_number;
 		} catch (SQLException e) {
@@ -323,7 +341,7 @@ public class Database {
 		} catch (SQLException e) {
 			e.printStackTrace();
 		}
-		// isbn kay�tl� kitab� sil
+		// isbn kayıtlı kitabı sil
 	}
 
 
@@ -336,6 +354,7 @@ public class Database {
 			while(rs.next()) {
 				System.out.println("update");
 				UpdateVoteBook(userID, isbn, rate);
+				UBCF.setRating(userID, isbn, rate);
 				return;	
 			}
 			
@@ -364,8 +383,8 @@ public class Database {
 			PreparedStatement upd = connection.prepareStatement("Update bx_users SET book_number=? WHERE user_id=?");
 			upd.setInt(1, bookNumber+1);
 			upd.setInt(2, userID);
-			stmt.executeUpdate();
 			upd.executeUpdate();
+			UBCF.setRating(userID, isbn, rate);
 			
 		} catch (SQLException e) {
 			e.printStackTrace();
@@ -384,10 +403,13 @@ public class Database {
 		} catch (SQLException e) {
 			e.printStackTrace();
 		}
-		// ama kullan�c� ebu kitab� oylam���a �nceki veriyi sil
+		// ama kullanıcı bu kitabı oylamışsa önceki veriyi sil
 	}
 	
 	public static void getMapData(HashMap<Integer, ArrayList<BookRateModel>> users, HashMap<String, Integer> bookList) {
+		if (connection == null) {
+			return;
+		}
 		try {
 			/*PreparedStatement bookS = connection.prepareStatement("SELECT * FROM bx_books");
 			ResultSet bs = bookS.executeQuery();

@@ -1,76 +1,65 @@
-﻿using MySql.Data.MySqlClient;
+﻿using MySqlConnector;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
+using System.IO;
+using System.Text.Json;
 
 namespace ELibrary
 {
-    public class Baglanti
+    /// <summary>
+    /// MySQL bağlantı ayarları: önce ELIBRARY_DB_* ortam değişkenleri, yoksa exe'nin yanındaki appsettings.json.
+    /// </summary>
+    public static class Baglanti
     {
-        /*
-
-        private static string sIp = "127.0.0.1"; // Sunucu IP Adresi
-        private static string sDB = "kodsql"; // Veritabanı
-        private static string sKA = "root"; // Kullanıcı Adı
-        private static string sSifre = ""; // Şifre
-
-        */
-
-        public MySqlConnection connect;
-        public string server;
-        public string database;
-        public string uid;
-        public string password;
-
-        public Baglanti()
+        public static MySqlConnection Olustur()
         {
-            server = "127.0.0.1";
-            database = "yazlab";
-            uid = "root";
-            password = "";
-
-            string connectString;
-            connectString = $"SERVER={server};DATABASE={database};UID={uid};PASSWORD={password};";
-
-            connect = new MySqlConnection(connectString);
-
-            connect.Open();
-            if(connect.State != System.Data.ConnectionState.Closed)
+            JsonElement ayar = default;
+            string dosya = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
+            if (File.Exists(dosya))
             {
-                //MessageBox.Show("Başarılı");
-                Console.WriteLine("Bağlantı başarılı");
-            }
-            else
-            {
-                //MessageBox.Show("Başarısız");
-                Console.WriteLine("Başarısız");
-            }
-
-            connect.Close();
-        }
-                
-        public bool OpenConnection()
-        {
-            try
-            {
-                connect.Open();
-                return true;
-            }
-            catch (MySqlException ex)
-            {
-                switch (ex.Number)
+                using (JsonDocument json = JsonDocument.Parse(File.ReadAllText(dosya)))
                 {
-                    case 0:
-                        MessageBox.Show("Server Bağlantı Hatası");
-                        break;
-                    case 1045:
-                        MessageBox.Show("Server Kullanıcı Adı ya da Parolası Hatalı");
-                        break;
+                    if (json.RootElement.TryGetProperty("Veritabani", out JsonElement bolum))
+                    {
+                        ayar = bolum.Clone();
+                    }
                 }
-                return false;
+            }
+
+            string Oku(string ortam, string ad, string varsayilan)
+            {
+                string deger = Environment.GetEnvironmentVariable("ELIBRARY_DB_" + ortam);
+                if (!string.IsNullOrEmpty(deger)) return deger;
+                return ayar.ValueKind == JsonValueKind.Object && ayar.TryGetProperty(ad, out JsonElement e) ? e.ToString() : varsayilan;
+            }
+
+            var baglantiMetni = new MySqlConnectionStringBuilder
+            {
+                Server = Oku("HOST", "Sunucu", "127.0.0.1"),
+                Port = uint.Parse(Oku("PORT", "Port", "3306")),
+                Database = Oku("NAME", "Ad", "yaz_lab"),
+                UserID = Oku("USER", "Kullanici", "kou"),
+                Password = Oku("PASSWORD", "Sifre", "kou_lab"),
+                ConnectionTimeout = 5
+            };
+            return new MySqlConnection(baglantiMetni.ConnectionString);
+        }
+
+        public static string HataMetni(Exception ex)
+        {
+            switch ((ex as MySqlException)?.ErrorCode)
+            {
+                case MySqlErrorCode.UnableToConnectToHost:
+                    return "MySQL sunucusuna ulaşılamadı. Sunucunun çalıştığını ve appsettings.json içindeki adresi kontrol edin.";
+                case MySqlErrorCode.AccessDenied:
+                case MySqlErrorCode.DatabaseAccessDenied:
+                    return "Server Kullanıcı Adı ya da Parolası Hatalı (appsettings.json).";
+                case MySqlErrorCode.UnknownDatabase:
+                case MySqlErrorCode.NoSuchTable:
+                    return "Veritabanı hazır değil. Database\\schema.sql dosyasını MySQL'de bir kez çalıştırın.";
+                case MySqlErrorCode.DuplicateKeyEntry:
+                    return "Böyle bir kullanıcı var !";
+                default:
+                    return "Veritabanı işlemi yapılamadı: " + ex.Message;
             }
         }
     }

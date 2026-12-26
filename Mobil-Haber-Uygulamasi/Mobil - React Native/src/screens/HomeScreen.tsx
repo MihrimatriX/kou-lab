@@ -9,12 +9,14 @@ import {
   RefreshControl,
   TouchableOpacity,
   Alert,
+  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import * as Notifications from 'expo-notifications';
 import type { NavigationParamList, Haber, Kategori } from '../types';
 import { haberService } from '../services/api';
+import { resimAdresi } from '../config/api';
 
 type HomeScreenNavigationProp = NativeStackNavigationProp<
   NavigationParamList,
@@ -27,11 +29,27 @@ interface Props {
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
-    shouldShowAlert: true,
+    shouldShowBanner: true,
+    shouldShowList: true,
     shouldPlaySound: true,
     shouldSetBadge: false,
   }),
 });
+
+// Android 13'ten beri bildirim için kanal ve kullanıcı izni gerekir.
+const bildirimIzniIste = async () => {
+  try {
+    if (Platform.OS === 'android') {
+      await Notifications.setNotificationChannelAsync('haberler', {
+        name: 'Haberler',
+        importance: Notifications.AndroidImportance.DEFAULT,
+      });
+    }
+    await Notifications.requestPermissionsAsync();
+  } catch (error) {
+    console.error('Bildirim izni alınamadı:', error);
+  }
+};
 
 export const HomeScreen: React.FC<Props> = ({ navigation }) => {
   const [haberler, setHaberler] = useState<Haber[]>([]);
@@ -53,6 +71,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
 
   useEffect(() => {
     loadHaberler();
+    bildirimIzniIste();
 
     // Bildirim kontrolü için interval
     const notificationInterval = setInterval(async () => {
@@ -64,7 +83,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
             body: 'Yeni bir haber eklendi!',
             sound: true,
           },
-          trigger: null,
+          trigger: Platform.OS === 'android' ? { channelId: 'haberler' } : null,
         });
       }
     }, 3000); // 3 saniyede bir kontrol et
@@ -101,7 +120,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
         activeOpacity={0.7}
       >
         <View style={styles.haberContainer}>
-          <Image source={{ uri: item.Resim }} style={styles.haberImage} />
+          <Image source={{ uri: resimAdresi(item.Resim) }} style={styles.haberImage} />
           <View style={styles.haberContent}>
             <View style={styles.baslikContainer}>
               <Text style={styles.baslikText}>{item.Baslik}</Text>
