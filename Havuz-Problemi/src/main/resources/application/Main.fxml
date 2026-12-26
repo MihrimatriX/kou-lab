@@ -11,7 +11,7 @@
 <?import javafx.scene.text.Text?>
 
 <GridPane prefHeight="217.0" prefWidth="354.0" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.MainController">
-      <Button fx:id="ok" layoutX="111.0" layoutY="124.0" mnemonicParsing="false" onAction="#TakeMuslukSayisi" prefHeight="25.0" prefWidth="67.0" text="Cizdir" GridPane.rowIndex="8">
+      <Button fx:id="ok" layoutX="111.0" layoutY="124.0" mnemonicParsing="false" onAction="#handleTakeMuslukSayisi" prefHeight="25.0" prefWidth="67.0" text="Cizdir" GridPane.rowIndex="8">
       <GridPane.margin>
          <Insets left="135.0" top="15.0" />
       </GridPane.margin></Button>

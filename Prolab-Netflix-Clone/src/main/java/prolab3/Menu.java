@@ -398,7 +398,13 @@ public class Menu extends javax.swing.JFrame {
     private void jButton_puanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton_puanActionPerformed
         try {
             
-            int programID = Integer.parseInt(jTextField_programId.getText());
+            int programID;
+            try {
+                programID = Integer.parseInt(jTextField_programId.getText().trim());
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(rootPane,"LUTFEN GECERLI BIR PROGRAM ID GIRIN!");
+                return;
+            }
             PreparedStatement sa,ps1;
             ResultSet sonuc;
             String tarih = LocalDate.now().format(DateTimeFormatter.ofPattern("dd.MM.yyyy"));
@@ -411,7 +417,13 @@ public class Menu extends javax.swing.JFrame {
             if(sonuc.next()){
                 String date = sonuc.getString("kullaniciprogram.tarih");
                 int currentBolum = sonuc.getInt("kullaniciprogram.bolum");
-                int puan = Integer.parseInt(JOptionPane.showInputDialog(rootPane, date+" TARIHINDE "+currentBolum+" BOLUM IZLEDINIZ.\nPUANLAMAK ICIN 0-10 ARASINDA BIR DEGER GIREBILIRSINIZ!", "PUANLA!", JOptionPane.QUESTION_MESSAGE));
+                String girilen = JOptionPane.showInputDialog(rootPane, date+" TARIHINDE "+currentBolum+" BOLUM IZLEDINIZ.\nPUANLAMAK ICIN 0-10 ARASINDA BIR DEGER GIREBILIRSINIZ!", "PUANLA!", JOptionPane.QUESTION_MESSAGE);
+                if(girilen == null) return; // iptal
+                if(!girilen.trim().matches("[0-9]|10")){
+                    JOptionPane.showMessageDialog(rootPane,"LUTFEN 0-10 ARASINDA BIR DEGER GIRIN!");
+                    return;
+                }
+                int puan = Integer.parseInt(girilen.trim());
                 
                 String puanla = "UPDATE kullaniciprogram SET kullaniciprogram.puan = ?  WHERE kullaniciprogram.kullaniciID = ? AND kullaniciprogram.programID = ?";
                 ps1 = Baglanti.bagla().prepareStatement(puanla);

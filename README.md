@@ -10,15 +10,15 @@ Veritabanı parolaları, Firebase `google-services.json` içindeki gerçek anaht
 
 ### Projeleri çalıştırma (özet)
 
-- Çoğu proje klasöründe **`RUN.bat`** vardır; çift tıklayınca `scripts\run-project.ps1` ilgili dizinde derleme veya çalıştırma dener.
-- Tüm klasörler için tek tek ne gerektiği (Maven, .NET, Python, Unity, Flutter, gcc…) **[docs/PROJE-CALISTIRMA.md](docs/PROJE-CALISTIRMA.md)** dosyasında tablo halinde anlatılır.
-- Yeni klasör eklendikten sonra `RUN.bat` üretmek için: `powershell -ExecutionPolicy Bypass -File scripts\generate-project-run-bats.ps1`
+- Proje klasöründeki **`RUN.bat`** dosyasına çift tıklayın. Hazır exe varsa açılır, yoksa önce üretilir.
+- Hepsini üretmek için: `powershell -ExecutionPolicy Bypass -File scripts\build-all.ps1`. Çıktılar `dist\<Proje>\` altındadır; exe'ler Java, .NET veya Python kurulumu istemez.
+- Exe adları, MySQL kurulumu ve gereksinimler: **[docs/PROJE-CALISTIRMA.md](docs/PROJE-CALISTIRMA.md)**. Elle deneme listesi: **[docs/TEST-LISTESI.md](docs/TEST-LISTESI.md)**.
 
 ---
 
 ## 📚 İçindekiler
 
-- **[Tüm projeleri nasıl çalıştırırım? → docs/PROJE-CALISTIRMA.md](docs/PROJE-CALISTIRMA.md)** (`RUN.bat`, `run-project.ps1`, gereksinimler, proje tablosu)
+- **[Tüm projeleri nasıl çalıştırırım? → docs/PROJE-CALISTIRMA.md](docs/PROJE-CALISTIRMA.md)** (exe adları, gereksinimler, MySQL, sorun giderme)
 - [Algoritma & Veri Yapıları](#-algoritma--veri-yapıları)
 - [Grafik & Görselleştirme](#-grafik--görselleştirme)
 - [Oyun Geliştirme](#-oyun-geliştirme)
@@ -45,8 +45,8 @@ Kruskal algoritması ile minimum spanning tree (MST) hesaplayan modern C++ uygul
 - **Özellikler:** Dosyadan şehir ve mesafe verisi okuma
 
 ### GUI-Dijkstra
-Şehir grafında Dijkstra algoritması ile en kısa yolun JavaFX arayüzü üzerinden görselleştirilmesi.
-- **Dil:** Java, JavaFX
+Şehir grafında Dijkstra algoritması ile en kısa yolun Swing arayüzü üzerinden görselleştirilmesi.
+- **Dil:** Java, Swing
 - **Özellikler:** Görsel arayüz, interaktif harita
 
 ### Gezgin-Kargo-Problemi
@@ -56,7 +56,7 @@ Türkiye'nin 81 ili için Gezgin Kargo Problemi (TSP) çözücü. A* algoritmas�
 
 ### Gezgin-Zeplin / Gezgin-Zeplin-Projesi
 Zeplin ile şehirler arası hareket simülasyonu. Dijkstra algoritması kullanarak optimal rota ve kar hesaplama.
-- **Dil:** Java, JavaFX
+- **Dil:** Java (Gezgin-Zeplin: Swing, Gezgin-Zeplin-Projesi: JavaFX)
 - **Özellikler:** Harita görselleştirme, yolcu kapasitesi hesaplama, parametrik ayarlar
 
 ### AStar-Maze-Solver
@@ -169,13 +169,13 @@ Harita/soru ekranları ve Firebase entegrasyonu içeren Flutter uygulaması.
 ## 🌐 Web Uygulamaları
 
 ### Android-GoogleMaps-RestFul
-Android tarafında Google Maps entegrasyonu, sunucu tarafında ASP.NET Web API ile REST servisleri.
-- **Dil:** Java (Android), C# (ASP.NET)
+Android tarafında Google Maps entegrasyonu, sunucu tarafında ASP.NET Core ile REST servisleri.
+- **Dil:** Java (Android), C# (ASP.NET Core)
 - **Özellikler:** Google Maps API, RESTful servisler, JSON iletişimi
 
 ### Muggle-Analyzer-Engine
 Web sitesi analiz ve karşılaştırma motoru. HTML içeriklerini analiz ederek kelime frekanslarını hesaplar.
-- **Dil:** C# (ASP.NET MVC)
+- **Dil:** C# (ASP.NET Core MVC)
 - **Özellikler:** Web sitesi analizi, benzerlik hesaplama, Türkçe dil desteği, AdminLTE UI
 
 ### Prolab-Netflix-Clone
@@ -248,6 +248,11 @@ OCR teknolojisi kullanarak fiş görsellerinden metin çıkarma ve veritabanı y
 - **Dil:** Java
 - **Özellikler:** Tesseract OCR, MySQL veritabanı, görüntü ön işleme (OpenCV)
 
+### Nokta-Dosyaları
+3B nokta bulutu (.nkt) dosyalarını okur; en yakın ve en uzak noktaları, küp ve küre içindeki noktaları ve nokta uzaklıklarını hesaplar.
+- **Dil:** C
+- **Özellikler:** ASCII ve ikili dosya desteği
+
 ### Yuv-Rgb
 YUV ham videoyu BT.601 ile RGB’ye çevirip kareleri BMP yazar; Qt yok, `RUN.bat` ile derleme ve çalıştırma.
 - **Dil:** C++17
@@ -261,6 +266,11 @@ YUV ham videoyu BT.601 ile RGB’ye çevirip kareleri BMP yazar; Qt yok, `RUN.ba
 E-kütüphane yönetim sistemi. Kullanıcı girişi, kitap bilgileri ve kayıt işlemleri.
 - **Dil:** C# (Windows Forms)
 - **Özellikler:** MySQL veritabanı, kullanıcı yönetimi, kitap takibi
+
+### Kutuphane-Otomasyon
+Yönetici ve üye girişli kütüphane yönetim uygulaması: kitap ekleme, ödünç alma ve geri verme.
+- **Dil:** C# (ASP.NET Core MVC)
+- **Özellikler:** SQLite veritabanı, rol tabanlı yetki, resim yükleme
 
 ### Yemek-Kitabi
 JavaFX ile geliştirilmiş, SQLite veritabanı kullanan yemek tarifi yönetim uygulaması.
@@ -280,7 +290,7 @@ Lineer cebirde kullanılan çeşitli matematiksel işlemleri rastgele seçerek g
 
 ## 📊 Proje İstatistikleri
 
-- **Toplam Proje Sayısı:** 45+
+- **Toplam Proje Sayısı:** 46
 - **Kullanılan Diller:** Java, C/C++, Python, C#, TypeScript, PHP, Dart
 - **Platformlar:** Desktop, Web, Mobile, Unity
 - **Kategoriler:** Algoritmalar, Oyunlar, Mobil, Web, Görüntü İşleme, AI/ML
@@ -292,14 +302,14 @@ Lineer cebirde kullanılan çeşitli matematiksel işlemleri rastgele seçerek g
 ### Programlama Dilleri
 - **Java:** Swing, JavaFX, Android, Multi-threading
 - **C/C++:** Sistem programlama, algoritma implementasyonları
-- **C#:** Windows Forms, ASP.NET MVC, Unity
+- **C#:** Windows Forms, ASP.NET Core, Unity
 - **Python:** AI/ML, bilimsel hesaplamalar
 - **TypeScript/JavaScript:** React Native, Web uygulamaları
 - **Dart:** Flutter mobil uygulamalar
 
 ### Framework'ler & Kütüphaneler
 - **GUI:** Swing, JavaFX, Windows Forms, Qt, WinBGI
-- **Web:** ASP.NET MVC, React Native
+- **Web / Mobil:** ASP.NET Core MVC, React Native, Flutter
 - **Görüntü İşleme:** OpenCV, Tesseract OCR
 - **Oyun:** Unity, LWJGL
 - **Veritabanı:** MySQL, SQLite, MS Access
@@ -310,28 +320,18 @@ Lineer cebirde kullanılan çeşitli matematiksel işlemleri rastgele seçerek g
 
 Her proje kendi klasöründe bulunmakta ve genellikle kendi README dosyasına sahiptir. Proje detayları, kurulum talimatları ve kullanım kılavuzları için ilgili proje klasöründeki README dosyasına bakınız.
 
-### Java / Maven (toplu derleme)
+### Toplu üretim
 
-1. **JDK 17** ve **JAVA_HOME** ayarlı olmalı.
-2. İlk kez: `powershell -ExecutionPolicy Bypass -File scripts/bootstrap-maven.ps1` (Apache Maven’i `/.tools` altına indirir; `.gitignore`’da yer alır).
-3. Tüm `pom.xml` projeleri: `powershell -ExecutionPolicy Bypass -File scripts/build-all-maven.ps1`
+| Komut | Üretir |
+|-------|--------|
+| `scripts\build-all.ps1` | Hepsi |
+| `scripts\build-java.ps1` | Java projeleri (JDK 25 çalışma ortamıyla) |
+| `scripts\build-native.ps1` | C, C++ ve Python projeleri |
+| `scripts\build-dotnet.ps1` | .NET 10 masaüstü ve web projeleri |
+| `scripts\build-mobile.ps1` | Android, React Native ve Flutter apk'ları |
+| `scripts\build-unity.ps1` | Unity oyunu |
 
-JavaFX projelerinde çalıştırma örneği: ilgili klasörde `mvn javafx:run` (Havuz-Problemi, Kitap-Okuma-Oneri, Pek-Flix, Yemek-Kitabi vb. README’lere bakın).
-
-### .NET (taşınabilir SDK + toplu derleme)
-
-1. **.NET SDK 8** makinede yoksa [dotnet-install](https://learn.microsoft.com/dotnet/core/tools/dotnet-install-script) ile örneğin `\.tools\dotnet-sdk` altına kurun (`build-all-dotnet.ps1` aynı yolu kullanır). `.tools` klasörü `.gitignore` içindedir.
-2. Eski **packages.config** kullanan web çözümleri için: `powershell -ExecutionPolicy Bypass -File scripts/restore-legacy-nuget.ps1`
-3. Uygun tüm `.sln` dosyaları: `powershell -ExecutionPolicy Bypass -File scripts/build-all-dotnet.ps1`  
-   Eksik **vcxproj** nedeniyle anlamsız hata veren çözümler (OpenCV-Image-Processing, Prolab1-Kavsak) betikte atlanır; tam derleme için Visual Studio **C++** iş yükü ve ilgili proje dosyaları gerekir. **Yuv-Rgb** ayrı: `Yuv-Rgb\RUN.bat` veya `compile-cli-msvc.bat` (Qt gerekmez).
-
-### C (llvm-mingw)
-
-`/.tools` altına [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) kuruluysa: `powershell -ExecutionPolicy Bypass -File scripts/build-native-c.ps1`
-
-### Flutter, Unity, Qt, WinBGI
-
-**Flutter SDK**, **Unity Editor**, **Qt** veya **WinBGI / MSVC** gerektiren projeler IDE ve ilgili araç zinciri olmadan otomatik derlenmez; klasör README’lerine bakın.
+Hepsi `-Project <Klasör>` ile tek projeyi üretir. Gerekli derleyiciler ilk çalıştırmada `.tools\` altına indirilir; sisteme bir şey kurulmaz.
 
 ---
 

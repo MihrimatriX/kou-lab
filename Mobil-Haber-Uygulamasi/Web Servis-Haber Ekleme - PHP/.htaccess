@@ -1,0 +1,5 @@
+# Betikler, notlar ve ayar dosyasi tarayicidan acilamaz
+Options -Indexes
+<FilesMatch "\.(md|ps1|bat|sql|map)$|^(dbConfig|parola-ayarla)\.php$">
+    Require all denied
+</FilesMatch>

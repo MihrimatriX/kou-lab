@@ -12,7 +12,7 @@
 
 static int prefix_match_length(const char *s1, const char *s2, int limit) {
     int len = 0;
-    while (*s1++ == *s2++ && len < limit)
+    while (len < limit && s1[len] == s2[len])
         ++len;
     return len;
 }
@@ -33,6 +33,12 @@ char *lz77_decode(const Lz77Token *tokens, int numTokens, int *pcbDecoded) {
         int offset = GETOFFSET(tokens[i].offset_len);
         int len = GETLENGTH(tokens[i].offset_len);
         char c = tokens[i].c;
+
+        // Bozuk token: henüz açılmamış bölgeyi gösteremez
+        if (offset > *pcbDecoded || (len > 0 && offset == 0)) {
+            free(decoded);
+            return nullptr;
+        }
 
         if (*pcbDecoded + len + 1 > cap) {
             cap <<= 1;
@@ -60,28 +66,28 @@ Lz77Token *lz77_encode(const char *text, int limit, int *numTokens) {
     Lz77Token t{};
     char *base = const_cast<char *>(text);
 
-    auto *encoded = static_cast<Lz77Token *>(malloc(static_cast<size_t>(cap * sizeof(Lz77Token))));
+    auto *encoded = static_cast<Lz77Token *>(malloc(static_cast<size_t>(cap) * sizeof(Lz77Token)));
     if (!encoded)
         return nullptr;
 
     for (char *lookahead = base; lookahead < base + limit; lookahead++) {
-        char *search = lookahead - static_cast<int>(OFFSETMASK);
-        if (search < base)
-            search = base;
+        char *search = (lookahead - base > OFFSETMASK) ? lookahead - OFFSETMASK : base;
+        const int kalan = static_cast<int>(base + limit - lookahead);
+        const int azami = kalan < LENGTHMASK ? kalan : LENGTHMASK; // metnin sonundan öteye bakma
 
         int max_len = 0;
         char *max_match = lookahead;
 
         for (; search < lookahead; search++) {
-            int len = prefix_match_length(search, lookahead, LENGTHMASK);
+            int len = prefix_match_length(search, lookahead, azami);
             if (len > max_len) {
                 max_len = len;
                 max_match = search;
             }
         }
 
-        if (lookahead + max_len >= base + limit)
-            max_len = base + limit - lookahead - 1;
+        if (max_len >= kalan)
+            max_len = kalan - 1;
 
         t.offset_len = static_cast<uint8_t>(OFFSETLENGTH(lookahead - max_match, max_len));
         lookahead += max_len;
@@ -90,7 +96,7 @@ Lz77Token *lz77_encode(const char *text, int limit, int *numTokens) {
         if (nTok + 1 > cap) {
             cap <<= 1;
             auto *ne = static_cast<Lz77Token *>(
-                realloc(encoded, static_cast<size_t>(cap * sizeof(Lz77Token))));
+                realloc(encoded, static_cast<size_t>(cap) * sizeof(Lz77Token)));
             if (!ne) {
                 free(encoded);
                 return nullptr;

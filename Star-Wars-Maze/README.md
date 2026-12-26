@@ -51,7 +51,7 @@ Star-Wars-Maze/
 │   │   └── FinalStormTrooper.png
 │   └── Sesler/
 │       └── ImperialMarch.mp3     # Arka plan müziği
-├── jl1.0.1.jar                   # MP3 çalma kütüphanesi (JavaZoom)
+├── pom.xml                       # MP3 kütüphanesi (JLayer 1.0.1.4) buradan gelir
 └── README.md
 ```
 
@@ -59,14 +59,24 @@ Star-Wars-Maze/
 
 ### Gereksinimler
 
-- Java JDK 8 veya üzeri
+- JDK 17 veya üzeri
+- Maven 3.9+
 - IDE (IntelliJ IDEA, Eclipse, VS Code vb.) veya komut satırı
+
+### Windows exe
+
+`RUN.bat` hazır `dist\Star-Wars-Maze\StarWarsMaze.exe` dosyasını açar, yoksa önce üretir. Elle üretmek için depo kökünde:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build-java.ps1 -Project Star-Wars-Maze
+```
+
+Java çalışma ortamı pakete dahildir; başka bilgisayara taşırken `dist\Star-Wars-Maze` klasörünün tamamını kopyalayın.
 
 ### IDE ile Çalıştırma
 
-1. Projeyi IDE'nize import edin
-2. `jl1.0.1.jar` dosyasını classpath'e ekleyin (project libraries)
-3. `Main.java` dosyasını çalıştırın
+1. Projeyi IDE'nize Maven projesi olarak import edin
+2. `Main.java` dosyasını çalıştırın
 
 ### Komut Satırı ile Çalıştırma
 
@@ -74,14 +84,9 @@ Star-Wars-Maze/
 # Proje dizinine gidin
 cd Star-Wars-Maze
 
-# Java dosyalarını derleyin
-javac -cp "jl1.0.1.jar" src/*.java
-
-# Programı çalıştırın
-java -cp "jl1.0.1.jar;src" Main
+# Derleyin ve çalıştırın
+mvn compile exec:java
 ```
-
-**Not:** Windows'ta classpath ayırıcısı `;`, Linux/Mac'te `:` kullanılır.
 
 ## 🎯 Oyun Kontrolleri
 
@@ -141,4 +146,4 @@ ses.sesCal(); // Bu satırın yorumunu kaldırın
 
 ---
 
-**Not:** Oyunu çalıştırmadan önce `jl1.0.1.jar` kütüphanesinin classpath'te olduğundan emin olun.
+**Not:** `jl1.0.1.jar` artık kullanılmıyor; MP3 kütüphanesini Maven indirir.

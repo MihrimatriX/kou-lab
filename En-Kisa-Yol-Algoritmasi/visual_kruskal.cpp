@@ -6,6 +6,7 @@
 using namespace KruskalAlgorithm;
 
 int main() {
+    prepareConsole();
     try {
         std::cout << "=== KRUSKAL ALGORİTMASI - GÖRSEL UYGULAMA ===\n";
         std::cout << "Bu program Manhattan mesafesi kullanarak minimum spanning tree bulur.\n";

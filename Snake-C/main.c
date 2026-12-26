@@ -66,6 +66,7 @@ static Snake* moveSnake(Snake *tail, int direction, int *length, int hasFood, in
         temp->row = tail->row;
         temp->col = tail->col;
         (*length)++;
+        tail = temp;  // kaydırma yeni kuyruktan başlamalı, yoksa liste sonu aşılır
     }
     
     // Tüm segmentleri kaydır
@@ -280,6 +281,9 @@ static Snake* initSnake(void) {
 int main() {
     srand((unsigned int)time(NULL));
     
+    // Kutu karakterleri (219, 254, 177) DOS kod sayfasına göre yazılıyor
+    SetConsoleOutputCP(857);
+    
     int board[BOARD_SIZE][BOARD_SIZE];
     int length = INITIAL_LENGTH;
     int foodCount = 1;
@@ -308,8 +312,9 @@ int main() {
         
         // Kullanıcı girişini kontrol et
         if(kbhit()) {
-            direction = getch();
-            direction = validateDirection(direction, oldDirection);
+            direction = (char)getch();
+            // Yılan başta sağa bakar: ilk tuş olarak sola dönüş kendine çarpma olurdu
+            direction = validateDirection(direction, oldDirection ? oldDirection : 'd');
         } else {
             direction = oldDirection;
         }

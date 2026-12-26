@@ -8,19 +8,13 @@ namespace SahanaKutuphane.Models
     [Table("Kitap")]
     public partial class Kitap
     {
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
-        public Kitap()
-        {
-            Uye = new HashSet<Uye>();
-        }
-
         public int KitapId { get; set; }
 
-        [Required]
-        [StringLength(50)]
+        [Required(ErrorMessage = "Kitap adı boş olamaz.")]
+        [StringLength(50, ErrorMessage = "Kitap adı en fazla 50 karakter olabilir.")]
         public string KitapAd { get; set; }
 
-        [StringLength(30)]
+        [StringLength(30, ErrorMessage = "ISBN en fazla 30 karakter olabilir.")]
         public string KitapISBN { get; set; }
 
         [Required]
@@ -37,7 +31,9 @@ namespace SahanaKutuphane.Models
 
         public int? Kullanımda { get; set; }
 
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<Uye> Uye { get; set; }
+        // Kitabı üzerinde bulunduran üye
+        public int? UyeId { get; set; }
+
+        public virtual Uye Uye { get; set; }
     }
 }

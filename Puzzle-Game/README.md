@@ -16,32 +16,19 @@ Resim parçalarını doğru şekilde birleştirme oyunu. Seçtiğiniz resim 4x4 
 
 ## 🚀 Kurulum ve Çalıştırma
 
-### Gereksinimler
+### Hazır exe
 
-- Visual Studio 2017 veya üzeri
-- .NET Framework 4.6.1 veya üzeri
-- Windows İşletim Sistemi
+`dist\Puzzle-Game\PuzzleOyunu.exe` dosyasına çift tıklayın; bilgisayarda .NET kurulu olması gerekmez. Exe yoksa `RUN.bat` onu üretip açar.
 
-### Kurulum Adımları
+### Derleme
 
-1. Projeyi klonlayın veya indirin:
-```bash
-git clone <repository-url>
-cd Puzzle-Game
+.NET SDK 10 veya üzeri ile, depo kökünden:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build-dotnet.ps1 -Project Puzzle-Game
 ```
 
-2. Visual Studio ile `Puzzle Oyunu.sln` dosyasını açın
-
-3. Projeyi derleyin (F6) veya doğrudan çalıştırın (F5)
-
-### Alternatif: Komut Satırı ile Derleme
-
-```bash
-cd Puzzle-Game
-msbuild "Puzzle Oyunu.sln" /p:Configuration=Release
-```
-
-Derlenen uygulama `bin/Release/Puzzle Oyunu.exe` konumunda olacaktır.
+`Puzzle Oyunu.sln` Visual Studio 2026 ile de açılabilir.
 
 ## 🎮 Nasıl Oynanır?
 
@@ -66,14 +53,14 @@ Puzzle-Game/
 
 ## 🔧 Teknik Detaylar
 
-- **Framework**: .NET Framework 4.6.1
+- **Framework**: .NET 10 (LTS)
 - **UI Framework**: Windows Forms
 - **Dil**: C#
 - **Görsel İşleme**: System.Drawing namespace'i kullanılarak bitmap işlemleri
 
 ## 📝 Notlar
 
-- Skor dosyası (`enyuksekskor.txt`) uygulama çalıştırıldığı klasörde oluşturulur
+- Skor dosyası (`enyuksekskor.txt`) exe'nin bulunduğu klasörde tutulur
 - Puzzle başlatıldığında en az bir parça doğru yerde olmalıdır (oyun garantisi)
 - Tüm parçalar doğru yerleştirildiğinde oyun otomatik olarak kapanır
 

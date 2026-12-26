@@ -14,6 +14,8 @@ public class Main extends Application
     public static Scene kayitEkrani;
     public static Scene anaEkranim;
 
+    public static int kullaniciId; // giriş yapan kullanıcı
+
     @Override
     public void start(Stage primaryStage) throws Exception
     {

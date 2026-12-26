@@ -1,0 +1,33 @@
+/* JFoenix yerine standart JavaFX kontrolleri: düz, alt çizgili giriş alanları */
+.duz-alan,
+.duz-tarih > .text-field {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-padding: 4 0 4 0;
+    -fx-border-color: transparent transparent #4d4d4d transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.duz-alan:focused {
+    -fx-border-color: transparent transparent #4059a9 transparent;
+    -fx-border-width: 0 0 2 0;
+}
+
+.mavi,
+.duz-tarih > .text-field {
+    -fx-border-color: transparent transparent #32508c transparent;
+}
+
+.mavi:focused {
+    -fx-border-color: transparent transparent #e1e1e1 transparent;
+}
+
+.duz-tarih,
+.duz-tarih > .arrow-button {
+    -fx-background-color: transparent;
+}
+
+.duz-tarih > .arrow-button > .arrow {
+    -fx-background-color: #32508c;
+}

@@ -4,33 +4,39 @@ Kullanıcı girişi, kayıt ve içerik listeleri olan basit bir Netflix benzeri 
 
 ## Gereksinimler
 
-- JDK 11+
-- MySQL sunucusu ve `pekflix` şeması (tablolar: `kullanici`, `program`, `kullaniciprogram` vb.)
-- IDE’ye eklenmiş [MySQL Connector/J](https://dev.mysql.com/downloads/connector/j/) kütüphanesi (projede `pom.xml` yok; modül kütüphaneleri IDE üzerinden tanımlanır)
+- MySQL sunucusu
+- Exe için başka kurulum gerekmez (Java ve JavaFX pakete gömülüdür)
+- Kaynaktan derlemek için JDK 25 ve Maven
 
-## Veritabanı bağlantısı (güvenli)
+## Veritabanı
 
-Hassas bilgi repoda tutulmaz. İsteğe bağlı ortam değişkenleri:
+```bash
+mysql -u root -p < database/schema.sql
+```
+
+Tabloları, örnek programları, `demo@pekflix.local` / `demo123` kullanıcısını ve uygulamanın `kou` / `kou_lab` MySQL hesabını oluşturur.
+
+Bağlantı ayarları programın yanındaki `db.properties` dosyasındadır. Ortam değişkenleri varsa önceliklidir:
 
 | Değişken | Açıklama | Varsayılan |
 |----------|-----------|------------|
-| `PEKFLIX_DB_URL` | JDBC URL | `jdbc:mysql://localhost:3308/pekflix` |
-| `PEKFLIX_DB_USER` | MySQL kullanıcı | `root` |
-| `PEKFLIX_DB_PASSWORD` | MySQL şifre | (boş) |
-
-PowerShell örneği:
-
-```powershell
-$env:PEKFLIX_DB_URL = "jdbc:mysql://localhost:3306/pekflix"
-$env:PEKFLIX_DB_USER = "root"
-$env:PEKFLIX_DB_PASSWORD = "sifre"
-```
+| `PEKFLIX_DB_URL` | JDBC URL | `jdbc:mysql://127.0.0.1:3306/pekflix` |
+| `PEKFLIX_DB_USER` | MySQL kullanıcı | `kou` |
+| `PEKFLIX_DB_PASSWORD` | MySQL şifre | `kou_lab` |
 
 ## Çalıştırma
 
-IDE’de `Main.java` sınıfını çalıştırın.
+```powershell
+# Exe (depo kökünde); çıktı: dist\Pek-Flix\PekFlix.exe
+.\scripts\build-java.ps1 -Project Pek-Flix
+
+# Kaynaktan
+mvn compile javafx:run
+```
 
 ## Notlar
 
 - Giriş ve kayıt sorguları parametreli (SQL injection riski azaltıldı).
-- `UPDATE` ile izlenme süresi güncellemesi artık `executeUpdate` ile yapılıyor.
+- **İZLE**, tabloda seçili programın izlenme süresini giriş yapan kullanıcı için kaydeder; "Nerde Kaldım?" ve "Izledim ?" sütunları bu kaydı gösterir.
+- Şifreler PBKDF2 özeti olarak saklanır; eski düz metin kayıtlar ilk girişte özetle değiştirilir.
+- JFoenix artık geliştirilmediği için standart JavaFX kontrolleri kullanılır (`src/pekflix.css`).

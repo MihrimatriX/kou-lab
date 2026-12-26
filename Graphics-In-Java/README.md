@@ -20,11 +20,23 @@ Bu proje, farklı robot tiplerinin hareket simülasyonlarını gösteren bir Jav
 
 ## Çalıştırma
 
+JDK 17+ gerekir (exe için gerekmez).
+
+### Windows exe
+
+`RUN.bat` hazır `dist\Graphics-In-Java\RobotSimulasyonu.exe` dosyasını açar, yoksa önce üretir. Elle üretmek için depo kökünde:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build-java.ps1 -Project Graphics-In-Java
+```
+
+Java çalışma ortamı pakete dahildir; başka bilgisayara taşırken `dist\Graphics-In-Java` klasörünün tamamını kopyalayın.
+
 ### 🚀 Otomatik Scriptler (Önerilen)
 
 #### Windows
 ```cmd
-# Basit çalıştırma
+# Hazır exe'yi açar, yoksa üretir
 run.bat
 
 # Gelişmiş çalıştırma (ASCII art ile)
@@ -51,7 +63,7 @@ NetBeans ile açıp `ProLab13` ana sınıfını çalıştırın.
 ### Manuel Komut Satırından
 ```bash
 # Projeyi derle
-javac -d build/classes -cp src src/prolab1/pkg3/*.java
+javac -encoding UTF-8 -d build/classes -cp src src/prolab1/pkg3/*.java
 
 # Projeyi çalıştır
 java -cp build/classes prolab1.pkg3.ProLab13

@@ -1,136 +1,98 @@
 # Projeleri çalıştırma rehberi
 
-Bu dosya, depo kökündeki her bir proje klasörü için **nasıl çalıştırılacağını** özetler. Otomasyon `scripts\run-project.ps1` ile yapılır; çoğu klasörde **`RUN.bat`** bu betiği çağırır.
-
----
+Her proje kendi klasöründe tek başına çalışan bir exe olarak üretilir. Exe'nin çalışacağı bilgisayarda Java, .NET, Python veya Qt kurulu olması gerekmez. Telefon uygulamaları apk olarak üretilir.
 
 ## Hızlı başlangıç
 
-1. Projeyi **depo kökünün altında** tutun (klasörü başka yere taşırsanız `RUN.bat` kökü bulamayabilir).
-2. İlgili proje klasöründe **`RUN.bat`** dosyasına çift tıklayın veya:
-   ```powershell
-   cd "C:\yol\kou-lab\Ornek-Proje"
-   powershell -NoProfile -ExecutionPolicy Bypass -File "..\scripts\run-project.ps1" -ProjectDir (Get-Location).Path
-   ```
-3. Yeni proje eklendiğinde tüm klasörlere `RUN.bat` yazdırmak için:
-   ```powershell
-   powershell -NoProfile -ExecutionPolicy Bypass -File "scripts\generate-project-run-bats.ps1"
-   ```
+- **Tek proje:** Proje klasöründeki `RUN.bat` dosyasına çift tıklayın. Exe hazırsa açılır, değilse önce üretilir.
+- **Hepsi:**
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File scripts\build-all.ps1
+  ```
+- **Tek grup:** `scripts\build-all.ps1 -Only java,native` (gruplar: `java`, `native`, `dotnet`, `mobile`, `unity`)
+- **Tek projeyi yeniden üretmek:** `scripts\build-java.ps1 -Project Tic-Tac-Toe`
 
-### Ortak araçlar (`.tools`)
+Çıktılar `dist\<Proje>\` altına, derleme kayıtları `dist\_logs\` altına yazılır. Exe'yi başka bilgisayara taşırken yalnızca exe'yi değil, `dist\<Proje>` klasörünün tamamını kopyalayın.
 
-Birçok betik, repoda **`.tools`** altına kurulan araçları kullanır (`.gitignore` içindedir):
+> Yeniden üretim `dist\<Proje>` klasörünü baştan oluşturur. .NET projeleri veritabanını, yüklenen dosyaları ve skorları korur; diğerlerinde o klasöre kaydettiğiniz dosyalar silinir.
 
-| Araç | Kullanıldığı yerler |
-|------|---------------------|
-| **llvm-mingw** (`llvm-mingw-20241119-ucrt-x86_64`) | C/C++: Snake, Dijkstra, Matematik-Çarkı, Huffman, Prolab1-Kavsak, Hashing yedek derleme |
-| **OpenCV** (VC16 build) | OpenCV-Image-Processing |
-| **Maven / JDK** | `scripts\set-java-maven-env.ps1`, `scripts\bootstrap-maven.ps1` — Java projeleri |
-| **.NET SDK** (opsiyonel taşınır) | `\.tools\dotnet-sdk\dotnet.exe` — tek `csproj`, bazı `sln` |
+## Gereken araçlar
 
-Kurulum özetleri için kök `README.md` içindeki **Kullanım Notları** bölümüne bakın.
+`scripts\bootstrap-tools.ps1` ve `scripts\bootstrap-native.ps1` gerekli araçları `.tools\` altına indirir ve özetlerini doğrular. Sisteme bir şey kurmaz.
 
----
+| Grup | Otomatik indirilen | Bilgisayarda kurulu olması gereken |
+|------|--------------------|------------------------------------|
+| `java` | JDK 25, Maven 3.9 | – |
+| `native` | llvm-mingw, Qt 6, SFML, OpenCV, Python 3.15 | OpenCV projesi için Visual Studio (C++) |
+| `dotnet` | yoksa .NET SDK 10 | – |
+| `mobile` | – | Node.js, Android SDK, Flutter |
+| `unity` | – | Unity CLI ve Unity 6000.7.0f1 |
 
-## `run-project.ps1` karar sırası (özet)
+## MySQL isteyen projeler
 
-Betik önce **klasör adına ve dosyalara** göre özel kurallar uygular, sonra genel kurallara geçer:
+E-Library, Kitap-Okuma-Oneri, OCR-Fis-Okuma ve Pek-Flix `127.0.0.1:3306` adresinde MySQL bekler. Docker Desktop açıkken hepsinin veritabanını tek komut hazırlar:
 
-1. **OpenCV-Image-Processing** → MSBuild + `x64\Release\yazLabProject1.exe`
-2. **Yuv-Rgb** → `RUN.bat` (MSVC ile derler, etkileşimli çalıştırır)
-3. **Prolab1-Kavsak** → `build-prolab1-mingw.ps1` + `prolab1-build.exe`
-4. **Huffman-Deflate** → g++ ile `huffman-deflate.exe`
-5. **Hashing** → `compile.bat` veya hazır exe / g++
-6. **Snake-C**, **Dijkstra-Algorithm-Prolab**, **Matematik-Carki** → `main.c` + gcc → `snake.exe` / `dijkstra.exe` / `carki.exe`
-7. **Paint-Demo** → `paint.exe` varsa çalıştır
-8. **Gezgin-Kargo-Problemi** → `maven\` altında `mvn package` + JAR
-9. Kökte **pom.xml** → `mvn exec:java` veya `mvn package` + JAR
-10. Kökte **tek** `*.csproj` → `dotnet run -c Release`
-11. Kökte **\*.sln** → `dotnet build -c Release` + Release altında bulunan ilk uygun `.exe`
-12. **package.json** (4 seviye derinliğe kadar ilk bulunan) → `npm install` + `npm run start`
-13. **main.py** → `requirements.txt` varsa `pip install`, sonra `python -O main.py` veya `py -3 -O`
-14. **En-Kisa-Yol-Algoritmasi** → `Matris\main.exe` (önceden derlenmiş)
-15. **LZ77-QT** → `build\Release\lz77_qt.exe` varsa çalıştırır; yoksa Qt/CMake ile derleme mesajı
-16. Uygun kural yoksa mesaj + `README.md` okuma önerisi, çıkış kodu `1`
+```powershell
+docker compose -f scripts\mysql\docker-compose.yml up -d
+```
 
----
+Kendi MySQL sunucunuzu kullanacaksanız projenin `database\schema.sql` dosyasını bir kez yönetici hesabıyla çalıştırın (cmd: `mysql -u root -p < database\schema.sql`). Bağlantı ayarı exe'nin yanındaki `db.properties` (Java) veya `appsettings.json` (E-Library) dosyasındadır.
 
-## Proje bazlı tablo
+## Projeler
 
-Aşağıdaki sütunlar **`RUN.bat` / `run-project.ps1`** davranışını yansıtır. “Manuel” sütunu, betiğin yetmediği veya ek adım gerektiren durumlardır.
-
-| Klasör | RUN ile ne olur? | Ön koşullar | Manuel / not |
-|--------|------------------|-------------|--------------|
-| **Altin-Toplama-Oyunu** | Maven (`exec:java` veya JAR) | JDK, Maven | `scripts\set-java-maven-env.ps1` |
-| **Android-GoogleMaps-RestFul** | `RUN.bat` → `scripts\start-yazlab23-api.ps1` (IIS Express :5050) | IIS Express, LocalDB, Android Studio | `Database\Schema.sql`, `api_config.xml`; tam akis: `README.md` |
-| **Asansor-Thread** | Maven | JDK, Maven | `YazLab-Asansor-Thread` ile benzer; Web UI için README |
-| **AStar-Maze-Solver** | Maven `exec:java` | JDK, Maven | |
-| **Dijkstra-Algorithm-Prolab** | gcc → `dijkstra.exe` | llvm-mingw `.tools` | Veri dosyaları proje README |
-| **E-Library** | `E-Library.sln` (2 csproj olduğu için sln dalı) | .NET SDK, MySQL | Veritabanı bağlantısı |
-| **En-Kisa-Yol-Algoritmasi** | `Matris\main.exe` | Önceden derlenmiş exe | Yoksa CMake: `En-Kisa-Yol-Algoritmasi\CMakeLists.txt` |
-| **Fuzzy-Logic-Chip-Quality-Control** | `main.py` | Python 3, pip | `requirements.txt` |
-| **Gezgin-Kargo-Problemi** | `maven\pom.xml` → JAR | JDK, Maven | |
-| **Gezgin-Zeplin** | Maven | JDK, Maven | JavaFX gerekebilir: README |
-| **Gezgin-Zeplin-Projesi** | Maven | JDK, Maven | |
-| **Graphics-In-Java** | Maven | JDK, Maven | Makefile/Linux veya IDE |
-| **GUI-Dijkstra** | Maven | JDK, Maven | JavaFX |
-| **GVision-Api-ReactNative** | İlk `package.json` (genelde 4 derinlik içi) | Node, Android SDK | `npm run android` vb.; API anahtarları |
-| **Hashing** | `compile.bat` veya g++ | MinGW veya `.tools` | |
-| **Havuz-Problemi** | Maven | JDK, Maven | Çoğu zaman `mvn javafx:run` — README |
-| **Huffman-Deflate** | g++ → `huffman-deflate.exe` | llvm-mingw | Konsol: `huffman-deflate.exe girdi çıktı` |
-| **Java-Rmi-Color-Quantization** | Maven | JDK, Maven | RMI: `rmiregistry`, sıra README |
-| **Kitap-Okuma-Oneri** | Maven | JDK, Maven, MySQL | JavaFX / `javafx:run` — README |
-| **LZ77-QT** | `build\Release\lz77_qt.exe` | Qt 5/6 (MSVC), CMake veya Qt Creator `MetinAzalt.pro` | `build-vs.ps1`, `README.md` |
-| **Matematik-Carki** | gcc → `carki.exe` | llvm-mingw | |
-| **Maze-Q-Learning** | `main.py` | Python | |
-| **Mobil-Haber-Uygulamasi** | Bulunan `package.json`’a göre npm | Node; PHP için alt klasör | RN: `Mobil - React Native\`; PHP: `Web Servis-*\` |
-| **Muggle-Analyzer-Engine** | Kökte tek `MuggleAnalyzerEngine.csproj` → `dotnet run -c Release` | .NET SDK | ASP.NET MVC: tarayıcıda test için genelde **Visual Studio** ile `.sln` açmak daha uygun |
-| **Nokta-Dosyaları** | makefile ile **otomatik değil** (betikte kural yok) | gcc, make | `make` veya `gcc ... main.c` — klasörde `makefile` |
-| **Nokta-Dosyalari** | Sadece README | — | Kaynak `Nokta-Dosyaları` ile aynı değil; açıklama için README |
-| **OCR-Fis-Okuma** | Maven | JDK, Maven, Tesseract, MySQL | README |
-| **OpenCV-Image-Processing** | MSBuild + exe | Visual Studio C++, OpenCV `.tools` veya `OPENCV_DIR` | `README.md`, PATH |
-| **Paint-Demo** | `paint.exe` | Önceden derlenmiş exe | |
-| **Pek-Flix** | Maven | JDK, Maven | JavaFX — README |
-| **Pokemon-Kart-Oyunu** | Maven | JDK, Maven | |
-| **Prolab1-Kavsak** | MinGW script → `prolab1-build.exe` | llvm-mingw | MSVC `bgi.vcxproj` alternatif |
-| **Prolab-Netflix-Clone** | Maven | JDK, Maven, Access/ODBC | README |
-| **Puzzle-Game** | `dotnet run` → `Puzzle Oyunu.csproj` | .NET SDK | |
-| **Puzzle-Game-RGB** | `dotnet run` → `YazLab21.csproj` | .NET SDK | |
-| **Shortest-Path-Star-Wars-Game** | Maven | JDK, Maven | |
-| **Smurf-Maze** | Maven (LWJGL) | JDK, Maven, native kütüphaneler | README |
-| **Snake-C** | gcc → `snake.exe` | llvm-mingw | Windows konsol |
-| **Sporcu-Kart-Oyunu** | Maven | JDK, Maven | JavaFX |
-| **Star-Wars-Maze** | Maven | JDK, Maven | |
-| **Swipe-Correct-Word-Game** | **Otomatik yok** (Unity) | Unity Editor | Projeyi Unity ile aç |
-| **Tic-Tac-Toe** | Maven | JDK, Maven | |
-| **YazLab-Asansor-Thread** | `pom.xml` çok minimal; build plugin yoksa Maven sınırlı | JDK | `Asansor-Thread` README’sine bakın; IDE ile çalıştırma |
-| **Yazlab-Haritali** | **Otomatik yok** (Flutter) | Flutter SDK | `flutter pub get` → `flutter run` |
-| **Yemek-Kitabi** | Maven | JDK, Maven | SQLite; JavaFX — README |
-| **Yuv-Rgb** | `RUN.bat` / `compile-cli-msvc.bat` | MSVC C++17 | `Yuv-Rgb\README.md`, `BUILD.md` |
-
-### `YazLab-Asansor-Thread`
-
-`pom.xml` yalnızca derleyici sürümü içeriyorsa `mvn` hedefi tanımsız kalabilir. Çalıştırma için **Asansor-Thread** veya ilgili README / IDE kullanın.
-
----
-
-## Betik dışı yaygın komutlar
-
-| Tür | Örnek |
-|-----|--------|
-| Maven (tek proje) | `mvn -q exec:java` veya `mvn -q package -DskipTests` sonra `java -jar target\....jar` |
-| JavaFX | `mvn javafx:run` (pom’da plugin varsa) |
-| Flutter | `cd Yazlab-Haritali` → `flutter pub get` → `flutter run` |
-| Unity | Unity Hub → Add → `Swipe-Correct-Word-Game` → Play |
-| CMake (En-Kısa yol vb.) | `cmake -S . -B build -DCMAKE_BUILD_TYPE=Release` → `cmake --build build` |
-
----
+| Klasör | Çıktı (`dist\<Klasör>\`) | Not |
+|--------|--------------------------|-----|
+| Altın-Toplama-Oyunu | `AltinToplamaOyunu.exe` | |
+| Android-GoogleMaps-RestFul | `api\YazLab23.exe` + `android\YazLab23.apk` | API: http://127.0.0.1:5050. Harita için Google Maps anahtarı gerekir |
+| Asansor-Thread | `AsansorThread.exe` | Konsol; ayrıca `web-ui\index.html` |
+| AStar-Maze-Solver | `AStarMazeSolver.exe` | |
+| Dijkstra-Algorithm-Prolab | `dijkstra.exe` | Konsol |
+| E-Library | `ELibrary.exe` | MySQL |
+| En-Kisa-Yol-Algoritmasi | `en_kisa_yol.exe`, `matris.exe`, `kruskal_ascii.exe`, `kruskal_konsol.exe` | |
+| Fuzzy-Logic-Chip-Quality-Control | `chip_kalite.exe` | |
+| Gezgin-Kargo-Problemi | `GezginKargo.exe` | |
+| Gezgin-Zeplin | `GezginZeplin.exe` | |
+| Gezgin-Zeplin-Projesi | `GezginZeplin.exe` | |
+| Graphics-In-Java | `RobotSimulasyonu.exe` | |
+| GUI-Dijkstra | `GuiDijkstra.exe` | |
+| GVision-Api-ReactNative | `NesneFind.apk` | Kamera; sonuç için `GOOGLE_VISION_API_KEY` ile yeniden derleme |
+| Hashing | `hashing.exe`, `hashing_grafik.exe` | |
+| Havuz-Problemi | `HavuzProblemi.exe` | |
+| Huffman-Deflate | `huffman-deflate.exe` | Konsol: `huffman-deflate.exe girdi çıktı` |
+| Java-Rmi-Color-Quantization | `RenkIndirgeme.exe` | Önce `OctreeSunucu.exe` ve `MedianCutSunucu.exe` |
+| Kitap-Okuma-Oneri | `KitapOneri.exe` | MySQL |
+| Kutuphane-Otomasyon | `SahaneKutuphane.exe` | http://127.0.0.1:5052 |
+| LZ77-QT | `lz77_qt.exe` | |
+| Matematik-Carki | `carki.exe` | Konsol |
+| Maze-Q-Learning | `labirent.exe` | |
+| Mobil-Haber-Uygulamasi | `HaberUygulamasi.apk` | PHP servisi: klasördeki `docker-compose.yml` (http://127.0.0.1:8000) |
+| Muggle-Analyzer-Engine | `MuggleAnalyzerEngine.exe` | http://127.0.0.1:5051, internet |
+| Nokta-Dosyaları | `nokta.exe` | Konsol |
+| OCR-Fis-Okuma | `OcrFisOkuma.exe` | MySQL |
+| OpenCV-Image-Processing | `yazLabProject1.exe` | |
+| Paint-Demo | `paint.exe` | |
+| Pek-Flix | `PekFlix.exe` | MySQL |
+| Pokemon-Kart-Oyunu | `PokemonKartOyunu.exe` | |
+| Prolab1-Kavsak | `kavsak.exe` | Konsol ve grafik penceresi birlikte |
+| Prolab-Netflix-Clone | `NetflixClone.exe` | |
+| Puzzle-Game | `PuzzleOyunu.exe` | |
+| Puzzle-Game-RGB | `YazLab21.exe` | |
+| Shortest-Path-Star-Wars-Game | `StarWarsEnKisaYol.exe` | |
+| Smurf-Maze | `SmurfMaze.exe` | OpenGL |
+| Snake-C | `snake.exe` | Konsol, WASD |
+| Sporcu-Kart-Oyunu | `SporcuKartOyunu.exe` | |
+| Star-Wars-Maze | `StarWarsMaze.exe` | |
+| Swipe-Correct-Word-Game | `SwipeCorrectWord.exe` | |
+| Tic-Tac-Toe | `TicTacToe.exe` | Konsol |
+| YazLab-Asansor-Thread | `YazLabAsansor.exe` | |
+| Yazlab-Haritali | `YazlabHaritali.apk` | Kendi `google-services.json` dosyanızla yeniden derleme |
+| Yemek-Kitabi | `YemekKitabi.exe` | |
+| Yuv-Rgb | `yuv_rgb_cli.exe` | `.yuv` dosyasını exe'nin üzerine sürükleyin |
 
 ## Sorun giderme
 
-- **`RUN.bat` “kok bulunamadı”** → `RUN.bat` proje klasöründe olmalı; `scripts\run-project.ps1` üst dizinlerde aranır.
-- **gcc / g++ bulunamadı** → `\.tools\llvm-mingw-...\bin` kurulu mu kontrol edin.
-- **OpenCV DLL** → `scripts\add-opencv-bin-to-user-path.ps1` veya `OpenCV-Image-Processing\README.md`.
-- **Maven / Java** → `scripts\bootstrap-maven.ps1` ve `JAVA_HOME`.
-
-Detaylı doğrulama için (ortamınıza göre): `scripts\verify-runnable-outputs.ps1`.
+- **Exe üretilemedi:** `dist\_logs\<Proje>.log` dosyasının sonuna bakın.
+- **Windows SmartScreen uyarısı:** Exe'ler imzasızdır. *Ek bilgi → Yine de çalıştır* seçin.
+- **"MySQL sunucusuna ulaşılamadı":** Sunucu çalışmıyordur ya da `db.properties` / `appsettings.json` ayarı yanlıştır.
+- **Web projesi kapanmıyor:** Siyah konsol penceresini kapatın.
+- **Yeni proje klasörüne `RUN.bat`:** `scripts\generate-project-run-bats.ps1`

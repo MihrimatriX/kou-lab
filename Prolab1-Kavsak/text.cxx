@@ -55,7 +55,7 @@ static int font_family[] =
     VARIABLE_PITCH|FF_DONTCARE,  // EuropeanFont
     VARIABLE_PITCH|FF_DONTCARE   // BoldFont
 };
-static char* font_name[] =
+static const char* font_name[] =
 {
     "Console",          // DefaultFont
     "Times New Roman",  // TriplexFont
@@ -95,6 +95,35 @@ static struct { int width; int height; } font_metrics[][11] = {
 static UINT horiz_align[3] = {TA_LEFT, TA_CENTER, TA_RIGHT};
 static UINT vert_align[3] = {TA_BOTTOM, TA_BASELINE, TA_TOP};
 
+// Keeps user supplied indexes inside the tables above.
+static int clamp_index(int value, int count)
+{
+    return value < 0 ? 0 : (value >= count ? count - 1 : value);
+}
+
+// The sources are UTF-8, but the ANSI GDI functions expect the system code page
+// and garble Turkish letters.  Text that is not valid UTF-8 (older sources) is
+// taken as windows-1254.
+static std::wstring to_wide(const char* text)
+{
+    std::wstring wide;
+    if (text == NULL || *text == '\0')
+	return wide;
+    UINT codepage = CP_UTF8;
+    int length = MultiByteToWideChar(codepage, MB_ERR_INVALID_CHARS, text, -1, NULL, 0);
+    if (length == 0)
+    {
+	codepage = 1254;
+	length = MultiByteToWideChar(codepage, 0, text, -1, NULL, 0);
+    }
+    if (length <= 1)
+	return wide;
+    wide.resize(length);
+    MultiByteToWideChar(codepage, 0, text, -1, &wide[0], length);
+    wide.resize(length - 1);
+    return wide;
+}
+
 /*****************************************************************************
 *
 *   Some helper functions
@@ -107,17 +136,19 @@ static UINT vert_align[3] = {TA_BOTTOM, TA_BASELINE, TA_TOP};
 static void set_align(WindowData* pWndData)
 {
     UINT alignment = pWndData->alignment;
+    int horiz = clamp_index(pWndData->textInfo.horiz, 3);
+    int vert = clamp_index(pWndData->textInfo.vert, 3);
 
     // if we are vertical, things are swapped.
     if (pWndData->textInfo.direction == HORIZ_DIR)
     {
-	alignment |= horiz_align[pWndData->textInfo.horiz];
-	alignment |= vert_align[pWndData->textInfo.vert];
+	alignment |= horiz_align[horiz];
+	alignment |= vert_align[vert];
     }
     else
     {
-	alignment |= horiz_align[pWndData->textInfo.vert];
-	alignment |= vert_align[pWndData->textInfo.horiz];
+	alignment |= horiz_align[vert];
+	alignment |= vert_align[horiz];
     }
 
     // set the alignment for all valid pages.
@@ -133,15 +164,16 @@ static void set_font(WindowData* pWndData)
     int mindex;
     double xscale, yscale;
     HFONT hFont;
+    int font = clamp_index(pWndData->textInfo.font, sizeof(font_name) / sizeof(font_name[0]));
     
     // get the scaling factors based on charsize
     if(pWndData->textInfo.charsize == 0)
     {
-	xscale = pWndData->t_scale[0] / pWndData->t_scale[1];
-	yscale = pWndData->t_scale[2] / pWndData->t_scale[3];
+	xscale = pWndData->t_scale[1] ? pWndData->t_scale[0] / pWndData->t_scale[1] : 1;
+	yscale = pWndData->t_scale[3] ? pWndData->t_scale[2] / pWndData->t_scale[3] : 1;
 		
 	// if font zero, only use factors.. else also multiply by 4
-	if (pWndData->textInfo.font == 0)
+	if (font == 0)
 	    mindex = 0;
 	else
 	    mindex = 4;
@@ -150,16 +182,16 @@ static void set_font(WindowData* pWndData)
     {
 	xscale = 1.0;
 	yscale = 1.0;
-	mindex = pWndData->textInfo.charsize;
+	mindex = clamp_index(pWndData->textInfo.charsize, 11);
     }
 
     // with the scaling decided, make a font.
     hFont = CreateFont(
-	int(font_metrics[pWndData->textInfo.font][mindex].height * yscale), 
-	int(font_metrics[pWndData->textInfo.font][mindex].width  * xscale),
+	int(font_metrics[font][mindex].height * yscale), 
+	int(font_metrics[font][mindex].width  * xscale),
 	pWndData->textInfo.direction * 900,
 	(pWndData->textInfo.direction & 1) * 900,
-	font_weight[pWndData->textInfo.font],
+	font_weight[font],
 	FALSE,
 	FALSE,
 	FALSE,
@@ -167,13 +199,20 @@ static void set_font(WindowData* pWndData)
 	OUT_DEFAULT_PRECIS,
 	CLIP_DEFAULT_PRECIS,
 	DEFAULT_QUALITY,
-	font_family[pWndData->textInfo.font],
-	font_name[pWndData->textInfo.font]
+	font_family[font],
+	font_name[font]
 	);
 
-    // assign the fonts to each of the hdcs
+    if (hFont == NULL)
+	return;
+
+    // assign the fonts to each of the hdcs; all pages share one font, so the
+    // old one is deleted once (DeleteObject ignores stock fonts)
+    HGDIOBJ hOldFont = NULL;
     for ( int i = 0; i < MAX_PAGES; i++ )
-	SelectObject( pWndData->hDC[i], hFont );
+	hOldFont = SelectObject( pWndData->hDC[i], hFont );
+    if (hOldFont != NULL)
+	DeleteObject( hOldFont );
 }
 
 
@@ -203,7 +242,7 @@ void gettextsettings(struct textsettingstype *texttypeinfo)
 //                direction, and size.  In addition, the current position has
 //                been modified to reflect the text that was just output.
 //
-void outtext(char *textstring)
+void outtext(const char *textstring)
 {
     HDC hDC = BGI__GetWinbgiDC( );
     WindowData* pWndData = BGI__GetWindowDataPtr( );
@@ -219,7 +258,8 @@ void outtext(char *textstring)
 	set_align(pWndData);
     }
 
-    TextOut(hDC, 0, 0, (LPCTSTR)textstring, strlen(textstring));
+    std::wstring text = to_wide(textstring);
+    TextOutW(hDC, 0, 0, text.c_str( ), (int)text.size( ));
     BGI__ReleaseWinbgiDC( );
     RefreshWindow( NULL );
     // Todo: Change to refresh only the needed part.
@@ -231,7 +271,7 @@ void outtext(char *textstring)
 //                font using outtext or outtextxy, any part of the string that
 //                extends outside the current viewport is truncated.
 //
-void outtextxy(int x, int y, char *textstring)
+void outtextxy(int x, int y, const char *textstring)
 {
     HDC hDC = BGI__GetWinbgiDC( );
     WindowData* pWndData = BGI__GetWindowDataPtr( );
@@ -243,7 +283,8 @@ void outtextxy(int x, int y, char *textstring)
 	set_align(pWndData);
     }
 
-    TextOut(hDC, x, y, (LPCTSTR)textstring, strlen(textstring));
+    std::wstring text = to_wide(textstring);
+    TextOutW(hDC, x, y, text.c_str( ), (int)text.size( ));
     BGI__ReleaseWinbgiDC( );
 
     RefreshWindow( NULL );
@@ -309,12 +350,13 @@ void setusercharsize(int multx, int divx, int multy, int divy)
 // text output settings.
 // POSTCONDITION: the height of the string in pixels has been returned.
 //
-int textheight(char *textstring)
+int textheight(const char *textstring)
 {
     HDC hDC = BGI__GetWinbgiDC( );
-    SIZE tb;
+    SIZE tb = {0, 0};
 
-    GetTextExtentPoint32(hDC, (LPCTSTR) textstring, strlen(textstring), &tb);
+    std::wstring text = to_wide(textstring);
+    GetTextExtentPoint32W(hDC, text.c_str( ), (int)text.size( ), &tb);
     BGI__ReleaseWinbgiDC( );
 
     return tb.cy;
@@ -324,12 +366,13 @@ int textheight(char *textstring)
 // text output settings.
 // POSTCONDITION: the width of the string in pixels has been returned.
 //
-int textwidth(char *textstring)
+int textwidth(const char *textstring)
 {
     HDC hDC = BGI__GetWinbgiDC( );
-    SIZE tb;
+    SIZE tb = {0, 0};
 
-    GetTextExtentPoint32(hDC, (LPCTSTR) textstring, strlen(textstring), &tb);
+    std::wstring text = to_wide(textstring);
+    GetTextExtentPoint32W(hDC, text.c_str( ), (int)text.size( ), &tb);
     BGI__ReleaseWinbgiDC( );
 
     return tb.cx;
@@ -338,7 +381,7 @@ int textwidth(char *textstring)
 void outstreamxy(int x, int y, std::ostringstream& out)
 {
     std::string all, line;
-    int i;
+    size_t i;
     int startx = x;
 
     all = out.str( );
@@ -350,7 +393,7 @@ void outstreamxy(int x, int y, std::ostringstream& out)
 	if (all[i] == '\n')
 	{
 	    if (line.length( ) > 0)
-	    	outtext((char *) line.c_str( ));
+	    	outtext(line.c_str( ));
 	    y += textheight("X");
 	    x = startx;
 	    line.clear( );
@@ -360,7 +403,7 @@ void outstreamxy(int x, int y, std::ostringstream& out)
 	    line += all[i];
     }
     if (line.length( ) > 0)
-	outtext((char *) line.c_str( ));
+	outtext(line.c_str( ));
 }
 
 void outstream(std::ostringstream& out)

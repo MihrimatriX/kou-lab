@@ -33,10 +33,20 @@ src/
 
 ## 🔧 Gereksinimler
 
-- **Java**: JDK 1.8 veya üzeri
+- **Java**: JDK 17 veya üzeri
 - **Maven**: 3.x (proje derleme için)
 
 ## 🚀 Kurulum ve Çalıştırma
+
+### Windows exe
+
+`RUN.bat` hazır `dist\YazLab-Asansor-Thread\YazLabAsansor.exe` dosyasını açar, yoksa önce üretir. Elle üretmek için depo kökünde:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build-java.ps1 -Project YazLab-Asansor-Thread
+```
+
+Java çalışma ortamı pakete dahildir; başka bilgisayara taşırken `dist\YazLab-Asansor-Thread` klasörünün tamamını kopyalayın.
 
 ### 1. Projeyi Derleme
 

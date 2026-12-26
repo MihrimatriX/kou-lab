@@ -5,6 +5,10 @@
 #include <math.h>
 #include <ctype.h>
 #include <stddef.h>
+#ifdef _WIN32
+#include <windows.h>
+#include <conio.h>
+#endif
 
 struct DosyaBaslik
 {
@@ -16,7 +20,7 @@ struct DosyaBaslik
 
 struct Dosya
 {
-    char Ad[128];
+    char Ad[1024];
     struct DosyaBaslik Baslik;
 
     float *Noktalar;
@@ -65,10 +69,27 @@ void clean_stdin(void)
     } while (c != '\n' && c != EOF);
 }
 
+// girilen sayi gecerli olana kadar tekrar sorar, girdi bittiyse programi kapatir
+float FloatOku(const char *soru)
+{
+    float deger;
+    for(;;)
+    {
+        printf("%s", soru);
+        int okunan = scanf("%f", &deger);
+        if(okunan == EOF)
+            exit(0);
+        clean_stdin();
+        if(okunan == 1)
+            return deger;
+        printf("Lutfen bir sayi giriniz.\n");
+    }
+}
+
 // bir karakterin uygun olup olmadigini döndüren fonksiyon
 int isCharAllowed(int i)
 {
-    if(iscntrl((char)i)&&i!='\n')
+    if(iscntrl((unsigned char)i)&&i!='\n')
         return 0;
 
     return 1;
@@ -79,7 +100,7 @@ int isCharAllowed(int i)
 // -1 döndürmediyse sorun var demektir
 int charControl(char * text)
 {
-    for(int i=0; i<strlen(text);i++)
+    for(size_t i=0; i<strlen(text);i++)
     {
         if(!isCharAllowed(text[i]))
         {
@@ -105,7 +126,7 @@ int IsTipValid(char array[2][12], char *tip)
 
 
 // dosyalardaki hatalari boyutu dinamik bir buffere ekleyen fonksiyon
-void LogHata(char **hatalar, char *hata, int satir)
+void LogHata(char **hatalar, const char *hata, int satir)
 {
     char *islenmis_hata = NULL;
     
@@ -118,16 +139,16 @@ void LogHata(char **hatalar, char *hata, int satir)
         size_t yeni_uzunluk;
         
         // Satır bilgisini eklemek için buffer oluştur
-        char *newline_pos = strrchr(hata,'\n');
+        const char *newline_pos = strrchr(hata,'\n');
         if(newline_pos!=NULL)
         {
             // Son yeni satir karakterini silip satir ekliyoruz
-            sprintf(buf,"[SATIR %d]\n",satir);
+            snprintf(buf,sizeof(buf),"[SATIR %d]\n",satir);
             yeni_uzunluk = hata_len + strlen(buf); // newline yerine space, sonra buf
         }
         else
         {
-            sprintf(buf," [SATIR %d]\n",satir);
+            snprintf(buf,sizeof(buf)," [SATIR %d]\n",satir);
             yeni_uzunluk = hata_len + strlen(buf);
         }
         
@@ -142,7 +163,7 @@ void LogHata(char **hatalar, char *hata, int satir)
         {
             // newline'ı space ile değiştir
             size_t pos = newline_pos - hata;
-            strncpy(islenmis_hata, hata, pos);
+            memcpy(islenmis_hata, hata, pos);
             islenmis_hata[pos] = ' ';
             islenmis_hata[pos + 1] = '\0';
             strcat(islenmis_hata, buf);
@@ -169,13 +190,14 @@ void LogHata(char **hatalar, char *hata, int satir)
     // hatalar in boyutunu yeni eklenecek hata boyutunca artiriyoruz
     size_t mevcut_uzunluk = (*hatalar == NULL) ? 0 : strlen(*hatalar);
     size_t yeni_uzunluk = mevcut_uzunluk + strlen(islenmis_hata) + 1; // +1 null terminator için
-    *hatalar = (char *)realloc(*hatalar, yeni_uzunluk);
-    if(*hatalar==NULL)
+    char *yeni_hatalar = (char *)realloc(*hatalar, yeni_uzunluk);
+    if(yeni_hatalar==NULL)
     {
         printf("'hatalar' icin realloc yapilirken hata olustu. Bellek yetersiz olabilir.\n");
         free(islenmis_hata);
         return;
     }
+    *hatalar = yeni_hatalar;
     
     // yeni gelen hatayi eski hatalarin sonuna ekliyoruz
     if(mevcut_uzunluk == 0)
@@ -192,7 +214,7 @@ void LogHata(char **hatalar, char *hata, int satir)
 }
 
 // output.nkt dosyasina kayit islemlerinden sorumlu fonksiyon
-void Log(int secim, char *text, char dosya_adi[128])
+void Log(int secim, const char *text, const char *dosya_adi)
 {
     static int sonsecim = 0;
 
@@ -224,9 +246,10 @@ void Log(int secim, char *text, char dosya_adi[128])
 }
 
 // sayisal nokta datasini verilen buffere string olarak yazan fonksiyon
-void NoktaToString(float *nokta, int alantip, char buffer[128])
+#define NOKTA_BUFFER 256 // 3 adet en buyuk float (39 basamak) + 3 adet int sigar
+void NoktaToString(float *nokta, int alantip, char buffer[NOKTA_BUFFER])
 {
-    memset(buffer,0,128);
+    memset(buffer,0,NOKTA_BUFFER);
 
     int alanboyut = (alantip == ALANTIP_XYZ ? 3 : 6);
 
@@ -234,11 +257,11 @@ void NoktaToString(float *nokta, int alantip, char buffer[128])
     {
         if (i < 3)
         {
-            sprintf(buffer+strlen(buffer), "%.3f ", nokta[i]);
+            snprintf(buffer+strlen(buffer), NOKTA_BUFFER-strlen(buffer), "%.3f ", nokta[i]);
         }
         else
         {
-            sprintf(buffer+strlen(buffer), "%d ", (int)nokta[i]);
+            snprintf(buffer+strlen(buffer), NOKTA_BUFFER-strlen(buffer), "%d ", (int)nokta[i]);
         }
     }
 }
@@ -246,7 +269,9 @@ void NoktaToString(float *nokta, int alantip, char buffer[128])
 // noktalar arasi mesafeyi hesaplayan fonksiyon
 float NoktaMesafe(float a[3], float b[3])
 {
-    return sqrtf(powf(a[0]-b[0],2.0f)+powf(a[1]-b[1],2.0f)+powf(a[2]-b[2],2.0f));
+    // powf cagrisi buyuk dosyalarda (84579 nokta = 3,5 milyar cift) dakikalar suruyordu
+    float x = a[0]-b[0], y = a[1]-b[1], z = a[2]-b[2];
+    return sqrtf(x*x + y*y + z*z);
 }
 
 void EnYakinEnUzak(struct Dosya dosya)
@@ -255,7 +280,7 @@ void EnYakinEnUzak(struct Dosya dosya)
     if(dosya.OkunanNokta < 2)
     {
         char buffer[256];
-        sprintf(buffer, "En az 2 nokta gerekli. Dosyada %d nokta var.", dosya.OkunanNokta);
+        snprintf(buffer, sizeof(buffer), "En az 2 nokta gerekli. Dosyada %d nokta var.", dosya.OkunanNokta);
         Log(2, buffer, dosya.Ad);
         return;
     }
@@ -303,7 +328,7 @@ void EnYakinEnUzak(struct Dosya dosya)
     }
 
     // loglari goster, kaydet
-    char buffer[128];
+    char buffer[NOKTA_BUFFER];
     NoktaToString(&noktalar[enyakin_noktalar[0] * alanboyut], dosya.Baslik.ALANLAR, buffer);
     Log(2, buffer, dosya.Ad);
     NoktaToString(&noktalar[enyakin_noktalar[1] * alanboyut], dosya.Baslik.ALANLAR, buffer);
@@ -321,8 +346,9 @@ void Ortalama(struct Dosya dosya)
     int alanboyut = (dosya.Baslik.ALANLAR == ALANTIP_XYZ ? 3 : 6);
     float *noktalar = dosya.Noktalar;
 
-    float ort = 0;
-    int counter = 1;
+    // cift sayisi int sinirini asabildigi icin long long, birikmeli ortalama icin double
+    double ort = 0;
+    long long counter = 1;
 
     for (int i = 0; i < dosya.OkunanNokta; i++)
     {
@@ -336,8 +362,8 @@ void Ortalama(struct Dosya dosya)
         }
     }
 
-    char buffer[32];
-    sprintf(buffer, "%f", ort);
+    char buffer[64];
+    snprintf(buffer, sizeof(buffer), "%f", ort);
     Log(5, buffer, dosya.Ad);
 }
 
@@ -348,7 +374,7 @@ void Kup(struct Dosya dosya)
     if(dosya.OkunanNokta == 0)
     {
         char buffer[256];
-        sprintf(buffer, "Dosyada nokta yok.");
+        snprintf(buffer, sizeof(buffer), "Dosyada nokta yok.");
         Log(3, buffer, dosya.Ad);
         return;
     }
@@ -428,23 +454,33 @@ void Kup(struct Dosya dosya)
         }
     }
 
-    char buffer[64];
-    sprintf(buffer,"%f %f %f",x[0],y[0],z[0]);
+    char buffer[NOKTA_BUFFER];
+    snprintf(buffer, sizeof(buffer),"%f %f %f",x[0],y[0],z[0]);
     Log(3,buffer,dosya.Ad);
-    sprintf(buffer,"%f %f %f",x[0],y[0],z[1]);
+    snprintf(buffer, sizeof(buffer),"%f %f %f",x[0],y[0],z[1]);
     Log(3,buffer,NULL);
-    sprintf(buffer,"%f %f %f",x[0],y[1],z[0]);
+    snprintf(buffer, sizeof(buffer),"%f %f %f",x[0],y[1],z[0]);
     Log(3,buffer,NULL);
-    sprintf(buffer,"%f %f %f",x[0],y[1],z[1]);
+    snprintf(buffer, sizeof(buffer),"%f %f %f",x[0],y[1],z[1]);
     Log(3,buffer,NULL);
-    sprintf(buffer,"%f %f %f",x[1],y[0],z[0]);
+    snprintf(buffer, sizeof(buffer),"%f %f %f",x[1],y[0],z[0]);
     Log(3,buffer,NULL);
-    sprintf(buffer,"%f %f %f",x[1],y[0],z[1]);
+    snprintf(buffer, sizeof(buffer),"%f %f %f",x[1],y[0],z[1]);
     Log(3,buffer,NULL);
-    sprintf(buffer,"%f %f %f",x[1],y[1],z[0]);
+    snprintf(buffer, sizeof(buffer),"%f %f %f",x[1],y[1],z[0]);
     Log(3,buffer,NULL);
-    sprintf(buffer,"%f %f %f",x[1],y[1],z[1]);
+    snprintf(buffer, sizeof(buffer),"%f %f %f",x[1],y[1],z[1]);
     Log(3,buffer,NULL);
+}
+
+// noktalar arrayinde yeni noktaya yer acar; her noktada degil, doldukca iki katina cikarir
+float *NoktaYeriAc(float *noktalar, int alanboyut, int noktacount, int *kapasite)
+{
+    if(noktacount < *kapasite)
+        return noktalar;
+
+    *kapasite = (*kapasite == 0) ? 1024 : *kapasite * 2;
+    return (float*)realloc(noktalar, sizeof(float)*alanboyut*(size_t)*kapasite);
 }
 
 /*
@@ -464,11 +500,11 @@ void Kure(struct Dosya dosya, float *xyz, float r)
             if(counter==0)
             {
                 char buffer[128];
-                sprintf(buffer,"ALANLAR %s\nNOKTALAR %d\nDATA %s",ALANTIPLERI[dosya.Baslik.ALANLAR],dosya.OkunanNokta,DATATIPLERI[dosya.Baslik.DATA]);
+                snprintf(buffer, sizeof(buffer),"ALANLAR %s\nNOKTALAR %d\nDATA %s",ALANTIPLERI[dosya.Baslik.ALANLAR],dosya.OkunanNokta,DATATIPLERI[dosya.Baslik.DATA]);
                 Log(4,buffer,dosya.Ad);                
             }
 
-            char buffer[128];
+            char buffer[NOKTA_BUFFER];
             NoktaToString(&noktalar[i*alanboyut],dosya.Baslik.ALANLAR,buffer);
             Log(4,buffer,NULL);
             counter++;
@@ -476,8 +512,25 @@ void Kure(struct Dosya dosya, float *xyz, float r)
     }
 }
 
+#ifdef _WIN32
+// cift tiklamayla acildiysa mesajlar okunmadan pencere kapanmasin
+static void PencereyiTut(void)
+{
+    DWORD pid;
+    if(GetConsoleProcessList(&pid, 1) == 1)
+    {
+        printf("\nKapatmak icin bir tusa basin...");
+        fflush(stdout);
+        _getch();
+    }
+}
+#endif
+
 int main(void)
 {
+#ifdef _WIN32
+    SetConsoleOutputCP(GetACP()); // Turkce dosya adlari dogru gorunsun
+#endif
     // dosyalarin bilgilerini içerecek struct
     // boyutu dinamik
     struct Dosya *Dosyalar;
@@ -504,7 +557,7 @@ int main(void)
     // ayni klasordeki dosyalari yani directory leri tutacak pointer
     struct dirent *dosya_entry;
 
-    char line[100];
+    char line[512];
     char *read;
 
     // ayni klasoru ac
@@ -513,6 +566,9 @@ int main(void)
     if (dir == NULL)
     {
         printf("Programin calistigi klasor yolu acilamadi.");
+#ifdef _WIN32
+        PencereyiTut();
+#endif
         return 0;
     }
 
@@ -539,33 +595,40 @@ int main(void)
                 return 0;
             }
 
-            strcpy(Dosyalar[dosyaindex].Ad, dosya_entry->d_name);
+            snprintf(Dosyalar[dosyaindex].Ad, sizeof(Dosyalar[dosyaindex].Ad), "%s", dosya_entry->d_name);
+            Dosyalar[dosyaindex].Noktalar = NULL;
+            Dosyalar[dosyaindex].OkunanNokta = 0;
 
             // okunan dosyanin FILE pointeri
             FILE *file;
-            file = fopen(dosya_entry->d_name, "r");
+            // "rb": metin modunda CRLF tek karakter sayildigi icin binary verinin yeri kayiyordu
+            file = fopen(dosya_entry->d_name, "rb");
             if(file==NULL)
             {
-                printf("'%s' dosyasi 'r' modunda acilamadi.\n",dosya_entry->d_name);
-                return 0;
+                char hatabuffer[1536];
+                snprintf(hatabuffer, sizeof(hatabuffer), "[%s] dosyasi acilamadi.\n", dosya_entry->d_name);
+                LogHata(&hatalar,hatabuffer,-1);
+                continue;
             }
 
             int satir = 0;
-            int offset = 0;
             int noktacount = 0;
+            int kapasite = 0;
 
             // 4 satirlik baslik bilgisini bulup oku
             for (int i = 0; i < 4; i++)
             {
-                read = fgets(line, 100, file);
-                offset = offset + strlen(line);
+                memset(line, 0, sizeof(line)); // kisa satirda eski satirin kalintisi okunmasin
+                read = fgets(line, sizeof(line), file);
                 satir++;
                 // eger baslik bilgisi yoksa
                 if (read == NULL)
                 {
-                    char hatabuffer[400];
-                    sprintf(hatabuffer, "[%s] dosyasinin baslik bilgisi hatali. [%s] bulunamadi.\n", dosya_entry->d_name, BASLIKTIPLERI[i]);
+                    char hatabuffer[1536];
+                    snprintf(hatabuffer, sizeof(hatabuffer), "[%s] dosyasinin baslik bilgisi hatali. [%s] bulunamadi.\n", dosya_entry->d_name, BASLIKTIPLERI[i]);
                     LogHata(&hatalar,hatabuffer,satir);
+                    free(Dosyalar[dosyaindex].Noktalar);
+                    Dosyalar[dosyaindex].Noktalar = NULL;
                     dosyaindex--;
                     goto end_reading;
                 }
@@ -577,24 +640,28 @@ int main(void)
                     continue;
                 }
 
-                line[strlen(line)-1] = '\0';
+                line[strcspn(line, "\r\n")] = '\0';
                 char ayrac[2] = " ";
                 char *parca = strtok(line,ayrac);
 
                 // baslik bilgisi beklenen siradan farkliysa
-                if (strcmp(parca, BASLIKTIPLERI[i]) != 0)
+                if (parca == NULL || strcmp(parca, BASLIKTIPLERI[i]) != 0)
                 {
-                    char hatabuffer[512];
-                    sprintf(hatabuffer, "[%s] dosyasinin baslik bilgisi hatali. [%s] beklenirken [%s] okundu.\n", dosya_entry->d_name, BASLIKTIPLERI[i], line);
+                    char hatabuffer[1536];
+                    snprintf(hatabuffer, sizeof(hatabuffer), "[%s] dosyasinin baslik bilgisi hatali. [%s] beklenirken [%s] okundu.\n", dosya_entry->d_name, BASLIKTIPLERI[i], line);
                     LogHata(&hatalar,hatabuffer,satir);
+                    free(Dosyalar[dosyaindex].Noktalar);
+                    Dosyalar[dosyaindex].Noktalar = NULL;
                     dosyaindex--;
                     goto end_reading;
                 }
                 else if(charControl(line)!=-1)
                 {
-                    char hatabuffer[400];
-                    sprintf(hatabuffer, "[%s] dosyasinda uygun olmayan bir karakter okundu. Karakter kodu: [%d]\n", dosya_entry->d_name, charControl(line));
+                    char hatabuffer[1536];
+                    snprintf(hatabuffer, sizeof(hatabuffer), "[%s] dosyasinda uygun olmayan bir karakter okundu. Karakter kodu: [%d]\n", dosya_entry->d_name, charControl(line));
                     LogHata(&hatalar,hatabuffer,satir);
+                    free(Dosyalar[dosyaindex].Noktalar);
+                    Dosyalar[dosyaindex].Noktalar = NULL;
                     dosyaindex--;
                     goto end_reading;
                 }
@@ -604,11 +671,13 @@ int main(void)
                 {
                     char * versiyonbilgisi = line + 8;
 
-                    if(!isdigit(versiyonbilgisi[0]))
+                    if(!isdigit((unsigned char)versiyonbilgisi[0]))
                     {
-                        char hatabuffer[400];
-                        sprintf(hatabuffer, "[%s] dosyasi icin VERSION bilgisi [%s] gecersiz. Sayi bekleniyordu.\n", dosya_entry->d_name, versiyonbilgisi);
+                        char hatabuffer[1536];
+                        snprintf(hatabuffer, sizeof(hatabuffer), "[%s] dosyasi icin VERSION bilgisi [%s] gecersiz. Sayi bekleniyordu.\n", dosya_entry->d_name, versiyonbilgisi);
                         LogHata(&hatalar,hatabuffer,satir);
+                        free(Dosyalar[dosyaindex].Noktalar);
+                        Dosyalar[dosyaindex].Noktalar = NULL;
                         dosyaindex--;
                         goto end_reading;
                     }
@@ -618,9 +687,11 @@ int main(void)
 
                     if (ver != 1)
                     {
-                        char hatabuffer[400];
-                        sprintf(hatabuffer, "[%s] dosyasi icin VERSION bilgisi [%d] gecersiz. Sadece VERSION 1 dosyalar okunabilir.\n", dosya_entry->d_name, ver);
+                        char hatabuffer[1536];
+                        snprintf(hatabuffer, sizeof(hatabuffer), "[%s] dosyasi icin VERSION bilgisi [%d] gecersiz. Sadece VERSION 1 dosyalar okunabilir.\n", dosya_entry->d_name, ver);
                         LogHata(&hatalar,hatabuffer,satir);
+                        free(Dosyalar[dosyaindex].Noktalar);
+                        Dosyalar[dosyaindex].Noktalar = NULL;
                         dosyaindex--;
                         goto end_reading;
                     }
@@ -635,9 +706,11 @@ int main(void)
 
                     if (tip == -1)
                     {
-                        char hatabuffer[400];
-                        sprintf(hatabuffer, "[%s] dosyasi icin ALAN bilgisi [%s] gecersiz.\n", dosya_entry->d_name, alanbilgisi);
+                        char hatabuffer[1536];
+                        snprintf(hatabuffer, sizeof(hatabuffer), "[%s] dosyasi icin ALAN bilgisi [%s] gecersiz.\n", dosya_entry->d_name, alanbilgisi);
                         LogHata(&hatalar,hatabuffer,satir);
+                        free(Dosyalar[dosyaindex].Noktalar);
+                        Dosyalar[dosyaindex].Noktalar = NULL;
                         dosyaindex--;
                         goto end_reading;
                     }
@@ -650,11 +723,13 @@ int main(void)
                 {
                     char *noktalarbilgisi = line + 9; // 'NOKTALAR ' uzunlugu 9, baslangic+9 a gidiyoruz 'NOKTALAR ' i gecmek icin
 
-                    if(!isdigit(noktalarbilgisi[0]))
+                    if(!isdigit((unsigned char)noktalarbilgisi[0]))
                     {
-                        char hatabuffer[400];
-                        sprintf(hatabuffer, "[%s] dosyasi icin NOKTALAR bilgisi [%s] gecersiz. Sayi bekleniyordu.\n", dosya_entry->d_name, noktalarbilgisi);
+                        char hatabuffer[1536];
+                        snprintf(hatabuffer, sizeof(hatabuffer), "[%s] dosyasi icin NOKTALAR bilgisi [%s] gecersiz. Sayi bekleniyordu.\n", dosya_entry->d_name, noktalarbilgisi);
                         LogHata(&hatalar,hatabuffer,satir);
+                        free(Dosyalar[dosyaindex].Noktalar);
+                        Dosyalar[dosyaindex].Noktalar = NULL;
                         dosyaindex--;
                         goto end_reading;
                     }
@@ -672,9 +747,11 @@ int main(void)
 
                     if (tip == -1)
                     {
-                        char hatabuffer[400];
-                        sprintf(hatabuffer,"[%s] dosyasi icin DATA bilgisi [%s] gecersiz.\n", dosya_entry->d_name, databilgisi);
+                        char hatabuffer[1536];
+                        snprintf(hatabuffer, sizeof(hatabuffer),"[%s] dosyasi icin DATA bilgisi [%s] gecersiz.\n", dosya_entry->d_name, databilgisi);
                         LogHata(&hatalar,hatabuffer,satir);
+                        free(Dosyalar[dosyaindex].Noktalar);
+                        Dosyalar[dosyaindex].Noktalar = NULL;
                         dosyaindex--;
                         goto end_reading;
                     }
@@ -685,34 +762,30 @@ int main(void)
 
             // baslik okumayi bitirdik, nokta okumaya basliyoruz
 
-            // dosyanin noktalarini tutacak array için initial memory atamasi yapiyoruz
-            Dosyalar[dosyaindex].Noktalar = (float*)malloc(sizeof(float));
-            if(Dosyalar[dosyaindex].Noktalar==NULL)
-            {
-                printf("'Dosyalar[dosyaindex].Noktalar' icin malloc yapilirken hata olustu. Bellek yetersiz olabilir.\n");
-                return 0;
-            }
-
             // ascii seklinde oku
             if (Dosyalar[dosyaindex].Baslik.DATA == DATATIP_ASCII)
             {
                 // satir satir okuyoruz
-                while ((read = fgets(line, 100, file)) != NULL)
+                while ((read = fgets(line, sizeof(line), file)) != NULL)
                 {
                     satir++;
                     // eger satir yorum satiriysa bosver
                     if (line[0] == '#')
                         continue;
 
+                    // bos satirlari gec
+                    if (line[strspn(line, " \t\r\n")] == '\0')
+                        continue;
+
                     // noktalari okurken parçalar halinde okuyacagiz, parça ayraci ve suanki parçanin adresini tutan token
-                    char ayrac[2] = " ";
+                    char ayrac[] = " \t\r\n"; // satir sonu son sayiya yapismasin
                     char *token;
 
                     // ALAN tip XYZ oku
                     if (Dosyalar[dosyaindex].Baslik.ALANLAR == ALANTIP_XYZ)
                     {
                         // yeni nokta kaydi yapacagimiz için boyutu ona göre arttiriyoruz
-                        Dosyalar[dosyaindex].Noktalar = (float*)realloc(Dosyalar[dosyaindex].Noktalar,sizeof(float)*3*(noktacount+1));
+                        Dosyalar[dosyaindex].Noktalar = NoktaYeriAc(Dosyalar[dosyaindex].Noktalar,3,noktacount,&kapasite);
                         if(Dosyalar[dosyaindex].Noktalar==NULL)
                         {
                             printf("'Dosyalar[dosyaindex].Noktalar' icin realloc yapilirken hata olustu. Bellek yetersiz olabilir.\n");
@@ -730,22 +803,24 @@ int main(void)
                         {
                             if (token == NULL)
                             {
-                                char hatabuffer[400];
-                                sprintf(hatabuffer,"[%s] isimli dosyada [%d] numarali noktada [%c] bilgisi bulunamadi.\n", dosya_entry->d_name, noktacount + 1, toupper(NOKTAVERILERI[i]));
+                                char hatabuffer[1536];
+                                snprintf(hatabuffer, sizeof(hatabuffer),"[%s] isimli dosyada [%d] numarali noktada [%c] bilgisi bulunamadi.\n", dosya_entry->d_name, noktacount + 1, toupper(NOKTAVERILERI[i]));
                                 LogHata(&hatalar,hatabuffer,satir);
+                                free(Dosyalar[dosyaindex].Noktalar);
+                                Dosyalar[dosyaindex].Noktalar = NULL;
                                 dosyaindex--;
                                 goto end_reading;
                             }
                             
                             // Sayısal değer kontrolü (negatif sayılar ve ondalıklı sayılar için)
                             int is_valid = 0;
-                            if(isdigit(token[0]) || token[0] == '-' || token[0] == '+')
+                            if(isdigit((unsigned char)token[0]) || token[0] == '-' || token[0] == '+')
                             {
                                 // Sayının geri kalanını kontrol et
                                 is_valid = 1;
                                 for(int k = (token[0] == '-' || token[0] == '+') ? 1 : 0; token[k] != '\0'; k++)
                                 {
-                                    if(!isdigit(token[k]) && token[k] != '.' && token[k] != 'e' && token[k] != 'E' && token[k] != '-' && token[k] != '+')
+                                    if(!isdigit((unsigned char)token[k]) && token[k] != '.' && token[k] != 'e' && token[k] != 'E' && token[k] != '-' && token[k] != '+')
                                     {
                                         is_valid = 0;
                                         break;
@@ -755,16 +830,18 @@ int main(void)
                             
                             if (!is_valid)
                             {
-                                char hatabuffer[400];
-                                sprintf(hatabuffer,"[%s] isimli dosyada [%d] numarali noktada [%c] bilgisi gecersiz: [%s].\n", dosya_entry->d_name, noktacount + 1, toupper(NOKTAVERILERI[i]), token);
+                                char hatabuffer[1536];
+                                snprintf(hatabuffer, sizeof(hatabuffer),"[%s] isimli dosyada [%d] numarali noktada [%c] bilgisi gecersiz: [%s].\n", dosya_entry->d_name, noktacount + 1, toupper(NOKTAVERILERI[i]), token);
                                 LogHata(&hatalar,hatabuffer,satir);
+                                free(Dosyalar[dosyaindex].Noktalar);
+                                Dosyalar[dosyaindex].Noktalar = NULL;
                                 dosyaindex--;
                                 goto end_reading;
                             }
 
                             // 3 lü 3 lü artan bir nokta arrayi oldugu için suanki offseti bulmak için
                             // noktacount*3 yapiyoruz ve x y z degerleri içinde i ekliyoruz
-                            Dosyalar[dosyaindex].Noktalar[noktacount*3+i] = atof(token);
+                            Dosyalar[dosyaindex].Noktalar[noktacount*3+i] = (float)atof(token);
 
                             token = strtok(NULL, ayrac);
                         }
@@ -773,7 +850,7 @@ int main(void)
                     else if (Dosyalar[dosyaindex].Baslik.ALANLAR == ALANTIP_XYZRGB)
                     {
                         // yeni nokta kaydi yapacagimiz için boyutu ona göre arttiriyoruz
-                        Dosyalar[dosyaindex].Noktalar = (float*)realloc(Dosyalar[dosyaindex].Noktalar,sizeof(float)*6*(noktacount+1));
+                        Dosyalar[dosyaindex].Noktalar = NoktaYeriAc(Dosyalar[dosyaindex].Noktalar,6,noktacount,&kapasite);
                         if(Dosyalar[dosyaindex].Noktalar==NULL)
                         {
                             printf("'Dosyalar[dosyaindex].Noktalar' icin realloc yapilirken hata olustu. Bellek yetersiz olabilir.\n");
@@ -791,9 +868,11 @@ int main(void)
                         {
                             if (token == NULL)
                             {
-                                char hatabuffer[400];
-                                sprintf(hatabuffer,"[%s] isimli dosyada [%d] numarali noktada [%c] bilgisi bulunamadi.\n", dosya_entry->d_name, noktacount + 1, toupper(NOKTAVERILERI[i]));
+                                char hatabuffer[1536];
+                                snprintf(hatabuffer, sizeof(hatabuffer),"[%s] isimli dosyada [%d] numarali noktada [%c] bilgisi bulunamadi.\n", dosya_entry->d_name, noktacount + 1, toupper(NOKTAVERILERI[i]));
                                 LogHata(&hatalar,hatabuffer,satir);
+                                free(Dosyalar[dosyaindex].Noktalar);
+                                Dosyalar[dosyaindex].Noktalar = NULL;
                                 dosyaindex--;
                                 goto end_reading;
                             }
@@ -803,12 +882,12 @@ int main(void)
                             if(i < 3)
                             {
                                 // XYZ için float kontrolü (negatif ve ondalıklı sayılar için)
-                                if(isdigit(token[0]) || token[0] == '-' || token[0] == '+')
+                                if(isdigit((unsigned char)token[0]) || token[0] == '-' || token[0] == '+')
                                 {
                                     is_valid = 1;
                                     for(int k = (token[0] == '-' || token[0] == '+') ? 1 : 0; token[k] != '\0'; k++)
                                     {
-                                        if(!isdigit(token[k]) && token[k] != '.' && token[k] != 'e' && token[k] != 'E' && token[k] != '-' && token[k] != '+')
+                                        if(!isdigit((unsigned char)token[k]) && token[k] != '.' && token[k] != 'e' && token[k] != 'E' && token[k] != '-' && token[k] != '+')
                                         {
                                             is_valid = 0;
                                             break;
@@ -819,12 +898,12 @@ int main(void)
                             else
                             {
                                 // RGB için int kontrolü (0-255 arası)
-                                if(isdigit(token[0]) || token[0] == '-' || token[0] == '+')
+                                if(isdigit((unsigned char)token[0]) || token[0] == '-' || token[0] == '+')
                                 {
                                     is_valid = 1;
                                     for(int k = (token[0] == '-' || token[0] == '+') ? 1 : 0; token[k] != '\0'; k++)
                                     {
-                                        if(!isdigit(token[k]))
+                                        if(!isdigit((unsigned char)token[k]))
                                         {
                                             is_valid = 0;
                                             break;
@@ -843,14 +922,16 @@ int main(void)
                             
                             if (!is_valid)
                             {
-                                char hatabuffer[400];
-                                sprintf(hatabuffer,"[%s] isimli dosyada [%d] numarali noktada [%c] bilgisi gecersiz: [%s].\n", dosya_entry->d_name, noktacount + 1, toupper(NOKTAVERILERI[i]), token);
+                                char hatabuffer[1536];
+                                snprintf(hatabuffer, sizeof(hatabuffer),"[%s] isimli dosyada [%d] numarali noktada [%c] bilgisi gecersiz: [%s].\n", dosya_entry->d_name, noktacount + 1, toupper(NOKTAVERILERI[i]), token);
                                 LogHata(&hatalar,hatabuffer,satir);
+                                free(Dosyalar[dosyaindex].Noktalar);
+                                Dosyalar[dosyaindex].Noktalar = NULL;
                                 dosyaindex--;
                                 goto end_reading;
                             }
 
-                            Dosyalar[dosyaindex].Noktalar[noktacount*6+i] = atof(token);
+                            Dosyalar[dosyaindex].Noktalar[noktacount*6+i] = (float)atof(token);
 
                             token = strtok(NULL, ayrac);
                         }
@@ -861,9 +942,11 @@ int main(void)
 
                 if(noktacount!=Dosyalar[dosyaindex].Baslik.NOKTALAR)
                 {
-                    char hatabuffer[400];
-                    sprintf(hatabuffer,"[%s] isimli dosyadan okunan nokta sayisi [%d] dosya basligindaki nokta sayisiyla [%d] uyusmuyor.\n", dosya_entry->d_name, noktacount, Dosyalar[dosyaindex].Baslik.NOKTALAR);
+                    char hatabuffer[1536];
+                    snprintf(hatabuffer, sizeof(hatabuffer),"[%s] isimli dosyadan okunan nokta sayisi [%d] dosya basligindaki nokta sayisiyla [%d] uyusmuyor.\n", dosya_entry->d_name, noktacount, Dosyalar[dosyaindex].Baslik.NOKTALAR);
                     LogHata(&hatalar,hatabuffer,-1);
+                    free(Dosyalar[dosyaindex].Noktalar);
+                    Dosyalar[dosyaindex].Noktalar = NULL;
                     dosyaindex--;
                     goto end_reading;
                 }
@@ -873,18 +956,7 @@ int main(void)
             // binary seklinde oku
             else if (Dosyalar[dosyaindex].Baslik.DATA == DATATIP_BINARY)
             {
-                // dosyayi kapatip binary olarak tekrar ac
-                fclose(file);
-                file = fopen(dosya_entry->d_name,"rb");
-
-                if(file==NULL)
-                {
-                    printf("'%s' dosyasi 'rb' modunda acilamadi.\n",dosya_entry->d_name);
-                    return 0;
-                }
-
-                // dosyadaki binary datanin basladigi yere yani basligin bittigi yere gidiyoruz
-                fseek(file,offset,SEEK_SET);
+                // baslik okundugu icin dosya zaten binary verinin basinda duruyor
 
                 float xyz[3];
 
@@ -894,7 +966,7 @@ int main(void)
                 int alanboyut = (Dosyalar[dosyaindex].Baslik.ALANLAR==ALANTIP_XYZ ? 3 : 6);
                 while(fread((void *)(&xyz),sizeof(xyz),1,file) == 1)
                 {
-                    Dosyalar[dosyaindex].Noktalar = (float*)realloc(Dosyalar[dosyaindex].Noktalar,sizeof(float)*alanboyut*(noktacount+1));
+                    Dosyalar[dosyaindex].Noktalar = NoktaYeriAc(Dosyalar[dosyaindex].Noktalar,alanboyut,noktacount,&kapasite);
                     if(Dosyalar[dosyaindex].Noktalar==NULL)
                     {
                         printf("'Dosyalar[dosyaindex].Noktalar' icin realloc yapilirken hata olustu. Bellek yetersiz olabilir.\n");
@@ -915,11 +987,12 @@ int main(void)
                         memcpy(&Dosyalar[dosyaindex].Noktalar[noktacount*6],xyz,sizeof(xyz));
                         if(fread((void *)&rgb,sizeof(rgb),1,file) != 1)
                         {
-                            char hatabuffer[400];
-                            sprintf(hatabuffer,"[%s] isimli dosyada [%d] numarali noktanin RGB bilgisi okunamadi.\n", dosya_entry->d_name, noktacount+1);
+                            char hatabuffer[1536];
+                            snprintf(hatabuffer, sizeof(hatabuffer),"[%s] isimli dosyada [%d] numarali noktanin RGB bilgisi okunamadi.\n", dosya_entry->d_name, noktacount+1);
                             LogHata(&hatalar,hatabuffer,-1);
+                            free(Dosyalar[dosyaindex].Noktalar);
+                            Dosyalar[dosyaindex].Noktalar = NULL;
                             dosyaindex--;
-                            fclose(file);
                             goto end_reading;
                         }
 
@@ -928,9 +1001,11 @@ int main(void)
                         {
                             if(rgb[i]>255 || rgb[i]<0)
                             {
-                                char hatabuffer[400];
-                                sprintf(hatabuffer,"[%s] isimli dosyada [%d] numarali noktanin [%c] bilgisinde hata. Degeri 255 den buyuk, 0 dan kucuk olamaz.\n", dosya_entry->d_name, noktacount+1, toupper(NOKTAVERILERI[3+i]));
+                                char hatabuffer[1536];
+                                snprintf(hatabuffer, sizeof(hatabuffer),"[%s] isimli dosyada [%d] numarali noktanin [%c] bilgisinde hata. Degeri 255 den buyuk, 0 dan kucuk olamaz.\n", dosya_entry->d_name, noktacount+1, toupper(NOKTAVERILERI[3+i]));
                                 LogHata(&hatalar,hatabuffer,-1);
+                                free(Dosyalar[dosyaindex].Noktalar);
+                                Dosyalar[dosyaindex].Noktalar = NULL;
                                 dosyaindex--;
                                 goto end_reading;
                             }
@@ -944,9 +1019,11 @@ int main(void)
                 // dosyadaki nokta sayisini basliktakiyle kontrol ediyoruz
                 if(noktacount!=Dosyalar[dosyaindex].Baslik.NOKTALAR)
                 {
-                    char hatabuffer[400];
-                    sprintf(hatabuffer,"[%s] isimli dosyadan okunan nokta sayisi [%d] dosya basligindaki nokta sayisiyla [%d] uyusmuyor.\n", dosya_entry->d_name, noktacount, Dosyalar[dosyaindex].Baslik.NOKTALAR);
+                    char hatabuffer[1536];
+                    snprintf(hatabuffer, sizeof(hatabuffer),"[%s] isimli dosyadan okunan nokta sayisi [%d] dosya basligindaki nokta sayisiyla [%d] uyusmuyor.\n", dosya_entry->d_name, noktacount, Dosyalar[dosyaindex].Baslik.NOKTALAR);
                     LogHata(&hatalar,hatabuffer,-1);
+                    free(Dosyalar[dosyaindex].Noktalar);
+                    Dosyalar[dosyaindex].Noktalar = NULL;
                     dosyaindex--;
                     goto end_reading;
                 }
@@ -966,7 +1043,11 @@ int main(void)
     while(1)
     {
         printf("Secim yapiniz: ");
-        scanf(" %d",&secim);
+        int okunan = scanf(" %d",&secim);
+        if(okunan == EOF)
+            goto end;
+        if(okunan != 1)
+            secim = 99; // sayi degil: asagida "gecersiz" mesaji verilir
         clean_stdin(); // stdin bufferini temizliyoruz
 
         switch(secim)
@@ -997,27 +1078,32 @@ int main(void)
                     if(dosyaindex==0)
                     {
                         // Windows ve Unix uyumlu dizin bilgisi
-                        sprintf(buffer,"Programin calistigi dizinde hic .nkt dosyasi bulunamadi.");
+                        snprintf(buffer, sizeof(buffer),"Programin calistigi dizinde hic .nkt dosyasi bulunamadi.");
                     }
                     else
                     {
-                        sprintf(buffer,"Tum dosyalar [%d dosya] uyumludur.",dosyaindex);
+                        snprintf(buffer, sizeof(buffer),"Tum dosyalar [%d dosya] uyumludur.",dosyaindex);
                     }
                     Log(1,buffer,NULL);
                 }
                 else
                 {
-                    char buffer[4096]; // Daha büyük buffer
-                    buffer[0] = '\0';
-                    strcat(buffer,hatalar);
+                    // hata sayisi sinirsiz oldugu icin buffer boyutu hatalara gore ayrilir
+                    size_t boyut = strlen(hatalar) + 64;
+                    char *buffer = (char *)malloc(boyut);
+                    if(buffer==NULL)
+                    {
+                        printf("Bellek yetersiz.\n");
+                        break;
+                    }
+                    strcpy(buffer,hatalar);
 
                     if(dosyaindex>0)
                     {
-                        char alterbuffer[64];
-                        sprintf(alterbuffer,"Geriye kalan [%d] dosya uyumludur.",dosyaindex);
-                        strcat(buffer,alterbuffer);
+                        snprintf(buffer+strlen(buffer),boyut-strlen(buffer),"Geriye kalan [%d] dosya uyumludur.",dosyaindex);
                     }
                     Log(1,buffer,NULL);
+                    free(buffer);
                 }
                 break;
             }
@@ -1056,22 +1142,13 @@ int main(void)
                 }
                 float cxyz[3], cr;
 
-                printf("Kurenin X koordinatini girin: ");
-                scanf("%f",&cxyz[0]);
-                clean_stdin();
-                printf("Kurenin Y koordinatini girin: ");
-                scanf("%f",&cxyz[1]);
-                clean_stdin();
-                printf("Kurenin Z koordinatini girin: ");
-                scanf("%f",&cxyz[2]);
-                clean_stdin();
+                cxyz[0] = FloatOku("Kurenin X koordinatini girin: ");
+                cxyz[1] = FloatOku("Kurenin Y koordinatini girin: ");
+                cxyz[2] = FloatOku("Kurenin Z koordinatini girin: ");
+                cr = FloatOku("Kurenin yaricap bilgisini girin: ");
 
-                printf("Kurenin yaricap bilgisini girin: ");
-                scanf("%f",&cr);
-                clean_stdin();
-
-                char buffer[128];
-                sprintf(buffer, "cx=%f cy=%f cz=%f cr=%f",cxyz[0],cxyz[1],cxyz[2],cr);
+                char buffer[NOKTA_BUFFER];
+                snprintf(buffer, sizeof(buffer), "cx=%f cy=%f cz=%f cr=%f",cxyz[0],cxyz[1],cxyz[2],cr);
                 Log(4, buffer, NULL);
 
                 for(int i=0; i<dosyaindex; i++)

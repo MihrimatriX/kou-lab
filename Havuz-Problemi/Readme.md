@@ -4,12 +4,19 @@ Ağ üzerinde maksimum akış / minimum kesit hesaplayan ve JavaFX ile görselle
 
 ## Gereksinimler
 
-- Java 17+
-- Maven (kök dizindeki `scripts/bootstrap-maven.ps1` ile indirilebilir)
+- Exe için ek kurulum gerekmez (Java ve JavaFX pakete gömülüdür)
+- Kaynaktan derlemek için JDK 25 ve Maven
 
-## Maven ile (önerilen)
+## Exe
 
-Repoda `pom.xml` vardır; JavaFX ve GraphStream bağımlılıkları Maven ile gelir.
+```powershell
+# kök: kou-lab; çıktı: dist\Havuz-Problemi\HavuzProblemi.exe
+.\scripts\build-java.ps1 -Project Havuz-Problemi
+```
+
+## Maven ile
+
+Repoda `pom.xml` vardır; JavaFX 27 ve GraphStream 2.0 bağımlılıkları Maven ile gelir.
 
 ```powershell
 # kök: kou-lab
@@ -21,55 +28,10 @@ mvn javafx:run
 
 Kaynak yapısı: `src/main/java/application`, FXML/CSS: `src/main/resources/application`.
 
-## Eski: Manuel JavaFX SDK
-
-### 1. JavaFX SDK Kurulumu
-
-1. https://openjfx.io/ adresinden JavaFX 17 SDK'yı indirin
-2. ZIP dosyasını açın ve `javafx-sdk-17.x.x` klasörünü `lib/` klasörüne kopyalayın
-3. Klasör adını `javafx-sdk` olarak değiştirin
-
-Klasör yapısı:
-```
-lib/
-  javafx-sdk/
-    lib/
-      javafx.base.jar
-      javafx.controls.jar
-      javafx.fxml.jar
-      ...
-  gs-*.jar (GraphStream kütüphaneleri)
-```
-
-### 2. Projeyi Çalıştırma
-
-**Windows (PowerShell):**
-```powershell
-.\run.ps1
-```
-
-**Windows (CMD):**
-```cmd
-run.bat
-```
-
-**Manuel:**
-```bash
-# Derleme
-javac -d bin --module-path lib\javafx-sdk\lib --add-modules javafx.controls,javafx.fxml -cp "lib\*;src" src\*.java
-
-# Çalıştırma
-java --module-path lib\javafx-sdk\lib --add-modules javafx.controls,javafx.fxml -cp "lib\*;bin" application.Main
-```
-
-## Detaylı Talimatlar
-
-Daha detaylı kurulum ve sorun giderme talimatları için `README_RUN.md` dosyasına bakın.
-
 ## Özellikler
 
 - ✅ Maksimum akış (Max Flow) hesaplama
 - ✅ Minimum kesit (Min Cut) hesaplama
-- ✅ Graf görselleştirme
+- ✅ Graf görselleştirme (ayrı pencerede; sonuçlar ana pencerenin altında yazılır)
 - ✅ Ford-Fulkerson algoritması
 - ✅ JavaFX ile modern kullanıcı arayüzü

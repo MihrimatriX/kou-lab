@@ -19,7 +19,7 @@ pause
 exit /b %ERR%
 "@
 
-$skip = @("scripts", ".tools", ".git")
+$skip = @("scripts", "docs", "dist", ".tools", ".git")
 Get-ChildItem -LiteralPath $repoRoot -Directory | ForEach-Object {
   if ($skip -contains $_.Name) { return }
   $out = Join-Path $_.FullName "RUN.bat"

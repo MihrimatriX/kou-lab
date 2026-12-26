@@ -1,3 +1,4 @@
+import math
 import tkinter
 from tkinter import messagebox
 from time import sleep
@@ -211,8 +212,15 @@ class tkWindow():
     # all the event handling functions
     def labirent_yap(self):
         try:
-            self.maze_width = int(self.entry1.get())
-            self.maze_height = int(self.entry2.get())
+            maze_width = int(self.entry1.get())
+            maze_height = int(self.entry2.get())
+
+            # 5'ten kucukte yol olusmuyor, cok buyukte pencere ekrana sigmiyor
+            if not (5 <= maze_width <= 45 and 5 <= maze_height <= 45):
+                messagebox.showinfo("Hata", "Genişlik ve yükseklik 5 ile 45 arasında olmalı.")
+                return
+            self.maze_width = maze_width
+            self.maze_height = maze_height
 
         #   if self.maze_height % 2 == 0 or self.maze_width % 2 == 0:
              #   messagebox.showinfo(title="Error", message="Please Enter Odd Numbers.")
@@ -325,6 +333,11 @@ class tkWindow():
             self.var_epsilon = self.entry_epsilon.get()
             self.var_neg = self.entry_neg_reward.get()
             self.var_pos = self.entry_pos_reward.get()
+
+            oranlar = [float(self.var_alpha), float(self.var_gamma), float(self.var_epsilon)]
+            oduller = [float(self.var_neg), float(self.var_pos)]
+            if not all(0 <= o <= 1 for o in oranlar) or not all(math.isfinite(o) for o in oduller):
+                raise ValueError
         except Exception:
             messagebox.showinfo(title="Error", message="Invalid Arguments")
             return

@@ -1,5 +1,7 @@
 package gui;
 
+import java.io.File;
+
 import javafx.application.Application;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
@@ -31,7 +33,7 @@ public class MainObject extends Application {
 
 	private ObservableList<String> options = FXCollections.observableArrayList("Maksimum Kâr", "%50 Kâr");
 	private static ObservableList<String> city = FXCollections.observableArrayList();
-	final private Image mapImage = new Image("file:../../ek/Harita.png");
+	final private Image mapImage = new Image(new File("ek/harita.png").toURI().toString());
 
 	public static void main(String[] args) {
 		System.out.println("=== Gezgin Zeplin Projesi Başlatılıyor ===");
@@ -192,7 +194,7 @@ public class MainObject extends Application {
 		Stage window = new Stage();
 		Group layout = new Group();
 		AnchorPane anchor = new AnchorPane();
-		Image image = new Image("file:../../ek/harita-buyuk.png");
+		Image image = new Image(new File("ek/harita-buyuk.png").toURI().toString());
 		ImageView mapView = new ImageView();
 		mapView.setImage(image);
 		anchor.getChildren().add(mapView);

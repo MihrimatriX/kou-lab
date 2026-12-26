@@ -89,8 +89,8 @@ class MazeGenerator:
             pathway = self.yol_olustur(current_point, pathway)
 
     def hedefi_tekrar_tanımla(self):
-        p = random.randint(1, len(self.dead_ends) - 1)
-        return self.dead_ends[p]
+        # kucuk labirentte tek cikmaz olabilir
+        return random.choice(self.dead_ends[1:] or self.dead_ends)
 
     def labirent_olustur(self):
         """Returns the coordinates of points for the normal tiles, the starting point, and the goal"""

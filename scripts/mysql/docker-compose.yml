@@ -1,0 +1,25 @@
+# E-Library, Kitap-Okuma-Oneri, OCR-Fis-Okuma ve Pek-Flix icin ortak MySQL.
+#   Baslat : docker compose -f scripts/mysql/docker-compose.yml up -d
+#   Durdur : docker compose -f scripts/mysql/docker-compose.yml down        (veriler kalir)
+#   Sifirla: docker compose -f scripts/mysql/docker-compose.yml down -v     (veriler silinir)
+# Sema dosyalari yalnizca ilk baslatmada, ad sirasiyla calisir.
+name: kou-lab-mysql
+services:
+  mysql:
+    image: mysql:8.4
+    # Windows'taki MySQL gibi tablo adlarinda buyuk/kucuk harf ayrimi yapmaz.
+    command: --lower-case-table-names=1
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - veri:/var/lib/mysql
+      - ../../E-Library/Database/schema.sql:/docker-entrypoint-initdb.d/10-elibrary.sql:ro
+      - ../../Kitap-Okuma-Oneri/database/schema.sql:/docker-entrypoint-initdb.d/20-kitap.sql:ro
+      - ../../Kitap-Okuma-Oneri/database/sample_data.sql:/docker-entrypoint-initdb.d/21-kitap-ornek.sql:ro
+      - ../../OCR-Fis-Okuma/database/schema.sql:/docker-entrypoint-initdb.d/30-ocr.sql:ro
+      - ../../Pek-Flix/database/schema.sql:/docker-entrypoint-initdb.d/40-pekflix.sql:ro
+      - ./kullanici.sql:/docker-entrypoint-initdb.d/90-kullanici.sql:ro
+volumes:
+  veri:

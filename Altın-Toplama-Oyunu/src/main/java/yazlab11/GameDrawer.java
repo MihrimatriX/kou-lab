@@ -47,7 +47,8 @@ public class GameDrawer
 		pathFinder = new PathFinder();
 
 		int goldCount = Math.round((settings.get("xsize") * settings.get("ysize")) * settings.get("goldpercent") / 100);
-		goldCount = settings.get("goldpercent") == 100 ? goldCount - 4 : goldCount;
+		// köşeler oyunculara ayrıldığı için en fazla kare sayısı - 4 altın yerleştirilebilir
+		goldCount = Math.min(goldCount, settings.get("xsize") * settings.get("ysize") - 4);
 
 		Random random = new Random();
 		for (int i = 0; i < goldCount; i++)
@@ -103,10 +104,7 @@ public class GameDrawer
 
 				if (player.getGoldAmount() <= 0)
 				{
-					Logger.logPlayer(player.name, "Bakiyesi tükendi, oyundan elendi.");
-					deadPlayers.add(player);
-					activePlayers.remove(player);
-					playerIndex[0] = (playerIndex[0] + 1) % activePlayers.size();
+					eliminate(player, playerIndex, timer);
 					return;
 				}
 
@@ -117,6 +115,16 @@ public class GameDrawer
 					if (player.target == null)
 					{
 						Logger.logPlayer(player.name, "Gidilebilecek hedef bulamadı.");
+						// Görünür altın kalmadıysa ve gizlileri açabilen C oyuncusu da yoksa oyun sonsuza dek sürerdi.
+						boolean visibleGoldLeft = golds.stream().anyMatch(g -> !g.hidden);
+						boolean canReveal = !golds.isEmpty() && activePlayers.stream().anyMatch(p -> p instanceof PlayerC);
+						if (!visibleGoldLeft && !canReveal)
+						{
+							Logger.log("Oyun alanındaki altınlar tükendi.");
+							endGameStats();
+							timer.stop();
+							return;
+						}
 						playerIndex[0] = (playerIndex[0] + 1) % activePlayers.size();
 						return;
 					}
@@ -138,10 +146,7 @@ public class GameDrawer
 					player.pathToTarget = path;
 					if (player.getGoldAmount() <= 0)
 					{
-						Logger.logPlayer(player.name, "Bakiyesi tükendi, oyundan elendi.");
-						deadPlayers.add(player);
-						activePlayers.remove(player);
-						playerIndex[0] = (playerIndex[0] + 1) % activePlayers.size();
+						eliminate(player, playerIndex, timer);
 						return;
 					}
 				}
@@ -199,12 +204,9 @@ public class GameDrawer
 
 				if (activePlayers.size() <= 1)
 				{
-					Logger.log(String.format("%s oyuncusu kazandı. Bakiyesi: %d", activePlayers.get(0).name, activePlayers.get(0).getGoldAmount()));
-					endGameStats();
-					timer.stop();
+					finishWithWinner(timer);
 				}
-
-				if (golds.size() == 0)
+				else if (golds.size() == 0)
 				{
 					Logger.log("Oyun alanındaki altınlar tükendi.");
 					endGameStats();
@@ -215,6 +217,28 @@ public class GameDrawer
 			}
 		});
 		timer.start();
+	}
+
+	// Oyuncuyu eler; tek oyuncu kaldıysa oyunu bitirir (son oyuncu da elenince sıfıra bölme oluşuyordu).
+	private void eliminate(Player player, int[] playerIndex, Timer timer)
+	{
+		Logger.logPlayer(player.name, "Bakiyesi tükendi, oyundan elendi.");
+		deadPlayers.add(player);
+		activePlayers.remove(player);
+		panel.repaint();
+		if (activePlayers.size() <= 1)
+		{
+			finishWithWinner(timer);
+			return;
+		}
+		playerIndex[0] = (playerIndex[0] + 1) % activePlayers.size();
+	}
+
+	private void finishWithWinner(Timer timer)
+	{
+		Logger.log(String.format("%s oyuncusu kazandı. Bakiyesi: %d", activePlayers.get(0).name, activePlayers.get(0).getGoldAmount()));
+		endGameStats();
+		timer.stop();
 	}
 
 	public Gold checkGold(Player player)

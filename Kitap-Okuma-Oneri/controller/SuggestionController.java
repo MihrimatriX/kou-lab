@@ -1,5 +1,6 @@
 package controller;
 
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
@@ -18,26 +19,24 @@ public class SuggestionController {
 	public static BookModel[] books = new BookModel[3]; 
 	
 	public void initialize() {
-		text1.setText(books[0].getName());
-		text2.setText(books[1].getName());
-		text3.setText(books[2].getName());
+		show(books[0], text1, imgview1);
+		show(books[1], text2, imgview2);
+		show(books[2], text3, imgview3);
+	}
+	
+	private void show(BookModel book, Label text, ImageView view) {
+		if (book == null) {
+			text.setText("Öneri yok");
+			return;
+		}
+		text.setText(book.getName());
 		
 		new Thread(new Runnable() {
 			public void run() {
-				Image img = new Image(books[0].getImageLink());
-				if (img.getHeight() == 1.0) img = new Image("file:..\\..\\resource\\no-image.png"); 
-				imgview1.setImage(img);
-				
-				Image img2 = new Image(books[1].getImageLink());
-				if (img2.getHeight() == 1.0) img2 = new Image("file:..\\..\\resource\\no-image.png"); 
-				imgview2.setImage(img2);
-				
-				Image img3 = new Image(books[2].getImageLink());
-				if (img3.getHeight() == 1.0) img3 = new Image("file:..\\..\\resource\\no-image.png"); 
-				imgview3.setImage(img3);
+				Image img = MainWindowController.loadCover(book.getImageLink());
+				Platform.runLater(() -> view.setImage(img));
 			}
 		}).start();
-		
 	}
 	
 }

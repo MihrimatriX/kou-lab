@@ -14,11 +14,21 @@ Kamera ile görüntü alıp Google Vision API üzerinden nesne tespiti yapan mob
 
 ## Gereksinimler
 
-- Node.js 16+
-- React Native CLI
-- Android Studio (Android geliştirme için)
-- Java Development Kit (JDK) 8 veya üzeri
+- Node.js 22.13+
+- Android SDK (platform 37, build-tools 36.0.0, NDK 28.2.13676358, CMake 3.22.1)
+- JDK 17 veya üzeri
 - Google Vision API anahtarı
+
+Sürümler: React Native 0.89.1, React 19.3.0, react-native-vision-camera 5.2.5 (bakımı bırakılan react-native-camera yerine), TypeScript 6.0.3.
+
+## Hazır APK
+
+`dist\GVision-Api-ReactNative\NesneFind.apk` (debug anahtarıyla imzalı). Anahtarınızı 2. adımdaki gibi verdikten sonra depo kökünden yeniden üretin:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build-mobile.ps1 -Project GVision-Api-ReactNative
+adb install -r dist\GVision-Api-ReactNative\NesneFind.apk
+```
 
 ## Kurulum
 
@@ -31,22 +41,22 @@ npm install
 
 ### 2. Google Vision API Anahtarını Yapılandırın
 
-`config.ts` dosyasını açın ve Google Vision API anahtarınızı ekleyin:
+Anahtar kaynak koda yazılmaz. `android/local.properties` dosyasına (git'e girmez) şu satırı ekleyin ya da aynı adla ortam değişkeni tanımlayın:
 
-```typescript
-const config: Config = {
-  googleCloud: {
-    api: 'https://vision.googleapis.com/v1/images:annotate?key=',
-    apiKey: 'BURAYA_API_ANAHTARINIZI_EKLEYIN',
-  },
-};
+```properties
+GOOGLE_VISION_API_KEY=anahtariniz
 ```
+
+Derlemede okunur; değiştirince yeniden derleyin.
+
+> ⚠️ Anahtar APK'nın içine girer ve APK'dan çıkarılabilir. Google Cloud Console'da anahtarı yalnızca **Cloud Vision API** ile kısıtlayın, kota sınırı koyun ve APK'yı başkalarıyla paylaşmayın.
 
 Google Cloud Console'dan API anahtarı almak için:
 1. [Google Cloud Console](https://console.cloud.google.com/) → Proje oluşturun
 2. Cloud Vision API'yi etkinleştirin
 3. Credentials → Create Credentials → API Key
-4. API anahtarını kopyalayıp `config.ts` dosyasına ekleyin
+4. Anahtarı **API restrictions** bölümünden Cloud Vision API ile sınırlayın
+5. Yukarıdaki `GOOGLE_VISION_API_KEY` satırına ekleyin
 
 ### 3. Android İçin Çalıştırma
 
@@ -78,7 +88,7 @@ GVision-Api-ReactNative/
 │   ├── CameraContainer.tsx    # Ana kamera ve API yönetimi
 │   ├── scan.tsx               # Tarama ve sonuç ekranı
 │   └── scanStyle.ts           # Stil tanımları
-├── config.ts                  # API yapılandırması
+├── config.ts                  # API adresi
 ├── App.tsx                    # Ana uygulama bileşeni
 ├── index.js                   # Giriş noktası
 └── android/                   # Android native kodları
@@ -109,9 +119,9 @@ GVision-Api-ReactNative/
 
 ## Sorun Giderme
 
-### "API Key not found" hatası
+### "Google Vision API anahtarı bulunamadı" hatası
 
-`config.ts` dosyasındaki API anahtarını kontrol edin. API anahtarı boş veya placeholder değilse hata oluşur.
+Uygulama anahtarsız derlenmiş. `GOOGLE_VISION_API_KEY` değerini ekleyip yeniden derleyin.
 
 ### Kamera izni hatası
 
@@ -120,7 +130,7 @@ AndroidManifest.xml dosyasında kamera izinleri ekli olmalıdır. Proje güncel 
 ### Metro bundler hatası
 
 ```bash
-npm start --reset-cache
+npm start -- --reset-cache
 ```
 
 ### Android build hatası
@@ -131,6 +141,8 @@ cd android
 cd ..
 npx react-native run-android
 ```
+
+Windows'ta `ninja: ... still dirty` veya `Filename longer than 260 characters` hatası, klasör yolunun uzunluğundandır; `scripts\build-mobile.ps1` bu yüzden kısa bir kopyada (`.tools\g`) derler.
 
 ## Geliştirme
 

@@ -29,7 +29,7 @@ Program aşağıdaki dört matematiksel işlemi destekler:
 
 ### Windows (MSVC)
 
-Proje klasöründe `compile.bat` çalıştırın veya doğrudan `RUN.bat` (derler ve `carki.exe`yi açar).
+`RUN.bat` hazır exe'yi açar (`dist\Matematik-Carki\carki.exe`, yoksa önce derler). MSVC ile derlemek için `compile.bat`.
 
 ### Windows (MinGW / MSYS2) ve Linux / macOS
 

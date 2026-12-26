@@ -1,6 +1,7 @@
 import React, {useState, useCallback} from 'react';
 import {Alert} from 'react-native';
-import {RNCamera, RNCamera as RNCameraType} from 'react-native-camera';
+import {fromByteArray} from 'base64-js';
+import type {CameraPhotoOutput} from 'react-native-vision-camera';
 import Scan from './scan';
 import config from '../config';
 
@@ -38,55 +39,24 @@ interface VisionApiResponse {
   };
 }
 
-const CameraContainer: React.FC = () => {
+interface CameraContainerProps {
+  apiKey: string;
+}
+
+const CameraContainer: React.FC<CameraContainerProps> = ({apiKey}) => {
   const [camera, setCamera] = useState<boolean>(false);
   const [cameraResult, setCameraResult] = useState<boolean>(false);
   const [result, setResult] = useState<string | null>(null);
-  const [visionResponse, setVisionResponse] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
   const [googleVisionDetection, setGoogleVisionDetection] = useState<
     VisionResponse | undefined
   >(undefined);
   const [error, setError] = useState<string | null>(null);
 
-  const takePicture = useCallback(async (cameraRef: RNCameraType | null) => {
-    if (!cameraRef) {
-      Alert.alert('Hata', 'Kamera referansı bulunamadı.');
-      return;
-    }
-
-    try {
-      const options = {quality: 0.5, base64: true};
-      const data = await cameraRef.takePictureAsync(options);
-
-      if (!data?.base64) {
-        Alert.alert('Hata', 'Fotoğraf çekilemedi.');
-        return;
-      }
-
-      setCameraResult(true);
-      setResult(data.base64);
-      setCamera(false);
-      setError(null);
-      setLoading(true);
-
-      await callGoogleVisionApi(data.base64);
-    } catch (err) {
-      const errorMessage =
-        err instanceof Error ? err.message : 'Fotoğraf çekilirken hata oluştu';
-      setError(errorMessage);
-      setLoading(false);
-      Alert.alert('Hata', errorMessage);
-    }
-  }, []);
-
   const callGoogleVisionApi = useCallback(async (base64: string) => {
-    if (
-      !config.googleCloud.apiKey ||
-      config.googleCloud.apiKey.includes('Your Api Key')
-    ) {
+    if (!apiKey) {
       const errorMsg =
-        'Google Vision API anahtarı bulunamadı. Lütfen config.ts dosyasını kontrol edin.';
+        'Google Vision API anahtarı bulunamadı. Lütfen android/local.properties dosyasına GOOGLE_VISION_API_KEY ekleyip yeniden derleyin.';
       setError(errorMsg);
       setLoading(false);
       Alert.alert('Yapılandırma Hatası', errorMsg);
@@ -94,12 +64,12 @@ const CameraContainer: React.FC = () => {
     }
 
     try {
-      const apiUrl = `${config.googleCloud.api}${config.googleCloud.apiKey}`;
-
-      const response = await fetch(apiUrl, {
+      const response = await fetch(config.googleCloud.api, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          // Anahtar URL'de değil başlıkta: URL'ler günlüklere yazılabilir.
+          'X-Goog-Api-Key': apiKey,
         },
         body: JSON.stringify({
           requests: [
@@ -155,7 +125,38 @@ const CameraContainer: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [apiKey]);
+
+  const takePicture = useCallback(async (photoOutput: CameraPhotoOutput) => {
+    try {
+      const photo = await photoOutput.capturePhoto({flashMode: 'off'}, {});
+      let base64: string;
+      try {
+        base64 = fromByteArray(new Uint8Array(await photo.getFileDataAsync()));
+      } finally {
+        photo.dispose();
+      }
+
+      if (!base64) {
+        Alert.alert('Hata', 'Fotoğraf çekilemedi.');
+        return;
+      }
+
+      setCameraResult(true);
+      setResult(base64);
+      setCamera(false);
+      setError(null);
+      setLoading(true);
+
+      await callGoogleVisionApi(base64);
+    } catch (err) {
+      const errorMessage =
+        err instanceof Error ? err.message : 'Fotoğraf çekilirken hata oluştu';
+      setError(errorMessage);
+      setLoading(false);
+      Alert.alert('Hata', errorMessage);
+    }
+  }, [callGoogleVisionApi]);
 
   const activeCamera = useCallback(() => {
     setCamera(true);

@@ -1,5 +1,9 @@
-# PHP Backend Başlatma Scripti
+﻿# PHP Backend Başlatma Scripti
 # Bu script PHP sunucusunu başlatır
+#   .\baslat.ps1        yalnızca bu bilgisayar (Android emülatörü de 10.0.2.2 ile erişir)
+#   .\baslat.ps1 -Ag    aynı ağdaki gerçek telefon da erişebilir (0.0.0.0)
+param([switch]$Ag)
+$adres = if ($Ag) { "0.0.0.0" } else { "127.0.0.1" }
 
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host "  PHP Backend Başlatılıyor..." -ForegroundColor Cyan
@@ -60,10 +64,14 @@ if (-not $phpExecutable) {
     Write-Host "  3. PHP Standalone: https://windows.php.net/download/" -ForegroundColor Cyan
     Write-Host ""
     Write-Host "XAMPP kurduysanız, şu komutu kullanın:" -ForegroundColor Yellow
-    Write-Host "  C:\xampp\php\php.exe -S 0.0.0.0:8000" -ForegroundColor Cyan
+    Write-Host "  C:\xampp\php\php.exe -S 127.0.0.1:8000" -ForegroundColor Cyan
     Write-Host ""
     pause
     exit 1
+}
+
+if ((& $phpExecutable -m) -notcontains "mysqli") {
+    Write-Host "⚠️  PHP'de mysqli eklentisi kapalı: php.ini içinde extension=mysqli satırını açın" -ForegroundColor Yellow
 }
 
 # Port kontrolü
@@ -94,12 +102,13 @@ Write-Host ""
 Write-Host "📍 Yerel Erişim:" -ForegroundColor Green
 Write-Host "   http://localhost:$port" -ForegroundColor White
 Write-Host ""
-if ($wifiIP) {
+if ($Ag -and $wifiIP) {
     Write-Host "📱 Mobil Erişim:" -ForegroundColor Green
     Write-Host "   http://$wifiIP`:$port" -ForegroundColor White
     Write-Host ""
-    Write-Host "💡 Mobil uygulamada API URL'ini şu şekilde ayarlayın:" -ForegroundColor Yellow
-    Write-Host "   export const API_BASE_URL = 'http://$wifiIP`:$port';" -ForegroundColor Cyan
+    Write-Host "💡 Mobil uygulamayı bu adresle derleyin (depo kökünde):" -ForegroundColor Yellow
+    Write-Host "   `$env:EXPO_PUBLIC_API_URL = 'http://$wifiIP`:$port'" -ForegroundColor Cyan
+    Write-Host "   scripts\build-mobile.ps1 -Project Mobil-Haber-Uygulamasi" -ForegroundColor Cyan
     Write-Host ""
 }
 Write-Host "🔗 Önemli Linkler:" -ForegroundColor Green
@@ -114,8 +123,8 @@ Write-Host ""
 
 # Sunucuyu başlat
 if ($phpExecutable -eq "php") {
-    & php -S "0.0.0.0:$port"
+    & php -S "${adres}:$port"
 } else {
-    & $phpExecutable -S "0.0.0.0:$port"
+    & $phpExecutable -S "${adres}:$port"
 }
 

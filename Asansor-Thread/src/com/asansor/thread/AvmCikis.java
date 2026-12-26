@@ -24,7 +24,7 @@ public class AvmCikis implements Runnable {
             try {
                 Thread.sleep(1000);
             } catch (InterruptedException e) {
-                e.printStackTrace();
+                return; // simulasyon bitti
             }
 
         }

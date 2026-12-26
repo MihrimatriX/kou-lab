@@ -26,7 +26,7 @@ public class KayitController {
 
     static Connection connect;
 
-    public void kayitOl() throws SQLException, ClassNotFoundException {
+    public void kayitOl() throws SQLException {
         if (dogumTarihText.getValue() == null
                 || kullaniciText.getText().trim().isEmpty()
                 || epostaText.getText().trim().isEmpty()
@@ -42,13 +42,19 @@ public class KayitController {
             sifre = sifreText.getText();
             dogum = dogumTarihText.getValue().format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
 
-            DBKontrol();
+            try {
+                DBKontrol();
+            } catch (SQLException e) {
+                e.printStackTrace();
+                DbConnection.baglantiUyarisi();
+                return;
+            }
 
             String sql = "INSERT INTO `kullanici` (`kullaniciAdi`, `kullaniciPosta`, `kullaniciSifre`, `dogumTarih`) VALUES (?, ?, ?, ?)";
             try (PreparedStatement stmt = connect.prepareStatement(sql)) {
                 stmt.setString(1, ad);
                 stmt.setString(2, eposta);
-                stmt.setString(3, sifre);
+                stmt.setString(3, PasswordHash.hash(sifre));
                 stmt.setString(4, dogum);
                 stmt.executeUpdate();
             } catch (SQLException throwables) {
@@ -73,8 +79,7 @@ public class KayitController {
         }
     }
 
-    public void DBKontrol() throws ClassNotFoundException, SQLException {
-        Class.forName("com.mysql.jdbc.Driver");
+    public void DBKontrol() throws SQLException {
         connect = DriverManager.getConnection(DbSettings.getUrl(), DbSettings.getUser(), DbSettings.getPassword());
     }
 

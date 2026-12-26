@@ -9,6 +9,7 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import javax.swing.JOptionPane;
 
 public class Program 
 {
@@ -18,6 +19,7 @@ public class Program
 
     public ArrayList<Veri> VeriGetir() {
         ArrayList<Veri> cikti = new ArrayList<Veri>();
+        if (!bagliMi()) return null;
         try
         {
             statement = con.createStatement();
@@ -31,7 +33,7 @@ public class Program
                 String tarih = rs.getString("tarih");
                 String toplamfiyat = rs.getString("toplam");
                 String urunkdvfiyat = rs.getString("urunkdvfiyat"); 
-                cikti.add(new Veri(fis, companyName, tarih, urunkdvfiyat, toplamfiyat));
+                cikti.add(new Veri(rs.getInt("id"), fis, companyName, tarih, urunkdvfiyat, toplamfiyat));
             }
             //con.close();
             return cikti;
@@ -45,6 +47,7 @@ public class Program
     
     public ArrayList<Veri> VeriGuncelAra(String Company, String Date) {
         ArrayList<Veri> cikti = new ArrayList<Veri>();
+        if (!bagliMi()) return null;
         try
         {
             String sorgu;
@@ -58,7 +61,8 @@ public class Program
                 // Dinamik WHERE koşulları oluştur
                 StringBuilder whereClause = new StringBuilder("select * from fistabani where 1=1");
                 if (Company != null && !Company.trim().isEmpty()) {
-                    whereClause.append(" and companyname = ?");
+                    // adın bir parçası yeter; büyük/küçük harf ayrımını tablonun _ci karşılaştırması kaldırır
+                    whereClause.append(" and companyname like ? escape '!'");
                 }
                 if (Date != null && !Date.trim().isEmpty()) {
                     whereClause.append(" and tarih = ?");
@@ -69,7 +73,7 @@ public class Program
                 
                 int paramIndex = 1;
                 if (Company != null && !Company.trim().isEmpty()) {
-                    preparedStatement.setString(paramIndex++, Company.trim());
+                    preparedStatement.setString(paramIndex++, "%" + likeKacis(Company.trim()) + "%");
                 }
                 if (Date != null && !Date.trim().isEmpty()) {
                     preparedStatement.setString(paramIndex++, Date.trim());
@@ -85,7 +89,7 @@ public class Program
                 String tarih = rs.getString("tarih");
                 String toplamfiyat = rs.getString("toplam");
                 String UrunKDVFiyat = rs.getString("urunkdvfiyat"); 
-                cikti.add(new Veri(fis, companyName, tarih, UrunKDVFiyat, toplamfiyat));
+                cikti.add(new Veri(rs.getInt("id"), fis, companyName, tarih, UrunKDVFiyat, toplamfiyat));
             }
             return cikti;
         }
@@ -96,8 +100,14 @@ public class Program
         }
     }
     
+    // % ve _ aranan metinde geçerse joker sayılmasın
+    private static String likeKacis(String metin) {
+        return metin.replace("!", "!!").replace("%", "!%").replace("_", "!_");
+    }
+    
     public void veriSil(int id) {
         String sorgu = "Delete from fistabani where id = ?"; //Silme Sorgusu
+        if (!bagliMi()) return;
  
         try
         {
@@ -111,9 +121,10 @@ public class Program
         }                
     }
     
-    public void VeriEkle(String compname, String tarih, int fis, String urunkdvfiyat, String top) {
+    public boolean VeriEkle(String compname, String tarih, int fis, String urunkdvfiyat, String top) {
         // SQL injection önleme için PreparedStatement parametreleri kullan
         String sorgu = "INSERT INTO `fistabani` (`companyname`, `tarih`, `fisno`, `urunkdvfiyat`, `toplam`) VALUES (?, ?, ?, ?, ?)";    
+        if (!bagliMi()) return false;
         try{
             preparedStatement = con.prepareStatement(sorgu);
             preparedStatement.setString(1, compname);
@@ -122,23 +133,36 @@ public class Program
             preparedStatement.setString(4, urunkdvfiyat);
             preparedStatement.setString(5, top);
             preparedStatement.executeUpdate();
+            return true;
         }
         catch(SQLException ex)
         {
             Logger.getLogger(Program.class.getName()).log(Level.SEVERE, null, ex);
+            return false;
         }
     }
     
     public boolean girisYap(String kullanici_adi, String parola) {
-        String sorgu = "Select * From admin where KullaniciAdi = ? and Sifre = ?";
+        String sorgu = "Select id, Sifre From admin where KullaniciAdi = ?";
+        if (!bagliMi()) return false;
 
         try 
         {
             preparedStatement = con.prepareStatement(sorgu);
             preparedStatement.setString(1, kullanici_adi);
-            preparedStatement.setString(2, parola);
             ResultSet rs = preparedStatement.executeQuery();
-            return rs.next();
+            if (!rs.next() || !PasswordHash.verify(parola, rs.getString("Sifre"))) {
+                return false;
+            }
+            if (!PasswordHash.isHashed(rs.getString("Sifre"))) {
+                // eski düz metin şifreyi özetle değiştir
+                int id = rs.getInt("id");
+                preparedStatement = con.prepareStatement("Update admin set Sifre = ? where id = ?");
+                preparedStatement.setString(1, PasswordHash.hash(parola));
+                preparedStatement.setInt(2, id);
+                preparedStatement.executeUpdate();
+            }
+            return true;
         } 
         catch (SQLException ex)
         {
@@ -148,25 +172,33 @@ public class Program
     }
     
     public Program() {
-        String url = "jdbc:mysql://" + DB.host + ":" + DB.port + "/" + DB.db_ismi+ "?useUnicode=true&characterEncoding=utf8";
-        
-        try
-        {    
-            Class.forName("com.mysql.jdbc.Driver");   
-        }
-        catch (ClassNotFoundException ex) 
-        {
-            System.out.println("Driver Bulunamadı....");
-        }
+        baglan();
+    }
+
+    private void baglan() {
         try 
         {
-            con = DriverManager.getConnection(url, DB.kullanici_adi, DB.parola);
+            con = DriverManager.getConnection(DB.getUrl(), DB.getUser(), DB.getPassword());
             System.out.println("Bağlantı Başarılı. Driver");    
         }
         catch (SQLException ex) 
         {
-            System.out.println("Bağlantı Başarısız...");
-            ex.printStackTrace();
+            con = null;
+            System.out.println("Bağlantı Başarısız... " + ex.getMessage());
         }
-    }   
+    }
+
+    /** Bağlantı yoksa yeniden dener; yine kurulamazsa kullanıcıya bildirir. */
+    private boolean bagliMi() {
+        if (con == null) {
+            baglan();
+        }
+        if (con == null) {
+            JOptionPane.showMessageDialog(null, "Veritabanına bağlanılamadı.\n"
+                    + "MySQL'in çalıştığını ve db.properties ayarlarını kontrol edin.",
+                    "Bağlantı hatası", JOptionPane.ERROR_MESSAGE);
+            return false;
+        }
+        return true;
+    }
 }

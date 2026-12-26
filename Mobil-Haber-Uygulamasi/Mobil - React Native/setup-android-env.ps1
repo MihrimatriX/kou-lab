@@ -1,4 +1,4 @@
-# Android SDK Environment Setup Script
+﻿# Android SDK Environment Setup Script
 # Bu script Android SDK için gerekli environment variable'ları ayarlar
 
 Write-Host "================================================" -ForegroundColor Cyan
@@ -11,7 +11,7 @@ $possiblePaths = @(
     "$env:LOCALAPPDATA\Android\Sdk",
     "$env:USERPROFILE\AppData\Local\Android\Sdk",
     "C:\Android\Sdk",
-    "C:\Program Files\Android\Android Studio\sdk"
+    "$env:ProgramFiles\Android\Android Studio\sdk"
 )
 
 $androidSdkPath = $null

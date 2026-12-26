@@ -2,20 +2,9 @@
 echo ========================================
 echo Proje derleniyor...
 echo ========================================
-call mvn clean compile package
+call mvn clean package
 if %ERRORLEVEL% NEQ 0 (
     echo Derleme hatasi! Maven yuklu mu?
-    pause
-    exit /b 1
-)
-
-echo.
-echo ========================================
-echo Bagimlililar indiriliyor...
-echo ========================================
-call mvn dependency:copy-dependencies
-if %ERRORLEVEL% NEQ 0 (
-    echo Bagimlilik indirme hatasi!
     pause
     exit /b 1
 )

@@ -1,5 +1,11 @@
-import React, {Fragment, useRef, useCallback, useMemo} from 'react';
-import {RNCamera, RNCamera as RNCameraType} from 'react-native-camera';
+import React, {Fragment, useCallback, useEffect, useMemo, useState} from 'react';
+import {
+  Camera,
+  useCameraDevice,
+  usePhotoOutput,
+  type CameraPhotoOutput,
+} from 'react-native-vision-camera';
+import {SafeAreaView} from 'react-native-safe-area-context';
 import styles from './scanStyle';
 import {
   TouchableOpacity,
@@ -9,6 +15,7 @@ import {
   View,
   ActivityIndicator,
   Alert,
+  PermissionsAndroid,
 } from 'react-native';
 
 interface WebEntity {
@@ -37,7 +44,7 @@ interface ScanProps {
   cameraResult: boolean;
   result?: string | null;
   clickAgain: () => void;
-  takePicture: (camera: RNCameraType | null) => Promise<void>;
+  takePicture: (photoOutput: CameraPhotoOutput) => Promise<void>;
   activeCamera: () => void;
   googleVisionDetetion: VisionResponse | undefined;
   loading: boolean;
@@ -57,15 +64,38 @@ const Scan: React.FC<ScanProps> = ({
   loading,
   error,
 }) => {
-  const cameraRef = useRef<RNCameraType | null>(null);
+  const device = useCameraDevice('back');
+  const photoOutput = usePhotoOutput({containerFormat: 'jpeg', quality: 0.5});
+  const [izin, setIzin] = useState<boolean>(false);
+  const [hazir, setHazir] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!camera) {
+      setHazir(false);
+      return;
+    }
+    PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CAMERA, {
+      title: 'Kamera Kullanım İzni',
+      message: 'Kamera için izne ihtiyacımız var.',
+      buttonPositive: 'TAMAM',
+      buttonNegative: 'İPTAL',
+    })
+      .then(sonuc => setIzin(sonuc === PermissionsAndroid.RESULTS.GRANTED))
+      .catch(() => setIzin(false));
+  }, [camera]);
 
   const handleCapture = useCallback(() => {
-    if (cameraRef.current) {
-      takePicture(cameraRef.current);
+    if (izin && device && hazir) {
+      takePicture(photoOutput);
     } else {
       Alert.alert('Hata', 'Kamera başlatılamadı. Lütfen tekrar deneyin.');
     }
-  }, [takePicture]);
+  }, [izin, device, hazir, photoOutput, takePicture]);
+
+  const handleCameraError = useCallback((err: Error) => {
+    setHazir(false);
+    Alert.alert('Hata', err.message);
+  }, []);
 
   const renderWebEntities = useMemo(() => {
     if (
@@ -109,8 +139,8 @@ const Scan: React.FC<ScanProps> = ({
   }, [googleVisionDetetion]);
 
   return (
-    <View style={styles.scrollViewStyle}>
-      <StatusBar barStyle="dark-content" backgroundColor="#55EECC" />
+    <SafeAreaView style={styles.scrollViewStyle}>
+      <StatusBar barStyle="dark-content" />
 
       {!camera && !cameraResult && (
         <Fragment>
@@ -197,25 +227,23 @@ const Scan: React.FC<ScanProps> = ({
 
       {camera && (
         <View style={styles.container}>
-          <RNCamera
-            ref={cameraRef}
-            style={styles.preview}
-            type={RNCamera.Constants.Type.back}
-            flashMode={RNCamera.Constants.FlashMode.off}
-            androidCameraPermissionOptions={{
-              title: 'Kamera Kullanım İzni',
-              message: 'Kamera için izne ihtiyacımız var.',
-              buttonPositive: 'TAMAM',
-              buttonNegative: 'İPTAL',
-            }}
-            androidRecordAudioPermissionOptions={{
-              title: 'Ses Kullanım İzni',
-              message: 'Ses için izne ihtiyacımız var.',
-              buttonPositive: 'TAMAM',
-              buttonNegative: 'İPTAL',
-            }}
-            captureAudio={false}
-          />
+          {izin && device ? (
+            <Camera
+              style={styles.preview}
+              isActive={true}
+              device={device}
+              outputs={[photoOutput]}
+              onStarted={() => setHazir(true)}
+              onStopped={() => setHazir(false)}
+              onError={handleCameraError}
+            />
+          ) : (
+            <View style={styles.preview}>
+              <Text style={styles.cameraMessage}>
+                {izin ? 'Arka kamera bulunamadı.' : 'Kamera izni verilmedi.'}
+              </Text>
+            </View>
+          )}
           <View
             style={{
               flex: 0,
@@ -235,7 +263,7 @@ const Scan: React.FC<ScanProps> = ({
           </View>
         </View>
       )}
-    </View>
+    </SafeAreaView>
   );
 };
 

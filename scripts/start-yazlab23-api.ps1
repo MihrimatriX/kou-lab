@@ -1,23 +1,20 @@
-# ASP.NET Web API (YazLab23) - IIS Express ile yerel sunucu.
-# Android emilator: api_base_url = http://10.0.2.2:5050
-# Gercek cihaz: PC'nin LAN IP'si, ornegin http://192.168.1.10:5050
+# YazLab23 Web API: hazir exe'yi baslatir, yoksa once uretir.
+# Android emulator: api_base_url = http://10.0.2.2:5050  (varsayilan ayar yeterli)
+# Gercek telefon  : -Ag ile baslatin, api_base_url = http://PC_LAN_IP:5050 (guvenlik duvarinda 5050'ye izin verin)
+# Port            : $env:YAZLAB23_API_PORT = 8080
+param([switch]$Ag)
 $ErrorActionPreference = "Stop"
-$port = 5050
-if ($env:YAZLAB23_API_PORT) { $port = [int]$env:YAZLAB23_API_PORT }
-
-$scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$apiPath = Join-Path $scriptDir "..\Android-GoogleMaps-RestFul\YazLab23" | Resolve-Path
-
-$iis = Join-Path ${env:ProgramFiles} "IIS Express\iisexpress.exe"
-if (-not (Test-Path $iis)) {
-  $iis = Join-Path ${env:ProgramFiles(x86)} "IIS Express\iisexpress.exe"
+$repoRoot = Split-Path -Parent $PSScriptRoot
+$api = Join-Path $repoRoot "dist\Android-GoogleMaps-RestFul\api"
+$exe = Join-Path $api "YazLab23.exe"
+if (-not (Test-Path -LiteralPath $exe)) {
+  & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "build-dotnet.ps1") -Project Android-GoogleMaps-RestFul
+  if ($LASTEXITCODE -ne 0) { exit 1 }
 }
-if (-not (Test-Path $iis)) {
-  Write-Error "IIS Express bulunamadi. Visual Studio ile 'ASP.NET ve web gelistirme' is yukunu kurun."
-}
-
-Write-Host "YazLab23 API: $apiPath"
-Write-Host "URL: http://localhost:$port/  |  Emulator: http://10.0.2.2:$port/"
-Write-Host "Test: http://localhost:$port/api/Kullanici"
-Write-Host ""
-& $iis /path:$apiPath /port:$port
+# Komut satiri ayarlari appsettings.json'dan onceliklidir.
+$ayar = @()
+if ($env:YAZLAB23_API_PORT) { $ayar += "--Sunucu:Port=$([int]$env:YAZLAB23_API_PORT)" }
+if ($Ag) { $ayar += "--Sunucu:Adres=0.0.0.0" }
+Push-Location -LiteralPath $api
+try { & $exe @ayar } finally { Pop-Location }
+exit $LASTEXITCODE

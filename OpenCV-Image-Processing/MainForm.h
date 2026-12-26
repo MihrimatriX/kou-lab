@@ -379,8 +379,14 @@ namespace yazLabProject1 {
 				//MessageBox::Show(openFileDialog1->FileName, "Path");
 				System::String ^ managed = openFileDialog1->FileName;
 				std::string str = msclr::interop::marshal_as<std::string>(managed);
+				Mat okunan = imread(str);
+				// Okunamayan dosya, ekrandaki resmi ve gecmisi bozmasin
+				if (okunan.empty()) {
+					MessageBox::Show("Resim Açılamadı", "Hata", MessageBoxButtons::OK, MessageBoxIcon::Error);
+					return;
+				}
 				path = str;
-				img = imread(str);
+				img = okunan;
 				tempImg = img;
 				pictureBox1->Width = img.size().width;
 				pictureBox1->Height = img.size().height;
@@ -396,10 +402,7 @@ namespace yazLabProject1 {
 		}
 		
 
-		if (img.empty()) {
-			MessageBox::Show("Resim Açılamadı", "Hata", MessageBoxButtons::OK, MessageBoxIcon::Error);
-		}
-		else {
+		if (!img.empty()) {
 		/*	namedWindow("Resim Gosterme", CV_WINDOW_AUTOSIZE);
 			imshow("Resim Gosterme", img);
 			waitKey(0);
@@ -663,7 +666,12 @@ private: System::Void btnReOpen_Click(System::Object^  sender, System::EventArgs
 	if (path == "")
 		return;
 
-	img = imread(path);
+	Mat okunan = imread(path);
+	if (okunan.empty()) {
+		MessageBox::Show("Resim Açılamadı", "Hata", MessageBoxButtons::OK, MessageBoxIcon::Error);
+		return;
+	}
+	img = okunan;
 	tempImg = img;
 	MatToPictureBox(img);
 	addToHistory(img);
@@ -832,7 +840,9 @@ private: System::Void btnCreateGrayHistogram_Click(System::Object^  sender, Syst
 	try {
 		for (int i = 0; i < img.rows; i++) {
 			for (int j = 0; j < img.cols; j++) {
-				arr[(int)img.at<uchar>(i, j)]++;
+				// resim 3 kanalli: gri ton, gri tonlama dugmesindeki gibi kanallarin ortalamasi
+				cv::Vec3b myVec = img.at<cv::Vec3b>(i, j);
+				arr[(myVec[0] + myVec[1] + myVec[2]) / 3]++;
 			}
 		}
 	}
@@ -888,13 +898,17 @@ private: System::Void btnSave_Click(System::Object^  sender, System::EventArgs^ 
 
 	saveFileDialog1->Filter = "Jpeg|*.jpeg|Jpg|*.jpg|Png|*.png";
 	saveFileDialog1->Title = "Save image";
-	saveFileDialog1->ShowDialog();
+	if (saveFileDialog1->ShowDialog() != System::Windows::Forms::DialogResult::OK)
+		return;
 	try {
 		if (saveFileDialog1->FileName != "") {
 			System::String ^ managed = saveFileDialog1->FileName;
 			std::string str = msclr::interop::marshal_as<std::string>(managed);
 
-			imwrite(str, img);
+			if (!imwrite(str, img)) {
+				MessageBox::Show("Resim kaydedilemedi", "Hata", MessageBoxButtons::OK, MessageBoxIcon::Error);
+				return;
+			}
 			MessageBox::Show("Resim kayıt edildi", "Kayıt Başarılı", MessageBoxButtons::OK, MessageBoxIcon::Information);
 		}
 	}
@@ -929,7 +943,7 @@ private: void addToHistory(Mat img){
 		for (int i = 1; i < histSize; i++) {
 			historyImgs[i - 1] = historyImgs[i];
 		}
-		historyImgs[histStep] = img;
+		historyImgs[histSize - 1] = img;
 	}
 
 	if (histStep > 1 && btnUndo->Enabled == false) {

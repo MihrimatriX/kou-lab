@@ -66,6 +66,22 @@ struct WindowData
     Handler mouse_handlers[WM_MOUSELAST - WM_MOUSEFIRST + 1];   // Array of mouse event handlers
     bool refreshing;            // True if autorefershing should be done after each drawing event
     HANDLE hDCMutex;            // A mutex so that only one thread at a time can access the hDC array.
+    CRITICAL_SECTION queueLock; // Protects kbd_queue and clicks (window thread writes, user thread reads)
+
+    WindowData( ) : hbitmap( NULL ), pbmpInfo( NULL ), hDCMutex( NULL ) { InitializeCriticalSection( &queueLock ); }
+    ~WindowData( ) { DeleteCriticalSection( &queueLock ); }
+    WindowData( const WindowData& ) = delete;
+    WindowData& operator=( const WindowData& ) = delete;
+};
+
+// Holds the queue lock of a window for the lifetime of the object.
+struct QueueLock
+{
+    CRITICAL_SECTION* cs;
+    explicit QueueLock( WindowData* pWndData ) : cs( &pWndData->queueLock ) { EnterCriticalSection( cs ); }
+    ~QueueLock( ) { LeaveCriticalSection( cs ); }
+    QueueLock( const QueueLock& ) = delete;
+    QueueLock& operator=( const QueueLock& ) = delete;
 };
 // maybe need current position for lines, text, etc.
 // palette settings

@@ -154,7 +154,6 @@ public class PathFinding {
 
     private void initialize() { 
         frame = new JFrame();
-        frame.setVisible(true);
         frame.setResizable(false);
         frame.setSize(WIDTH, HEIGHT);
         frame.setTitle("Path Finding");
@@ -301,6 +300,9 @@ public class PathFinding {
                 new ImageIcon("")
             )
         );
+
+        // Bileşenler eklendikten sonra gösterilir; aksi halde pencere boş açılabiliyordu.
+        frame.setVisible(true);
 
         startSearch();
     }

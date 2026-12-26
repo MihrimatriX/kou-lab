@@ -20,6 +20,10 @@ public class LogInController {
 			new ErrorMessage("Lütfen bilgileri eksiksiz doldurun");
 			return;
 		}
+		if( !Database.isConnected() ) {
+			new ErrorMessage(Database.CONNECTION_ERROR);
+			return;
+		}
 		if( !Database.isUserExist(username.getText(), password.getText())) {
 			new ErrorMessage("Hatali Kullanici Adi ve ya Sifre");
 			return;

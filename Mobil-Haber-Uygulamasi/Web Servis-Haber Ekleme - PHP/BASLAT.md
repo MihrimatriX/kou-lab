@@ -2,22 +2,24 @@
 
 ## 🚀 PHP Sunucusunu Başlatma
 
-### Yöntem 1: PHP Built-in Server (Kolay - Önerilen)
+### Yöntem 1: Docker (Önerilen)
+
+`Mobil-Haber-Uygulamasi` klasöründe `docker compose up -d --build`; veritabanı da birlikte kurulur, adres `http://127.0.0.1:8000`.
+
+### Yöntem 2: PHP Built-in Server
 
 Terminalde PHP klasörüne gidin ve şu komutu çalıştırın:
 
 ```bash
 cd "Web Servis-Haber Ekleme - PHP"
-php -S localhost:8000
+php -S 127.0.0.1:8000
 ```
 
-veya tüm ağdan erişilebilir hale getirmek için:
+Android emülatörü bu adrese `10.0.2.2` ile ulaşır. Aynı ağdaki gerçek telefon da erişecekse (önce admin parolasını değiştirin):
 
 ```bash
 php -S 0.0.0.0:8000
 ```
-
-**Önemli:** Mobil uygulama için yerel IP adresinizi kullanmanız gerekir!
 
 ### IP Adresinizi Bulma
 
@@ -34,16 +36,15 @@ ipconfig
 
 ### Mobil Uygulamada Kullanım
 
-Mobil uygulamada API URL'ini şu şekilde güncelleyin:
+Mobil uygulama adresi derlemede `EXPO_PUBLIC_API_URL` ortam değişkeninden (ya da `.env` dosyasından) alır, kodda IP yazılı değildir:
 
-`src/config/api.ts` dosyasında:
+- Emülatör: `http://10.0.2.2:8000` (varsayılan)
+- USB ile bağlı telefon: `http://localhost:8000` + `adb reverse tcp:8000 tcp:8000`
+- Aynı Wi-Fi'daki telefon: `http://BILGISAYAR_IP:8000` + sunucuyu `.\baslat.ps1 -Ag` ile açın
 
-```typescript
-export const API_BASE_URL = 'http://192.168.1.XXX:8000';
-// Kendi IP adresinizi yazın (örnek: 192.168.1.100:8000)
-```
+Adres değişince APK'yı yeniden üretin (`scripts\build-mobile.ps1 -Project Mobil-Haber-Uygulamasi`).
 
-### Yöntem 2: XAMPP/WAMP/MAMP Kullanma
+### Yöntem 3: XAMPP/WAMP/MAMP Kullanma
 
 1. XAMPP/WAMP/MAMP yükleyin
 2. PHP dosyalarını `htdocs` (XAMPP) veya `www` (WAMP) klasörüne kopyalayın
@@ -53,25 +54,28 @@ export const API_BASE_URL = 'http://192.168.1.XXX:8000';
 
 ### Veritabanı Yapılandırması
 
-`dbConfig.php` dosyasını düzenleyin:
+Ayarlar koda yazılmaz, ortam değişkenlerinden okunur:
 
-```php
-$servername = "localhost";
-$username = "root";      // MySQL kullanıcı adı
-$password = "";          // MySQL şifresi
-$dbname = "admin paneli"; // Veritabanı adı
-```
+| Değişken | Varsayılan |
+|----------|------------|
+| `DB_HOST` | `127.0.0.1` |
+| `DB_PORT` | `3306` |
+| `DB_USER` | `kou` |
+| `DB_PASSWORD` | `kou_lab` |
+| `DB_NAME` | `admin paneli` |
+
+`admin_paneli.sql` bu veritabanını ve `kou` kullanıcısını oluşturur (root ile import edin). Örnek: `$env:DB_PASSWORD = "..."; .\baslat.ps1`
 
 ### Veritabanını Oluşturma
 
 1. phpMyAdmin'e gidin (http://localhost/phpmyadmin)
-2. `admin_paneli.sql` dosyasını import edin
-3. Veritabanı otomatik oluşturulacak
+2. `admin_paneli.sql` dosyasını root ile import edin
+3. Veritabanı ve `kou` kullanıcısı otomatik oluşturulacak
 
 ### Admin Paneli Giriş Bilgileri
 
 - **Kullanıcı Adı:** `admin`
-- **Parola:** `123456`
+- **İlk parola:** `123456` (değiştirmek için: `php parola-ayarla.php admin`)
 
 ### Test Etme
 
@@ -84,7 +88,7 @@ $dbname = "admin paneli"; // Veritabanı adı
    - Giriş yapın ve haber ekleyin
 
 3. **Mobil Uygulama:**
-   - API URL'ini güncelledikten sonra uygulamayı yenileyin
+   - API URL'ini değiştirdiyseniz APK'yı yeniden üretin
    - Haberler görünmeli
 
 ### Sorun Giderme
@@ -96,7 +100,7 @@ $dbname = "admin paneli"; // Veritabanı adı
 
 #### "Database connection failed" Hatası
 - ✅ MySQL/MariaDB çalışıyor mu?
-- ✅ `dbConfig.php` dosyasındaki bilgiler doğru mu?
+- ✅ `DB_*` ortam değişkenleri doğru mu?
 - ✅ Veritabanı oluşturuldu mu?
 
 #### Mobil Uygulama Haberleri Görmüyor
@@ -110,11 +114,11 @@ $dbname = "admin paneli"; // Veritabanı adı
 ```bash
 # Terminal 1: PHP Sunucusu
 cd "Web Servis-Haber Ekleme - PHP"
-php -S 0.0.0.0:8000
+php -S 127.0.0.1:8000
 
 # Terminal 2: Mobil Uygulama (başka bir terminal)
 cd "Mobil - React Native"
-npm start
+npx expo start --go
 ```
 
 ### Port Değiştirme
@@ -122,14 +126,10 @@ npm start
 Farklı bir port kullanmak isterseniz:
 
 ```bash
-php -S 0.0.0.0:8080  # Port 8080 kullan
+php -S 127.0.0.1:8080  # Port 8080 kullan
 ```
 
-`src/config/api.ts` dosyasında da portu güncelleyin:
-
-```typescript
-export const API_BASE_URL = 'http://192.168.1.XXX:8080';
-```
+`EXPO_PUBLIC_API_URL` değerinde de portu güncelleyip APK'yı yeniden üretin.
 
 ## ✅ Başarılı!
 

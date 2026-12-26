@@ -1,15 +1,19 @@
 import random
 import os
+import sys
 from time import sleep
 import pyglet
 from threading import Thread
 from MazeGenerator import MazeGenerator
 from tk_window import tkWindow
 from QLearning import QLearning
+import matplotlib
+matplotlib.use("TkAgg")
 from matplotlib import pyplot as plt
 
-# Pyglet resource path ayarla
-pyglet.resource.path = [os.path.join(os.path.dirname(__file__), 'src')]
+# Pyglet resource path ayarla (exe olarak calisirken src klasoru exe'nin yaninda)
+base_dir = os.path.dirname(os.path.abspath(sys.executable if getattr(sys, 'frozen', False) else __file__))
+pyglet.resource.path = [os.path.join(base_dir, 'src')]
 pyglet.resource.reindex()
 
 class Labirent_egitimi(pyglet.window.Window):
@@ -99,6 +103,7 @@ class Labirent_egitimi(pyglet.window.Window):
             self.agent = pyglet.resource.image('agent.png')
 
         self.batch = pyglet.graphics.Batch()
+        self.sprites = []  # tekrar olusturmada eski labirentin karolari birikmesin
 
         for i in range(0, self.w, 40):
             for k in range(0, self.h, 40):
@@ -302,6 +307,8 @@ class Labirent_egitimi(pyglet.window.Window):
             pyglet.app.exit()
 
     def bolumu_sonlandir(self):
+        if not self.actions_performed:
+            return
         episodes_array = []
         for i in range(self.episodes-1):
             episodes_array.append(i+1)
@@ -333,6 +340,7 @@ class Labirent_egitimi(pyglet.window.Window):
             while True:
                 if not self.obj.pause_flag or self.obj.close_flag or self.obj.redo:
                     break
+                sleep(0.05)
 
     def on_close(self):
         self.close()
@@ -340,4 +348,7 @@ class Labirent_egitimi(pyglet.window.Window):
 
 
 if __name__ == '__main__':
-    Labirent_egitimi()
+    egitim = Labirent_egitimi()
+    # "Egitimi Bitir" ile cikildiysa performans grafigini goster
+    if egitim.obj.end_training_flag:
+        egitim.bolumu_sonlandir()

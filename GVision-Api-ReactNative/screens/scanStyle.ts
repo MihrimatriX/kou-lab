@@ -108,6 +108,11 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     alignItems: 'center',
   },
+  cameraMessage: {
+    color: 'white',
+    fontSize: 16,
+    padding: 16,
+  },
   capture: {
     flex: 0,
     backgroundColor: '#fff',

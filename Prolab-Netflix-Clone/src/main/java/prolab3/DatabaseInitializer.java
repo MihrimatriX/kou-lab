@@ -8,14 +8,10 @@ import java.sql.*;
 public class DatabaseInitializer {
     
     public static void initializeDatabase() {
-        Connection con = Baglanti.bagla();
-        if (con == null) {
-            System.out.println("Veritabanı bağlantısı kurulamadı!");
-            return;
-        }
-        
         try {
+            Connection con = Baglanti.bagla();
             Statement stmt = con.createStatement();
+            boolean programTablosuYeni = false;
             
             // Kullanıcı tablosu
             try {
@@ -74,6 +70,7 @@ public class DatabaseInitializer {
                     "uzunluk FLOAT, " +
                     "bolum INT" +
                     ")");
+                programTablosuYeni = true;
                 System.out.println("program tablosu oluşturuldu.");
             } catch (SQLException e) {
                 if (e.getMessage().contains("already exists")) {
@@ -119,11 +116,12 @@ public class DatabaseInitializer {
                 }
             }
             
-            // Örnek programlar ekle
-            insertSamplePrograms(con);
+            // Örnek programlar yalnızca ilk açılışta eklenir, yoksa her açılışta çoğalır
+            if (programTablosuYeni) {
+                insertSamplePrograms(con);
+            }
             
             stmt.close();
-            con.close();
             System.out.println("Veritabanı başlatma tamamlandı!");
             
         } catch (SQLException e) {

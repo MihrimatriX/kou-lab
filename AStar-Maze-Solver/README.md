@@ -10,7 +10,8 @@ Java Swing ile A* algoritmasını kullanarak labirent üzerinde en kısa yolu g�
 
 ## Gereksinimler
 
-- Java 8+
+- JDK 17+
+- Maven 3.9+ (exe üretirken kök betik kendisi indirir)
 
 ## Çalıştırma
 
@@ -23,9 +24,19 @@ mvn compile exec:java
 Maven olmadan:
 
 ```bash
-javac -d out PathFinding.java
+javac -encoding UTF-8 -d out PathFinding.java
 java -cp out com.alumation.maze.PathFinding
 ```
+
+## Windows exe
+
+`RUN.bat` hazır `dist\AStar-Maze-Solver\AStarMazeSolver.exe` dosyasını açar, yoksa önce üretir. Elle üretmek için depo kökünde:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build-java.ps1 -Project AStar-Maze-Solver
+```
+
+Java çalışma ortamı pakete dahildir; başka bilgisayara taşırken `dist\AStar-Maze-Solver` klasörünün tamamını kopyalayın.
 
 ## A* Kısa Özet
 

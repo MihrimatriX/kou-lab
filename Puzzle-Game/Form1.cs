@@ -69,6 +69,12 @@ namespace Puzzle_Oyunu
 
         private void DisposeImages()
         {
+            // Silinen resimler ekranda kalırsa yeniden çizimde uygulama çöker
+            foreach (PictureBox kutu in pictureBoxes)
+            {
+                kutu.Image = null;
+            }
+
             for (int i = 0; i < PUZZLE_SIZE; i++)
             {
                 for (int j = 0; j < PUZZLE_SIZE; j++)
@@ -98,6 +104,10 @@ namespace Puzzle_Oyunu
 
                     int pieceWidth = sourceImage.Width / PUZZLE_SIZE;
                     int pieceHeight = sourceImage.Height / PUZZLE_SIZE;
+                    if (pieceWidth == 0 || pieceHeight == 0)
+                    {
+                        throw new InvalidOperationException("Resim çok küçük.");
+                    }
 
                     // Resmi parçalara böl
                     for (int i = 0; i < PUZZLE_SIZE; i++)

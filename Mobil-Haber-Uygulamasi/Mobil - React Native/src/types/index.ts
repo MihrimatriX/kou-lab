@@ -22,7 +22,7 @@ export interface NotificationResponse {
 
 export type Kategori = '1' | 'Gundem' | 'Spor' | 'Egitim' | 'Ekonomi';
 
-export interface NavigationParamList {
+export type NavigationParamList = {
   Home: undefined;
   News: {
     haber: Haber;
@@ -30,5 +30,5 @@ export interface NavigationParamList {
   Category: {
     kategori: Kategori;
   };
-}
+};
 

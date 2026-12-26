@@ -67,6 +67,11 @@ public class Dijkstra {
             ziyaretedilmeyen.remove(current);
             ziyaretedilen.add(current);
         }
+        // Kaynaga bagli olmayan dugum varsa getyol() sonsuz donguye giriyordu.
+        for (Dugum dugum : graf.getDugums()) {
+            if (mesafeler.get(dugum) == Integer.MAX_VALUE)
+                throw new IllegalStateException("Graf erisilemeyen dugumler icermektedir");
+        }
         for (Dugum dugum : graf.getDugums()) {
             dugum.setYol(getyol(dugum));
         }
@@ -83,6 +88,7 @@ public class Dijkstra {
             int suanki_mesafe = mesafeler.get(bitisik);
             int yeni_mesafe = mesafe + komsu.getAgirlik();
             if (yeni_mesafe < suanki_mesafe) {
+                ziyaretedilmeyen.remove(bitisik); // kuyruktayken anahtari degisirse siralama bozulur
                 mesafeler.put(bitisik, yeni_mesafe);
                 onculler.put(bitisik, dugum);
                 ziyaretedilmeyen.add(bitisik);

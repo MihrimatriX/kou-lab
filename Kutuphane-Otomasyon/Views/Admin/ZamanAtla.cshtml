@@ -7,10 +7,12 @@
 
 <div class="form">
     <form class="form-validate form-horizontal" id="feedback_form" method="post" action="/Admin/ZamanAtla" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <p class="text-danger">@ViewBag.Uyari</p>
         <div class="form-group">
             <label class="control-label col-sm-4">Gidilecek Zamanı Girin<span class="required">*</span></label>
             <div class="col-sm-6">
-                <input id="dp1" type="date" name="GetirmeTarih" value="Atlanacak Günü Giriniz." size="16" class="form-control" required>
+                <input id="dp1" type="date" name="GetirmeTarih" size="16" class="form-control" required>
             </div>
         </div>
 

@@ -1,0 +1,16 @@
+/* Tablodaki "Sil" düğmesi eski bağlantı gibi görünsün */
+.satir-form {
+    display: inline;
+}
+
+.satir-form .btn-link {
+    border: 0;
+    padding: 0;
+    background: none;
+    color: #007aff;
+}
+
+/* Editör boşken de eski yüksekliğine yakın dursun */
+.ck-editor__editable_inline {
+    min-height: 200px;
+}

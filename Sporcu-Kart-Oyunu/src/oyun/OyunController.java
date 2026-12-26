@@ -186,6 +186,11 @@ public class OyunController {
          *  (4) - Puan Ayni Ise Karti Geri Ver (???)
          */
 
+        //Kart Secilmeden Karsilastirma Yapilamaz (Puan Alanlari Bostur)
+        if (oOBir.getText() == null || oOBir.getText().isEmpty()) {
+            return;
+        }
+
         //Rastgele Uc Ozellikten Biri Secilecek.
         Random r = new Random();
         int gelenSayi = r.nextInt(3) + 1;

@@ -343,7 +343,9 @@ public class Masa extends JPanel
 		Graphics2D g2 = (Graphics2D) g; // ekstra fonksiyonlar için
 		g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON); // estetik için
 
-		Point mouse = MouseInfo.getPointerInfo().getLocation();
+		// kilit ekranı/UAC sırasında imleç bilgisi null gelebilir
+		PointerInfo pointer = MouseInfo.getPointerInfo();
+		Point mouse = pointer != null ? pointer.getLocation() : new Point(-1, -1);
 		if (frame != null)
 			SwingUtilities.convertPointFromScreen(mouse, frame);
 
@@ -372,14 +374,16 @@ public class Masa extends JPanel
 					// daraltmak için
 					// 370 de deneyerek bulduğum özel ayar
 					int x = 25;
-					int y = 73 + count * (370 / (this.kartSayisi()));
+					// oyun döngüsü bu sırada son kartı dağıtabilir, 0'a bölme çizimi durdurmasın
+					int aralik = 370 / Math.max(1, this.kartSayisi());
+					int y = 73 + count * aralik;
 
 					// eğer oyun modu kullanıcı vs bilgisayarsa ve kullanıcının kart sayısı 3 ten fazla değilse
 					// ve oyun kapışma anında değilse
 					if (this.getOyunModu() == 0 && this.oyuncular[0].kartSayisi() < 3 && this.getGameState() != 3)
 					{
 						// eğer kullanıcı mousesini masa destesindeki kartların birinin üzerine tutuyorsa
-						if (mouse.x > x && mouse.x < x + (369 / 2) && mouse.y > y && mouse.y < y + (370 / (this.kartSayisi())))
+						if (mouse.x > x && mouse.x < x + (369 / 2) && mouse.y > y && mouse.y < y + aralik)
 						{
 							masadakiHoveredKart = kart;
 							masadakiHoveredKartCoords[0] = x;

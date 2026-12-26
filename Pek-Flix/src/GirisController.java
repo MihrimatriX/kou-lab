@@ -27,21 +27,17 @@ public class GirisController {
         String kullaniciAd = kullaniciText.getText().trim();
         String sifre = sifreText.getText();
 
-        try {
-            Class.forName("com.mysql.jdbc.Driver");
-        } catch (ClassNotFoundException e) {
-            e.printStackTrace();
-            return;
-        }
-
-        String sql = "SELECT kullaniciPosta, kullaniciSifre FROM kullanici WHERE kullaniciPosta = ? AND kullaniciSifre = ?";
+        String sql = "SELECT kullaniciId, kullaniciSifre FROM kullanici WHERE kullaniciPosta = ?";
         try (Connection connection = DriverManager.getConnection(
                 DbSettings.getUrl(), DbSettings.getUser(), DbSettings.getPassword());
              PreparedStatement pst = connection.prepareStatement(sql)) {
             pst.setString(1, kullaniciAd);
-            pst.setString(2, sifre);
             try (ResultSet rs = pst.executeQuery()) {
-                if (rs.next()) {
+                if (rs.next() && PasswordHash.verify(sifre, rs.getString("kullaniciSifre"))) {
+                    if (!PasswordHash.isHashed(rs.getString("kullaniciSifre"))) {
+                        sifreyiOzetle(connection, rs.getInt("kullaniciId"), sifre);
+                    }
+                    Main.kullaniciId = rs.getInt("kullaniciId");
                     Main.anaPencere.setScene(Main.anaEkranim);
                     Main.anaPencere.setHeight(Main.anaPencere.getHeight());
                     Main.anaPencere.setWidth(Main.anaPencere.getWidth());
@@ -55,12 +51,18 @@ public class GirisController {
                 }
             }
         } catch (SQLException e) {
-            Alert yok = new Alert(Alert.AlertType.WARNING);
-            yok.setTitle(" UYARI ");
-            yok.setHeaderText("Bağlantı hatası");
-            yok.setContentText("Veritabanına bağlanılamadı. Ayarları kontrol edin.");
-            yok.showAndWait();
             e.printStackTrace();
+            DbConnection.baglantiUyarisi();
+        }
+    }
+
+    // eski düz metin şifreyi özetle değiştirir
+    private static void sifreyiOzetle(Connection connection, int id, String sifre) throws SQLException {
+        try (PreparedStatement ps = connection.prepareStatement(
+                "UPDATE kullanici SET kullaniciSifre = ? WHERE kullaniciId = ?")) {
+            ps.setString(1, PasswordHash.hash(sifre));
+            ps.setInt(2, id);
+            ps.executeUpdate();
         }
     }
 

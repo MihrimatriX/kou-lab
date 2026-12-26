@@ -48,7 +48,7 @@ public class AvmGiris implements Runnable
             }
             catch (InterruptedException e)
             {
-                e.printStackTrace();
+                return; // simulasyon bitti
             }
         }
     }

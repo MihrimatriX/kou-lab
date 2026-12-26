@@ -83,7 +83,7 @@ public class FirstPageController implements Initializable {
 			System.out.println("Bitis Dugumu: " + finishNode);
 			
 			initializeGraph();
-			graph.display();
+			GraphWindow.show(graph);
 			
 		} catch (NumberFormatException e) {
 			lblStatus.setText("Lütfen geçerli sayılar giriniz!");
@@ -198,10 +198,10 @@ public class FirstPageController implements Initializable {
 	 */
 	private void styleNodes() {
 		for (Node node : graph) {
-			node.addAttribute("ui.label", node.getId());
+			node.setAttribute("ui.label", node.getId());
 			if (node.getId().equals(String.valueOf(startNode)) || 
 				node.getId().equals(String.valueOf(finishNode))) {
-				node.addAttribute("ui.style", "fill-color: " + Constants.COLOR_SOURCE_SINK + ";");
+				node.setAttribute("ui.style", "fill-color: " + Constants.COLOR_SOURCE_SINK + ";");
 			}
 		}
 	}
@@ -210,7 +210,7 @@ public class FirstPageController implements Initializable {
 	 * Kenarları stillendirir
 	 */
 	private void styleEdges() {
-		Iterator<Edge> edgeIterator = graph.getEdgeIterator();
+		Iterator<Edge> edgeIterator = graph.edges().iterator();
 		while (edgeIterator.hasNext()) {
 			Edge edge = edgeIterator.next();
 			int id = edge.getIndex();
@@ -231,7 +231,8 @@ public class FirstPageController implements Initializable {
 		}
 		
 		System.out.println("\nMin Cut");
-		minCut.minCutMethod(graphMatrix, startNode, finishNode);
+		String edges = minCut.minCutMethod(graphMatrix, startNode, finishNode);
+		lblStatus.setText("Minimum kesit kenarları: " + (edges.isEmpty() ? "yok" : edges));
 	}
 	
 	/**
@@ -245,6 +246,7 @@ public class FirstPageController implements Initializable {
 		
 		int result = maxFlow.fordFulkerson(graphMatrix, startNode, finishNode, graph.getNodeCount());
 		System.out.println("Max Flow: " + result);
+		lblStatus.setText("Maksimum akış: " + result);
 	}
 	
 	/**
@@ -253,6 +255,11 @@ public class FirstPageController implements Initializable {
 	private boolean validateNodes() {
 		if (edgeList.isEmpty()) {
 			lblStatus.setText("Lütfen önce kenarları ekleyiniz!");
+			return false;
+		}
+		// Düğümler kaydedilmeden başlangıç = bitiş = 0 kalır ve akış döngüsü bitmez
+		if (startNode == finishNode) {
+			lblStatus.setText("Lütfen önce başlangıç ve bitiş düğümlerini kaydediniz!");
 			return false;
 		}
 		return true;

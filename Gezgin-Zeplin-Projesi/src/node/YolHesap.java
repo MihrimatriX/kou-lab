@@ -37,6 +37,8 @@ public class YolHesap {
 				maliyetD[araSehir.getPlaka() - 1] = maliyet;
 				// kalkis ile varis komsu sehir olma durumu
 				if (araSehir == varis) {
+					// komşu şehirde de çizim yolu dolu olmalı, yoksa sonuç dosyaya yazılamaz
+					cizimYolu = new int[] { kalkis.getPlaka(), varis.getPlaka() };
 					System.out.println("Son Maliyet: " + String.format("%.2f", maliyetD[varis.getPlaka() - 1]));
 					return maliyetD[varis.getPlaka() - 1];
 				}
@@ -75,6 +77,7 @@ public class YolHesap {
 
 		if (maliyetD[varis.getPlaka() - 1] == 999999) {
 			System.out.println("Şehre gidilemiyor!");
+			cizimYolu = new int[0];
 			return 999999;
 		}
 		System.out.println("Son Maliyet: " + String.format("%.2f", maliyetD[varis.getPlaka() - 1]));
@@ -92,23 +95,26 @@ public class YolHesap {
 	}
 
 	public void maksimumKar(Sehir kalkis, Sehir varis, double masraf, double bilet) {
-		int yolcuSayisi = 5;
-		int kar_yolcuSayisi = 5;
-		double min = (bilet * yolcuSayisi) - (minMaliyet(kalkis, varis, yolcuSayisi) * masraf);
-		if (min == 999999) {
-			System.out.println("Şehre ulaşılamıyor!");
-			return;
-		}
+		int kar_yolcuSayisi = 0;
+		double max = 0;
 		System.out.println("5-50 yolcu arası hesaplama yapılıyor...");
-		for (yolcuSayisi = 6; yolcuSayisi <= 50; yolcuSayisi++) {
-			double temp = (bilet * yolcuSayisi) - (minMaliyet(kalkis, varis, yolcuSayisi) * masraf);
-			if (min > temp) {
-				min = temp;
+		for (int yolcuSayisi = 5; yolcuSayisi <= 50; yolcuSayisi++) {
+			double maliyet = minMaliyet(kalkis, varis, yolcuSayisi);
+			// bu yolcu sayısıyla şehre gidilemiyorsa kâr hesabına katma
+			if (maliyet == 999999)
+				continue;
+			double temp = (bilet * yolcuSayisi) - (maliyet * masraf);
+			if (kar_yolcuSayisi == 0 || temp > max) {
+				max = temp;
 				kar_yolcuSayisi = yolcuSayisi;
 			}
 		}
+		if (kar_yolcuSayisi == 0) {
+			System.out.println("Şehre ulaşılamıyor!");
+			return;
+		}
 		System.out.println("\n=== SONUÇLAR ===");
-		System.out.println("Maksimum kâr: " + String.format("%.2f", min) + " TL");
+		System.out.println("Maksimum kâr: " + String.format("%.2f", max) + " TL");
 		System.out.println("Maksimum kâr için yolcu sayısı: " + kar_yolcuSayisi);
 		DosyaIslem.maksimumKarYaz(kalkis, varis, kar_yolcuSayisi);
 	}

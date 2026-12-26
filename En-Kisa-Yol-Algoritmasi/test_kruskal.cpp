@@ -133,6 +133,7 @@ void runPerformanceTest() {
 }
 
 int main() {
+    prepareConsole();
     std::cout << "=== KRUSKAL ALGORİTMASI TEST SUİTİ ===\n\n";
     
     try {

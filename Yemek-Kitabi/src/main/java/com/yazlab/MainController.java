@@ -31,6 +31,12 @@ public class MainController {
     @FXML private TableColumn<Recipe, String> ingredientListColumn;
     @FXML private TableColumn<Recipe, Double> totalCostColumn;
 
+    @FXML private TabPane tabPane;
+    @FXML private Tab recipeFormTab;
+    @FXML private Button saveRecipeButton;
+    @FXML private Button cancelEditButton;
+    private int editingRecipeId; // düzenlenen tarif; 0 ise form yeni tarif içindir
+
     @FXML private TextField recipeNameField;
     @FXML private TextField categoryField;
     @FXML private TextField preparationTimeField;
@@ -152,7 +158,7 @@ public class MainController {
 
     private List<RecipeIngredient> getRecipeIngredients(int recipeId) {
         List<RecipeIngredient> ingredients = new ArrayList<>();
-        String query = "SELECT MalzemeAdi, MalzemeMiktar, ToplamMiktar FROM TarifMalzeme ri " +
+        String query = "SELECT m.MalzemeID, MalzemeAdi, MalzemeBirim, MalzemeMiktar, ToplamMiktar FROM TarifMalzeme ri " +
                 "JOIN Malzemeler m ON ri.MalzemeID = m.MalzemeID WHERE ri.TarifID = ?";
 
         try (Connection conn = DbConnection.getConnection();
@@ -165,7 +171,7 @@ public class MainController {
                 float amount = rs.getFloat("MalzemeMiktar");
                 float totalAvailableAmount = rs.getFloat("ToplamMiktar");
                 
-                RecipeIngredient recipeIngredient = new RecipeIngredient(0, ingredientName, amount, "unit");
+                RecipeIngredient recipeIngredient = new RecipeIngredient(rs.getInt("MalzemeID"), ingredientName, amount, rs.getString("MalzemeBirim"));
                 recipeIngredient.setTotalAvailableAmount(totalAvailableAmount);
                 ingredients.add(recipeIngredient);
             }
@@ -273,18 +279,14 @@ public class MainController {
         ingredientComboBox.getSelectionModel().clearSelection();
     }
 
-    private void addIngredientToRecipe(int recipeId, int ingredientId, double amount) {
-        String query = "INSERT INTO TarifMalzeme (TarifID, MalzemeID, MalzemeMiktar) VALUES (?, ?, ?)";
-
-        try (Connection conn = DbConnection.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(query)) {
-            pstmt.setInt(1, recipeId);
-            pstmt.setInt(2, ingredientId);
-            pstmt.setDouble(3, amount);
-            pstmt.executeUpdate();
-        } catch (SQLException e) {
-            e.printStackTrace();
+    @FXML
+    private void removeIngredientFromRecipe() {
+        RecipeIngredient selectedIngredient = recipeIngredientTable.getSelectionModel().getSelectedItem();
+        if (selectedIngredient == null) {
+            showAlert("Lütfen tarifteki malzemelerden birini seçin.");
+            return;
         }
+        recipeIngredients.remove(selectedIngredient);
     }
 
     @FXML
@@ -298,8 +300,8 @@ public class MainController {
         recipeList.clear();
         String query = "SELECT DISTINCT t.*, COALESCE(SUM(tm.MalzemeMiktar * m.BirimFiyat), 0) AS ToplamMaliyet " +
                 "FROM Tarifler t " +
-                "JOIN TarifMalzeme tm ON t.TarifID = tm.TarifID " +
-                "JOIN Malzemeler m ON tm.MalzemeID = m.MalzemeID " +
+                "LEFT JOIN TarifMalzeme tm ON t.TarifID = tm.TarifID " + // malzemesi girilmemiş tarif de adıyla bulunabilsin
+                "LEFT JOIN Malzemeler m ON tm.MalzemeID = m.MalzemeID " +
                 "WHERE LOWER(t.TarifAdi) LIKE ? OR LOWER(m.MalzemeAdi) LIKE ? " +
                 "GROUP BY t.TarifID";
 
@@ -338,15 +340,20 @@ public class MainController {
         int preparationTime = Integer.parseInt(preparationTimeField.getText());
         String instructions = instructionsArea.getText();
 
-        Recipe newRecipe = new Recipe(0, name, category, preparationTime, instructions, "");
+        boolean editing = editingRecipeId != 0;
+        Recipe recipe = new Recipe(editingRecipeId, name, category, preparationTime, instructions, "");
 
-        try (Connection conn = DbConnection.getConnection()) {
-            int recipeId = insertRecipe(conn, newRecipe);
-            insertRecipeIngredients(conn, recipeId);
+        try {
+            DbConnection.saveRecipe(recipe, recipeIngredients);
             clearForm();
-            loadRecipes();
-            showAlert("Tarif başarıyla kaydedildi: " + name);
-        } catch (Exception e) {
+            if (editing) {
+                tabPane.getSelectionModel().selectFirst();
+                searchRecipe(); // açık arama varsa korunur
+            } else {
+                loadRecipes();
+            }
+            showAlert(editing ? "Tarif başarıyla güncellendi: " + name : "Tarif başarıyla kaydedildi: " + name);
+        } catch (SQLException e) {
             e.printStackTrace();
             showAlert("Tarif kaydedilirken hata oluştu: " + e.getMessage());
         }
@@ -374,32 +381,73 @@ public class MainController {
         return true;
     }
 
-    private int insertRecipe(Connection conn, Recipe recipe) throws SQLException {
-        String sql = "INSERT INTO Tarifler (TarifAdi, Kategori, HazirlamaSuresi, Talimatlar) VALUES (?, ?, ?, ?)";
-        PreparedStatement stmt = conn.prepareStatement(sql);
-        stmt.setString(1, recipe.getName());
-        stmt.setString(2, recipe.getCategory());
-        stmt.setInt(3, recipe.getPreparationTime());
-        stmt.setString(4, recipe.getInstructions());
-        stmt.executeUpdate();
-
-        String lastIdSql = "SELECT last_insert_rowid()";
-        try (Statement idStmt = conn.createStatement();
-             ResultSet rs = idStmt.executeQuery(lastIdSql)) {
-            if (rs.next()) {
-                return rs.getInt(1);
-            }
-            throw new SQLException("Tarif kaydedildi ancak ID alınamadı.");
+    // Seçili tarifi "Tarif Ekle" formunda düzenlemeye açar
+    @FXML
+    private void editRecipe() {
+        Recipe selectedRecipe = recipeTable.getSelectionModel().getSelectedItem();
+        if (selectedRecipe == null) {
+            showAlert("Lütfen bir tarif seçin.");
+            return;
         }
+
+        recipeNameField.setText(selectedRecipe.getName());
+        categoryField.setText(selectedRecipe.getCategory());
+        preparationTimeField.setText(String.valueOf(selectedRecipe.getPreparationTime()));
+        instructionsArea.setText(selectedRecipe.getInstructions());
+        recipeIngredients.setAll(getRecipeIngredients(selectedRecipe.getId()));
+        setEditMode(selectedRecipe.getId());
+        tabPane.getSelectionModel().select(recipeFormTab);
     }
 
-    private void insertRecipeIngredients(Connection conn, int recipeId) throws SQLException {
-        for (RecipeIngredient recipeIngredient : recipeIngredients) {
-            addIngredientToRecipe(recipeId, recipeIngredient.getIngredientId(), recipeIngredient.getAmount());
+    @FXML
+    private void cancelEdit() {
+        clearForm();
+        tabPane.getSelectionModel().selectFirst();
+    }
+
+    // recipeId 0: yeni tarif ekleme
+    private void setEditMode(int recipeId) {
+        editingRecipeId = recipeId;
+        boolean editing = recipeId != 0;
+        recipeFormTab.setText(editing ? "Tarif Düzenle" : "Tarif Ekle");
+        saveRecipeButton.setText(editing ? "Değişiklikleri Kaydet" : "Tarifi Kaydet");
+        cancelEditButton.setVisible(editing);
+        cancelEditButton.setManaged(editing);
+    }
+
+    @FXML
+    private void deleteRecipe() {
+        Recipe selectedRecipe = recipeTable.getSelectionModel().getSelectedItem();
+        if (selectedRecipe == null) {
+            showAlert("Lütfen bir tarif seçin.");
+            return;
+        }
+
+        ButtonType yes = new ButtonType("Sil", ButtonBar.ButtonData.OK_DONE);
+        ButtonType no = new ButtonType("İptal", ButtonBar.ButtonData.CANCEL_CLOSE);
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+                "\"" + selectedRecipe.getName() + "\" tarifi silinsin mi? Bu işlem geri alınamaz.", yes, no);
+        confirm.setTitle("Tarif Sil");
+        confirm.setHeaderText(null);
+        if (confirm.showAndWait().orElse(no) != yes) {
+            return;
+        }
+
+        try {
+            DbConnection.deleteRecipe(selectedRecipe.getId());
+            if (editingRecipeId == selectedRecipe.getId()) {
+                clearForm();
+            }
+            searchRecipe();
+            showAlert("Tarif silindi: " + selectedRecipe.getName());
+        } catch (SQLException e) {
+            e.printStackTrace();
+            showAlert("Tarif silinirken hata oluştu: " + e.getMessage());
         }
     }
 
     private void clearForm() {
+        setEditMode(0);
         recipeNameField.clear();
         categoryField.clear();
         preparationTimeField.clear();

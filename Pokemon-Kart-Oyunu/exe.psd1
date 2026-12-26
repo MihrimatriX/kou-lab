@@ -1,0 +1,4 @@
+@{
+  Name = 'PokemonKartOyunu'
+  Main = 'Main'
+}

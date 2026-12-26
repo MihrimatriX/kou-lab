@@ -1,0 +1,4 @@
+@{
+  Name = 'GuiDijkstra'
+  Main = 'Main'
+}

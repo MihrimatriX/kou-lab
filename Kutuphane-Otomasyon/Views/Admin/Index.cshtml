@@ -5,13 +5,6 @@
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
 
-<script>
-    $(document).ready( function ()
-    {
-        $('#mytable').DataTable();
-    });
-</script>
-
 <!-- DESIGN RENDER BODY -->
 <div class="row">
     <div class="col-lg-12">
@@ -26,7 +19,7 @@
     <div class="col-lg-3 col-md-3 col-sm-12 col-xs-12">
         <div class="info-box blue-bg">
             <i class="fa fa-cloud-download"></i>
-            <div class="count">5.000</div>
+            <div class="count">@ViewBag.KitapSayisi</div>
             <div class="title">Kayıtlı Kitap</div>
         </div>
         <!-- KAYILI KİTAP SAYISI -->
@@ -34,7 +27,7 @@
     <div class="col-lg-3 col-md-3 col-sm-12 col-xs-12">
         <div class="info-box dark-bg">
             <i class="fa fa-thumbs-o-up"></i>
-            <div class="count">5.000</div>
+            <div class="count">@ViewBag.UyeSayisi</div>
             <div class="title">Toplam Üye</div>
         </div>
         <!-- UYE SAYISI -->
@@ -42,16 +35,21 @@
     <div class="col-lg-3 col-md-3 col-sm-12 col-xs-12">
         <div class="info-box green-bg">
             <i class="fa fa-cubes"></i>
-            <div class="count">386</div>
+            <div class="count">@ViewBag.CezaliSayisi</div>
             <div class="title">Cezalı Kitap</div>
         </div>
         <!-- CEZALI KİTAP SAYISI -->
     </div>
 </div>
 
+@if (TempData["Mesaj"] != null)
+{
+    <p class="alert alert-info">@TempData["Mesaj"]</p>
+}
+
 <div class="row">
     <div class="col-lg-12">
-        <table class="table table-striped table-active" id="mytable">
+        <table class="table table-striped table-active veri-tablosu" id="mytable">
             <thead>
                 <tr>
                     <th>#</th>
@@ -72,12 +70,18 @@
                         <td>@item.KitapId</td>
                         <td>@item.KitapAd</td>
                         <td>@item.KitapISBN</td>
-                        <td><img src="@item.KitapResimURL" width="100" height="125" /></td>
-                        <td>@Html.Raw(@item.KitapAciklama)</td>
+                        <td><img src="@Url.Content(item.KitapResimURL)" width="100" height="125" /></td>
+                        <td>@SahanaKutuphane.Aciklama.Html(item.KitapAciklama)</td>
                         <td>@item.AlmaTarih</td>
                         <td>@item.GetirmeTarih</td>
                         <td>@item.Kullanımda</td>
-                        <td><a href="/Admin/Edit/@item.KitapId">Duzenle</a> | <a href="/Admin/Delete/@item.KitapId">Sil</a></td>
+                        <td>
+                            <a href="/Admin/Edit/@item.KitapId">Duzenle</a> |
+                            <form method="post" action="/Admin/Delete/@item.KitapId" class="satir-form">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn-link">Sil</button>
+                            </form>
+                        </td>
                     </tr>
                 }
             </tbody>

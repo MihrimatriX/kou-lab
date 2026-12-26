@@ -6,36 +6,30 @@ import android.content.pm.PackageManager;
 import android.location.Criteria;
 import android.location.Location;
 import android.location.LocationManager;
-import android.os.AsyncTask;
-import android.support.v4.app.ActivityCompat;
-import android.support.v4.app.FragmentActivity;
 import android.os.Bundle;
-import android.support.v7.app.AppCompatActivity;
-import android.text.format.Time;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
-import android.view.ViewGroup;
-import android.widget.EditText;
-import android.widget.RelativeLayout;
-import android.widget.TextView;
+import android.widget.Toast;
 
-import com.google.android.gms.maps.CameraUpdate;
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+
 import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
-import com.google.android.gms.maps.LocationSource;
 import com.google.android.gms.maps.OnMapReadyCallback;
 import com.google.android.gms.maps.SupportMapFragment;
 import com.google.android.gms.maps.UiSettings;
-import com.google.android.gms.maps.model.BitmapDescriptor;
 import com.google.android.gms.maps.model.BitmapDescriptorFactory;
 import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.MarkerOptions;
 
-import java.sql.SQLOutput;
 import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class MapsActivity extends AppCompatActivity implements OnMapReadyCallback {
 
@@ -48,6 +42,9 @@ public class MapsActivity extends AppCompatActivity implements OnMapReadyCallbac
     ArrayList<Kampanyalar> kampanyalar = new ArrayList<Kampanyalar>();
     private GoogleMap mMap;
     private String apiBase;
+    private static final int KONUM_IZNI = 1;
+    private final ExecutorService arkaPlan = Executors.newSingleThreadExecutor();
+    private final Handler arayuz = new Handler(Looper.getMainLooper());
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -59,47 +56,87 @@ public class MapsActivity extends AppCompatActivity implements OnMapReadyCallbac
         mapFragment.getMapAsync(this);
 
         locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
-        Criteria criteria = new Criteria();
-        provider = locationManager.getBestProvider(criteria, false);
-        if (ActivityCompat.checkSelfPermission(this,
-                Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED
-                && ActivityCompat.checkSelfPermission(this,
-                        Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            return;
+        kampanyalariGetir();
+        if (konumIzniVar()) {
+            konumuAl();
+        } else {
+            ActivityCompat.requestPermissions(this,
+                    new String[]{Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_COARSE_LOCATION}, KONUM_IZNI);
         }
-        location = locationManager.getLastKnownLocation(provider);
-        new getKampanyalar().execute();
+    }
+
+    private boolean konumIzniVar() {
+        return ActivityCompat.checkSelfPermission(this,
+                Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                || ActivityCompat.checkSelfPermission(this,
+                        Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void konumuAl() {
+        try {
+            Criteria criteria = new Criteria();
+            provider = locationManager.getBestProvider(criteria, false);
+            if (provider != null) {
+                location = locationManager.getLastKnownLocation(provider);
+            }
+        } catch (SecurityException e) {
+            location = null; // yalnizca yaklasik konum izni verilmis olabilir
+        }
     }
 
     @Override
-    public void onMapReady(GoogleMap googleMap) {
-        mMap = googleMap;
-        if (ActivityCompat.checkSelfPermission(this,
-                Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED
-                && ActivityCompat.checkSelfPermission(this,
-                        Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == KONUM_IZNI && konumIzniVar()) {
+            konumuAl();
+            konumKatmaniniAc();
+        }
+    }
+
+    private void konumKatmaniniAc() {
+        if (mMap == null || !konumIzniVar()) {
             return;
         }
-        mMap.setMyLocationEnabled(true);
+        try {
+            mMap.setMyLocationEnabled(true);
+            mMap.getUiSettings().setMyLocationButtonEnabled(true);
+        } catch (SecurityException ignored) {
+            // izin bu arada geri alinmis
+        }
+    }
+
+    @Override
+    public void onMapReady(@NonNull GoogleMap googleMap) {
+        mMap = googleMap;
+        konumKatmaniniAc();
         UiSettings uis = googleMap.getUiSettings();
-        uis.setMyLocationButtonEnabled(true);
         uis.setCompassEnabled(true);
         uis.setZoomControlsEnabled(true);
         mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(ist, 4));
     }
 
-    class getKampanyalar extends AsyncTask<Void, Void, Void> {
-        @Override
-        protected Void doInBackground(Void... voids) {
-            HttpHandler httpHandler = new HttpHandler();
-            kampanyalar = httpHandler.MakeServiceCallKampanya(apiBase + "/api/Kampanya");
-            return null;
-        }
+    private void kampanyalariGetir() {
+        final String url = apiBase + "/api/Kampanya";
+        arkaPlan.execute(new Runnable() {
+            @Override
+            public void run() {
+                final ArrayList<Kampanyalar> gelen = new HttpHandler().MakeServiceCallKampanya(url);
+                arayuz.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        kampanyalar = gelen;
+                    }
+                });
+            }
+        });
+    }
 
-        @Override
-        protected void onPostExecute(Void aVoid) {
-            super.onPostExecute(aVoid);
-        }
+    @Override
+    protected void onDestroy() {
+        arkaPlan.shutdown();
+        super.onDestroy();
     }
 
     public boolean onCreateOptionsMenu(Menu menu) {
@@ -110,11 +147,23 @@ public class MapsActivity extends AppCompatActivity implements OnMapReadyCallbac
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        Bundle extras = getIntent().getExtras();
-        String esik = ((Bundle) extras).getString("esik");
-        String eksen_x = ((Bundle) extras).getString("x_eksen");
-        String eksen_y = ((Bundle) extras).getString("y_eksen");
-        Date currenttime = Calendar.getInstance().getTime();
+        String esik = metin("esik");
+        String eksen_x = metin("x_eksen");
+        String eksen_y = metin("y_eksen");
+        if (mMap == null || esik.isEmpty() || eksen_x.isEmpty()) {
+            return super.onOptionsItemSelected(item);
+        }
+        // Esik ve eksenler bos ya da sayi degilse eskiden uygulama cokuyordu.
+        boolean esikVar = esik.charAt(0) != 'E';
+        boolean eksenVar = eksen_x.charAt(0) != 'X';
+        if (esikVar && (!sayiMi(esik) || (eksenVar && (!sayiMi(eksen_x) || !sayiMi(eksen_y))))) {
+            Toast.makeText(this, "X, Y ve eşik değeri tam sayı olmalı", Toast.LENGTH_SHORT).show();
+            return super.onOptionsItemSelected(item);
+        }
+        if (esikVar && !eksenVar && location == null) {
+            Toast.makeText(this, "Konum alınamadı; konum iznini ve GPS'i kontrol edin", Toast.LENGTH_LONG).show();
+            return super.onOptionsItemSelected(item);
+        }
         mMap.clear();
 
         if (esik.charAt(0) == 'E') {
@@ -193,6 +242,20 @@ public class MapsActivity extends AppCompatActivity implements OnMapReadyCallbac
         return super.onOptionsItemSelected(item);
     }
 
+    private String metin(String anahtar) {
+        String deger = getIntent().getStringExtra(anahtar);
+        return deger == null ? "" : deger.trim();
+    }
+
+    private static boolean sayiMi(String s) {
+        try {
+            Integer.parseInt(s);
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
     public double findDistance(int firstlat, int firstlong, int secondlat, int secondlong) {
         double lat1, lon1, lat2, lon2, dlat, dlon, a, c, dm, dk, mi, km;
 
@@ -209,7 +272,6 @@ public class MapsActivity extends AppCompatActivity implements OnMapReadyCallbac
 
         dk = c * Rk;
         km = Math.round(dk);
-        System.out.println("YAVUZ" + dk);
         return km;
     }
 }

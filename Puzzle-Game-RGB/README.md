@@ -10,16 +10,15 @@ RGB kanal bazlı varyasyonlu puzzle oyunu. Resminizi yükleyin, karıştırın v
 - En yüksek skor kaydı
 - Dinamik dosya yolu (uygulama dizininde score.txt)
 
-## Gereksinimler
-
-- .NET Framework 4.7.1 veya üzeri
-- Windows Forms uygulaması
-
 ## Çalıştırma
 
-1. Visual Studio ile `YazLab21.sln` dosyasını açın
-2. Projeyi derleyin (Build > Build Solution veya F6)
-3. Çalıştırın (Debug > Start Debugging veya F5)
+`dist\Puzzle-Game-RGB\YazLab21.exe` dosyasına çift tıklayın; bilgisayarda .NET kurulu olması gerekmez. Exe yoksa `RUN.bat` onu üretip açar.
+
+Derleme (.NET SDK 10 veya üzeri, depo kökünden):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build-dotnet.ps1 -Project Puzzle-Game-RGB
+```
 
 ## Kullanım
 

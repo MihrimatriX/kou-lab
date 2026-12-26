@@ -1,14 +1,6 @@
 package com.nesnefind;
 
-import android.content.Context;
-import com.facebook.react.ReactInstanceManager;
-
-/**
- * Flipper is optional; dependencies were removed so Gradle can resolve against current Maven repos.
- */
-public class ReactNativeFlipper {
-  public static void initializeFlipper(
-      Context context, ReactInstanceManager reactInstanceManager) {
-    // no-op
-  }
+/** Flipper React Native 0.74'te kaldirildi; bu sinif kullanilmiyor, dosya silinebilir. */
+final class ReactNativeFlipper {
+  private ReactNativeFlipper() {}
 }

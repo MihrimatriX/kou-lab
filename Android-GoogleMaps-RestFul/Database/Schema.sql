@@ -1,3 +1,6 @@
+-- Uygulama artik SQLite kullanir ve ayni tablolari ilk acilista kendisi olusturur
+-- (YazLab23\Models\YazLab23Entities3.cs). Bu dosya SQL Server karsiligi olarak durur;
+-- buradaki demo sifresi duz metindir, uygulama ise PBKDF2 ozeti bekler.
 -- Yerel SQL Server / LocalDB icin YazLab23 tablolari.
 -- Calistirma (ornek): sqlcmd -S "(localdb)\MSSQLLocalDB" -i Schema.sql
 
@@ -45,7 +48,7 @@ IF NOT EXISTS (SELECT 1 FROM dbo.Kampanya)
 BEGIN
     INSERT INTO dbo.Kampanya (FirmaAdi, FirmaLokasyonX, FirmaLokasyonY, KampanyaIcerik, KampanyaSuresi, KampanyaTarih, Tur)
     VALUES
-    (N'Ornek Firma', 41, 29, N'Yaz kampanyasi', 30, N'2026-01-01', N'yaz'),
-    (N'Ikinci Firma', 39, 35, N'Kis indirimi', 14, N'2026-02-01', N'kis');
+    (N'Ornek Firma', 41, 29, N'Yaz kampanyasi', 30, N'2026-01-01', N'Giyim'),
+    (N'Ikinci Firma', 39, 35, N'Kis indirimi', 14, N'2026-02-01', N'Elektronik');
 END
 GO

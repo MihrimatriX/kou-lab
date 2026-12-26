@@ -25,8 +25,14 @@
                     <tr>
                         <td>@item.UyeId</td>
                         <td>@item.UyeAd</td>
-                        <td><img src="@item.UyeFoto" width="250" height="250" /></td>
-                        <td>@item.Kitap.KitapAd</td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(item.UyeFoto))
+                            {
+                                <img src="@item.UyeFoto" width="250" height="250" />
+                            }
+                        </td>
+                        <td>@item.CezaliKitap</td>
+                        <td>@string.Join(", ", item.Kitap.Select(x => x.KitapAd))</td>
                     </tr>
                 }
             </tbody>

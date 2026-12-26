@@ -2,6 +2,7 @@
  * YUV -> RGB (BT.601) ve BMP kaydi.
  * Kullanim: yuv_rgb_cli <dosya.yuv> <genislik> <yukseklik> <format> [cikis_klasoru]
  * format: 0=4:4:4  1=4:2:2  2=4:2:0
+ * Arguman verilmezse (cift tiklama veya .yuv dosyasini exe'ye birakma) degerleri sorar.
  */
 
 #include "YuvToRgbCore.h"
@@ -14,6 +15,14 @@
 #include <sstream>
 #include <string>
 #include <vector>
+
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <conio.h>
+#endif
 
 namespace fs = std::filesystem;
 
@@ -88,28 +97,88 @@ static void printUsage(const char* argv0)
 		<< "cikis_klasoru: varsayilan \"frames\"\n";
 }
 
-int main(int argc, char* argv[])
+/** Bir satir okur; Turkce harfli yollar icin Windows konsolunda UTF-16 okuyup program kod sayfasina cevirir (manifestli exe'de UTF-8). */
+static std::string readLine()
 {
-	if (argc < 5 || argc > 6) {
+	std::string line;
+#ifdef _WIN32
+	HANDLE in = GetStdHandle(STD_INPUT_HANDLE);
+	DWORD mode = 0;
+	if (GetConsoleMode(in, &mode)) {
+		wchar_t buf[2048];
+		DWORD count = 0;
+		if (ReadConsoleW(in, buf, 2048, &count, nullptr) && count > 0) {
+			const int size = WideCharToMultiByte(CP_ACP, 0, buf, static_cast<int>(count), nullptr, 0, nullptr, nullptr);
+			line.resize(static_cast<size_t>(size));
+			WideCharToMultiByte(CP_ACP, 0, buf, static_cast<int>(count), line.data(), size, nullptr, nullptr);
+		}
+	} else
+#endif
+	{
+		std::getline(std::cin, line);
+	}
+	const char* bosluk = " \t\r\n\""; // surukle-birak yolu tirnak icinde yazar
+	const size_t bas = line.find_first_not_of(bosluk);
+	if (bas == std::string::npos) {
+		return "";
+	}
+	return line.substr(bas, line.find_last_not_of(bosluk) - bas + 1);
+}
+
+static std::string ask(const std::string& soru, const std::string& varsayilan)
+{
+	std::cout << soru << " [varsayilan " << varsayilan << "]: " << std::flush;
+	const std::string cevap = readLine();
+	return cevap.empty() ? varsayilan : cevap;
+}
+
+static int run(int argc, char* argv[])
+{
+	std::string yuvPath, widthText, heightText, formatText;
+	std::string outDir = "frames";
+	if (argc <= 2) {
+		if (argc == 2) {
+			yuvPath = argv[1];
+			std::cout << "YUV dosyasi: " << yuvPath << "\n";
+		} else {
+			std::cout << ".yuv dosyasini bu pencereye surukleyip birakabilir veya yolu yazabilirsiniz.\n"
+				<< "YUV dosyasi yolu: " << std::flush;
+			yuvPath = readLine();
+		}
+		if (yuvPath.empty()) {
+			std::cout << "Iptal.\n";
+			return 1;
+		}
+		widthText = ask("Genislik", "1920");
+		heightText = ask("Yukseklik", "1080");
+		formatText = ask("Format 0=4:4:4  1=4:2:2  2=4:2:0", "2");
+		outDir = ask("Cikis klasoru", outDir);
+	} else if (argc == 5 || argc == 6) {
+		yuvPath = argv[1];
+		widthText = argv[2];
+		heightText = argv[3];
+		formatText = argv[4];
+		if (argc == 6) {
+			outDir = argv[5];
+		}
+	} else {
 		printUsage(argv[0]);
 		return 1;
 	}
 
-	const std::string yuvPath = argv[1];
 	int width = 0;
 	int height = 0;
 	int format = 0;
 	{
-		std::istringstream ws(argv[2]);
-		std::istringstream hs(argv[3]);
-		std::istringstream fs(argv[4]);
+		std::istringstream ws(widthText);
+		std::istringstream hs(heightText);
+		std::istringstream fs(formatText);
 		if (!(ws >> width) || !(hs >> height) || !(fs >> format)) {
 			std::cerr << "Gecersiz sayisal arguman.\n";
 			return 1;
 		}
 	}
 
-	std::string outDir = (argc >= 6) ? argv[5] : "frames";
 	std::error_code ec;
 	fs::create_directories(outDir, ec);
 	if (ec) {
@@ -142,4 +211,27 @@ int main(int argc, char* argv[])
 
 	std::cout << "Tamamlandi. BMP dosyalari: " << fs::absolute(outDir).string() << "\n";
 	return 0;
+}
+
+int main(int argc, char* argv[])
+{
+#ifdef _WIN32
+	SetConsoleOutputCP(CP_UTF8);
+#endif
+	int result = 1;
+	try {
+		result = run(argc, argv);
+	} catch (const std::exception& e) {
+		// Butun kareler bellege alinir: cok buyuk dosyada bellek yetmeyebilir.
+		std::cerr << "Hata: " << e.what() << "\n";
+	}
+#ifdef _WIN32
+	// Cift tiklamayla acildiysa mesajlar okunmadan pencere kapanmasin.
+	DWORD pid = 0;
+	if (GetConsoleProcessList(&pid, 1) == 1) {
+		std::cout << "\nKapatmak icin bir tusa basin..." << std::flush;
+		_getch();
+	}
+#endif
+	return result;
 }

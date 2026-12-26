@@ -46,19 +46,19 @@ public class Graphic extends JPanel implements KeyListener, ActionListener {
      kullanilacagi zaman bu sira goz onunde tutulmalidir*/
     public Graphic() {
         try {
-            heart = ImageIO.read(new FileImageInputStream(new File("heart.png")));
-            darth = ImageIO.read(new FileImageInputStream(new File("darth.png")));
-            luke = ImageIO.read(new FileImageInputStream(new File("luke.png")));
-            master = ImageIO.read(new FileImageInputStream(new File("master.png")));
-            reward = ImageIO.read(new FileImageInputStream(new File("reward.png")));
-            kylo = ImageIO.read(new FileImageInputStream(new File("kylo.png")));
-            stormtrooper = ImageIO.read(new FileImageInputStream(new File("stormtrooper.png")));
-            right = ImageIO.read(new FileImageInputStream(new File("right.png")));
-            left = ImageIO.read(new FileImageInputStream(new File("left.png")));
-            up = ImageIO.read(new FileImageInputStream(new File("up.png")));
-            down = ImageIO.read(new FileImageInputStream(new File("down.png")));
-            win = ImageIO.read(new FileImageInputStream(new File("win.png")));
-            gameover = ImageIO.read(new FileImageInputStream(new File("gameover.png")));
+            heart = ImageIO.read(new FileImageInputStream(starWarsProject.dosya("heart.png", "src/res")));
+            darth = ImageIO.read(new FileImageInputStream(starWarsProject.dosya("darth.png", "src/res")));
+            luke = ImageIO.read(new FileImageInputStream(starWarsProject.dosya("luke.png", "src/res")));
+            master = ImageIO.read(new FileImageInputStream(starWarsProject.dosya("master.png", "src/res")));
+            reward = ImageIO.read(new FileImageInputStream(starWarsProject.dosya("reward.png", "src/res")));
+            kylo = ImageIO.read(new FileImageInputStream(starWarsProject.dosya("kylo.png", "src/res")));
+            stormtrooper = ImageIO.read(new FileImageInputStream(starWarsProject.dosya("stormtrooper.png", "src/res")));
+            right = ImageIO.read(new FileImageInputStream(starWarsProject.dosya("right.png", "src/res")));
+            left = ImageIO.read(new FileImageInputStream(starWarsProject.dosya("left.png", "src/res")));
+            up = ImageIO.read(new FileImageInputStream(starWarsProject.dosya("up.png", "src/res")));
+            down = ImageIO.read(new FileImageInputStream(starWarsProject.dosya("down.png", "src/res")));
+            win = ImageIO.read(new FileImageInputStream(starWarsProject.dosya("win.png", "src/res")));
+            gameover = ImageIO.read(new FileImageInputStream(starWarsProject.dosya("gameover.png", "src/res")));
         } catch (FileNotFoundException e) {
             e.printStackTrace();
         } catch (IOException e) {
@@ -285,8 +285,8 @@ public class Graphic extends JPanel implements KeyListener, ActionListener {
 
         if (key == KeyEvent.VK_LEFT) {
             
-        	if (choosenCharacterX <= 60) {
-                choosenCharacterX = 60;
+        	if (choosenCharacterX <= 66) {/*en soldaki sutun; 60 iken harita disina (sutun -1) bakiliyordu*/
+                choosenCharacterX = 66;
 
             } else {
 
@@ -307,8 +307,8 @@ public class Graphic extends JPanel implements KeyListener, ActionListener {
             }
 
         } else if (key == KeyEvent.VK_RIGHT) {
-            if (choosenCharacterX >= 580) {
-                choosenCharacterX = 580;
+            if (choosenCharacterX >= 586) {
+                choosenCharacterX = 586;
             } else {
 
                 if (grphcMap[grphcChr.get(grphcChr.size() - 1).getLocation().matrixRow][grphcChr.get(grphcChr.size() - 1).getLocation().matrixCol + 1] == 0) {
@@ -325,8 +325,8 @@ public class Graphic extends JPanel implements KeyListener, ActionListener {
             }
         } else if (key == KeyEvent.VK_UP) {
 
-            if (choosenCharacterY <= 130) {
-                choosenCharacterY = 130;
+            if (choosenCharacterY <= 136) {
+                choosenCharacterY = 136;
             } else {
 
                 if (grphcMap[grphcChr.get(grphcChr.size() - 1).getLocation().matrixRow - 1][grphcChr.get(grphcChr.size() - 1).getLocation().matrixCol] == 0) {/*5,6 sola gidince 5,5 sola gidince 5,4 */
@@ -345,8 +345,8 @@ public class Graphic extends JPanel implements KeyListener, ActionListener {
 
             }
         } else if (key == KeyEvent.VK_DOWN) {
-            if (choosenCharacterY >= 540) {
-                choosenCharacterY = 540;
+            if (choosenCharacterY >= 536) {
+                choosenCharacterY = 536;
             } else {
 
                 if (grphcMap[grphcChr.get(grphcChr.size() - 1).getLocation().matrixRow + 1][grphcChr.get(grphcChr.size() - 1).getLocation().matrixCol] == 0) {/*5,6 sola gidince 5,5 sola gidince 5,4 */

@@ -5,3 +5,9 @@
 }
 
     <h2 class="page-header"><i class="fa fa-book"></i>Kitap Ver</h2>
+
+    @if (TempData["Mesaj"] != null)
+    {
+        <p class="alert alert-info">@TempData["Mesaj"]</p>
+    }
+    <p>Geri vermek istediğiniz kitabı <a href="/Uye/Index/">Kitaplarım</a> listesinden seçin.</p>

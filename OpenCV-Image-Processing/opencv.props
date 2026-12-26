@@ -6,8 +6,8 @@
     <_OpenCvLocalBuild>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\.tools\opencv\build'))</_OpenCvLocalBuild>
     <OpenCvRoot Condition="'$(OpenCvRoot)'==''">$(OPENCV_DIR)</OpenCvRoot>
     <OpenCvRoot Condition="'$(OpenCvRoot)'=='' and Exists('$(_OpenCvLocalBuild)\include\opencv2\opencv.hpp')">$(_OpenCvLocalBuild)</OpenCvRoot>
-    <!-- Tek kütüphane adı (sürüme göre: 4.9 -> opencv_world490, 4.10 -> opencv_world4100) -->
-    <OpenCvWorldLib Condition="'$(OpenCvWorldLib)'==''">opencv_world4100.lib</OpenCvWorldLib>
-    <OpenCvWorldDll Condition="'$(OpenCvWorldDll)'==''">opencv_world4100.dll</OpenCvWorldDll>
+    <!-- Tek kütüphane adı (sürüme göre: 4.10 -> opencv_world4100, 5.1 -> opencv_world510) -->
+    <OpenCvWorldLib Condition="'$(OpenCvWorldLib)'==''">opencv_world510.lib</OpenCvWorldLib>
+    <OpenCvWorldDll Condition="'$(OpenCvWorldDll)'==''">opencv_world510.dll</OpenCvWorldDll>
   </PropertyGroup>
 </Project>

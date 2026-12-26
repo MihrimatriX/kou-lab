@@ -12,6 +12,7 @@ namespace SahanaKutuphane.Models
         public Uye()
         {
             Admin = new HashSet<Admin>();
+            Kitap = new HashSet<Kitap>();
         }
 
         public int UyeId { get; set; }
@@ -21,7 +22,7 @@ namespace SahanaKutuphane.Models
         public string UyeAd { get; set; }
 
         [Required]
-        [StringLength(30)]
+        [StringLength(255)] // PBKDF2 özeti
         public string UyeSifre { get; set; }
 
         [StringLength(10)]
@@ -30,11 +31,10 @@ namespace SahanaKutuphane.Models
         [StringLength(10)]
         public string UyeFoto { get; set; }
 
-        public int KitapId { get; set; }
-
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<Admin> Admin { get; set; }
 
-        public virtual Kitap Kitap { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<Kitap> Kitap { get; set; }
     }
 }

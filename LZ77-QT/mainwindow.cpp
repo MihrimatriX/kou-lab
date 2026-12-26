@@ -29,7 +29,12 @@ void MainWindow::on_lz77_clicked()
         return;
     }
 
-    const int metin_boyutu = utf8.size();
+    if (utf8.size() > 256 * 1024 * 1024) {
+        QMessageBox::warning(this, tr("Uyarı"), tr("Metin çok büyük (en fazla 256 MB)."));
+        return;
+    }
+
+    const int metin_boyutu = static_cast<int>(utf8.size());
     int token_sayisi = 0;
     Lz77Token *encoded = lz77_encode(utf8.constData(), metin_boyutu, &token_sayisi);
     if (!encoded) {

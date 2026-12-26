@@ -29,7 +29,7 @@ public class FisEkleme extends javax.swing.JFrame
         jLabel8 = new javax.swing.JLabel();
         jLabel9 = new javax.swing.JLabel();
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
 
         jLabel1.setFont(new java.awt.Font("Tahoma", 1, 36)); // NOI18N
         jLabel1.setText("     ::: FİŞ EKLEME :::");
@@ -137,14 +137,23 @@ public class FisEkleme extends javax.swing.JFrame
         String malzeme = urun.getText();
         String tarih = tarihyeri.getText();
         
-        int fisno = Integer.parseInt(receipt.getText());
-        int fiyat = Integer.parseInt(price.getText());
+        int fisno, fiyat, kdv;
+        try {
+            fisno = Integer.parseInt(receipt.getText().trim());
+            fiyat = Integer.parseInt(price.getText().trim());
+            kdv = Integer.parseInt(vat.getText().trim());
+        } catch (NumberFormatException e) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Receipt, V.A.T ve Price alanlarına tam sayı girin.");
+            return;
+        }
         String top = sum.getText();
-        int kdv = Integer.parseInt(vat.getText());
         
-        String UrunKDVFiyat = "";
-        arac.VeriEkle(comp, tarih, fisno, UrunKDVFiyat, top);
-        setVisible(false);
+        String UrunKDVFiyat = malzeme + " %" + kdv + " " + fiyat;
+        if (arac.VeriEkle(comp, tarih, fisno, UrunKDVFiyat, top)) {
+            dispose();
+        } else {
+            javax.swing.JOptionPane.showMessageDialog(this, "Fiş eklenemedi.");
+        }
     }//GEN-LAST:event_jButton1ActionPerformed
     public static void main(String args[]) {
 

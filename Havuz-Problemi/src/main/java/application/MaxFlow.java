@@ -143,7 +143,7 @@ public class MaxFlow {
      */
     private void updateEdgeAttribute(Graph graph, java.util.ArrayList<EdgeInfo> edgeList, 
                                      int from, int to, String label, String color) {
-        Iterator<Edge> edgeIterator = graph.getEdgeIterator();
+        Iterator<Edge> edgeIterator = graph.edges().iterator();
         while (edgeIterator.hasNext()) {
             Edge edge = edgeIterator.next();
             int id = edge.getIndex();

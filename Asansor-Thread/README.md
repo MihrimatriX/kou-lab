@@ -19,15 +19,15 @@ Modern bir AVM asansör sisteminin çok iş parçacıklı (multi-thread) simüla
 ## 🛠️ Teknoloji Stack
 
 ### Backend
-- **Java 8+**: Ana simülasyon motoru
+- **Java 17+**: Ana simülasyon motoru
 - **Multi-threading**: Eşzamanlı işlem yönetimi
 - **Synchronized methods**: Thread-safe veri erişimi
 
 ### Frontend
 - **HTML5**: Semantik yapı
-- **Tailwind CSS**: Modern, responsive tasarım
+- **Tailwind CSS 4.3.5**: Modern, responsive tasarım (`web-ui/css`, internet gerekmez)
 - **Vanilla JavaScript**: Hafif, hızlı frontend
-- **Font Awesome**: İkonlar ve görsel öğeler
+- **Font Awesome 7.3.1**: İkonlar ve görsel öğeler (`web-ui/fontawesome`)
 
 ## 📁 Proje Yapısı
 
@@ -46,7 +46,9 @@ AsansorThread/
 │   └── YolcuGelisi.java             # Yolcu davranış modeli
 ├── web-ui/
 │   ├── index.html                   # Modern web arayüzü
-│   └── app.js                       # Frontend JavaScript
+│   ├── app.js                       # Frontend JavaScript
+│   ├── css/                         # Tailwind kaynağı ve üretilmiş CSS
+│   └── fontawesome/                 # İkon fontu
 ├── out/                             # Derlenmiş Java sınıfları
 └── README.md                        # Bu dosya
 ```
@@ -54,16 +56,26 @@ AsansorThread/
 ## 🚀 Kurulum ve Çalıştırma
 
 ### Gereksinimler
-- **Java 8+** (JDK)
+- **Java 17+** (JDK)
 - **Modern web tarayıcısı** (Chrome, Firefox, Safari, Edge)
 - **IDE** (IntelliJ IDEA, Eclipse, VS Code) - Opsiyonel
 
 ### 1. Java Simülasyonunu Çalıştırma
 
+#### Windows exe
+
+`RUN.bat` hazır `dist\Asansor-Thread\AsansorThread.exe` dosyasını açar, yoksa önce üretir. Elle üretmek için depo kökünde:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build-java.ps1 -Project Asansor-Thread
+```
+
+Java çalışma ortamı pakete dahildir; başka bilgisayara taşırken `dist\Asansor-Thread` klasörünün tamamını kopyalayın.
+
 #### Komut Satırı ile:
 ```bash
 # Projeyi derle
-javac -d out src/com/asansor/thread/*.java
+javac -encoding UTF-8 -d out src/com/asansor/thread/*.java
 
 # Simülasyonu başlat
 java -cp out com.asansor.thread.AsansorProgrami
@@ -76,19 +88,14 @@ java -cp out com.asansor.thread.AsansorProgrami
 
 ### 2. Web Arayüzünü Çalıştırma
 
-```bash
-# Web arayüzünü aç
-cd web-ui
-# index.html dosyasını tarayıcıda açın
-# Veya basit HTTP sunucusu ile:
-python -m http.server 8000
-# http://localhost:8000 adresine gidin
-```
+`web-ui/index.html` dosyasına çift tıklayın (exe paketinde `dist\Asansor-Thread\web-ui\index.html`). Sunucu veya internet gerekmez. Arayüz kendi rastgele verisiyle çalışan bağımsız bir demodur, Java simülasyonuna bağlı değildir.
+
+`index.html` veya `app.js` içinde yeni Tailwind sınıfı kullanırsanız `css/tailwind.css` dosyasını yeniden üretin; komut `css/tailwind.src.css` dosyasının başındadır.
 
 ## 🎮 Kullanım
 
 ### Java Simülasyonu
-- Program otomatik olarak 10 saniye çalışır
+- Program otomatik olarak 10 saniye çalışır, sonra kapanmak için Enter bekler
 - Konsol çıktısında gerçek zamanlı veriler görünür
 - Thread'ler eşzamanlı olarak çalışır
 
@@ -151,7 +158,7 @@ generateSimulationData() {
 #### Java Derleme Hatası
 ```bash
 # Sınıf yolu kontrolü
-javac -cp . -d out src/com/asansor/thread/*.java
+javac -encoding UTF-8 -cp . -d out src/com/asansor/thread/*.java
 ```
 
 #### Thread Deadlock
@@ -160,5 +167,4 @@ javac -cp . -d out src/com/asansor/thread/*.java
 
 #### Web Arayüzü Çalışmıyor
 - Tarayıcı konsolunu kontrol edin
-- CORS politikalarını kontrol edin
-- HTTP sunucusu kullanın (file:// protokolü sınırlıdır)
+- `css` ve `fontawesome` klasörlerinin `index.html` ile aynı yerde olduğundan emin olun

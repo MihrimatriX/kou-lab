@@ -2,31 +2,71 @@
 #include <stdlib.h>
 #include <math.h>
 #include <time.h>
+#ifdef _WIN32
+#include <windows.h>
+#include <conio.h>
+#endif
 
 /* MSVC ve tum derleyiciler: VLA yerine sabit ust sinir */
 #define MC_MAX_N 32
 
 static void cark(void);
-static void ozdegerbul(int n, float matris[][MC_MAX_N], double ozdeger[]);
-static void schur(int n, float matris[][MC_MAX_N], double ozdeger[]);
-static void ozvektorbul(int n, float matris[][MC_MAX_N], double ozdeger[]);
+static void ozdegerbul(int n, float matris[][MC_MAX_N], double ozdeger[], double sanal[]);
+static void schur(int n, float matris[][MC_MAX_N], double ozdeger[], double sanal[]);
+static void ozvektorbul(int n, float matris[][MC_MAX_N], double ozdeger[], double sanal[]);
 static void nilpotent(int n);
 
 int main()
 {
+#ifdef _WIN32
+    SetConsoleOutputCP(65001);
+#endif
     srand((unsigned int)time(NULL));
     cark();
+#ifdef _WIN32
+    /* Cift tiklamayla acildiysa sonuc gorulmeden pencere kapanmasin. */
+    {
+        DWORD pid;
+        if (GetConsoleProcessList(&pid, 1) == 1) {
+            printf("\nKapatmak icin bir tusa basin...");
+            fflush(stdout);
+            _getch();
+        }
+    }
+#endif
     return 0;
+}
+
+/* Satirin kalanini atar; girdi bittiyse programi kapatir. */
+static void satiri_temizle(void)
+{
+    int c;
+    while((c = getchar()) != '\n') {
+        if(c == EOF) exit(0);
+    }
+}
+
+/* alt-ust araliginda bir tam sayi okuyana kadar sorar. */
+static int tam_sayi_oku(const char* soru, int alt, int ust)
+{
+    int deger;
+    for(;;) {
+        printf("%s", soru);
+        if(scanf("%d", &deger) == 1 && deger >= alt && deger <= ust) {
+            return deger;
+        }
+        satiri_temizle();
+        printf("Hata: %d ile %d arasinda bir tam sayi giriniz.\n", alt, ust);
+    }
 }
 
 static void cark(void)
 {
-    int rastgele, donus_sayisi;
+    int rastgele = 0, donus_sayisi;
     int i, j, n;
-    char* islemler[] = {"Oz Deger Bul", "Shur Teoremi", "Oz Vektor Bul", "Nilpotent Matris"};
+    const char* islemler[] = {"Oz Deger Bul", "Shur Teoremi", "Oz Vektor Bul", "Nilpotent Matris"};
 
-    printf("Cark kac defa donsun: ");
-    scanf("%d", &donus_sayisi);
+    donus_sayisi = tam_sayi_oku("Cark kac defa donsun: ", 1, 1000);
 
     for(i = 0; i<donus_sayisi; i++) {
         printf("Cark donuyor");
@@ -38,16 +78,11 @@ static void cark(void)
     printf("Secilen sayi:%d \n", rastgele);
     printf("Secilen islem:\"%s\" \n", islemler[rastgele]);
 
-    printf("Matris boyutu icin bir n sayisi giriniz: ");
-    scanf("%d", &n);
-
-    if (n < 1 || n > MC_MAX_N) {
-        printf("Hata: n degeri 1 ile %d arasinda olmalidir.\n", MC_MAX_N);
-        return;
-    }
+    /* Ozdeger formulleri yalnizca 1x1, 2x2 ve 3x3 icin yazili */
+    n = tam_sayi_oku("Matris boyutu icin bir n sayisi giriniz: ", 1, rastgele == 3 ? MC_MAX_N : 3);
 
     float matris[MC_MAX_N][MC_MAX_N];
-    double ozdeger[MC_MAX_N];
+    double ozdeger[MC_MAX_N], sanal[MC_MAX_N];
 
     if(rastgele == 3)
     {
@@ -58,7 +93,10 @@ static void cark(void)
     for(i=0; i<n; i++) {
         for(j=0; j<n; j++) {
             printf("[%d][%d]: ", i, j);
-            scanf("%f", &matris[i][j]);
+            while(scanf("%f", &matris[i][j]) != 1) {
+                satiri_temizle();
+                printf("Lutfen bir sayi giriniz.\n[%d][%d]: ", i, j);
+            }
         }
     }
 
@@ -70,21 +108,27 @@ static void cark(void)
     }
 
 
-    ozdegerbul(n, matris, ozdeger);
+    ozdegerbul(n, matris, ozdeger, sanal);
 
     if(rastgele == 1) {
-        schur(n, matris, ozdeger);
+        schur(n, matris, ozdeger, sanal);
     }
     else if(rastgele == 2)
     {
-        ozvektorbul(n, matris, ozdeger);
+        ozvektorbul(n, matris, ozdeger, sanal);
     }
 
 }
 
-static void ozdegerbul(int n, float matris[][MC_MAX_N], double ozdeger[])
+/* Ozdegerlerin gercel kismi ozdeger, sanal kismi sanal dizisine yazilir. */
+static void ozdegerbul(int n, float matris[][MC_MAX_N], double ozdeger[], double sanal[])
 {
     int i, j, k;
+
+    for(i=0; i<n; i++) {
+        ozdeger[i] = 0;
+        sanal[i] = 0;
+    }
 
     if(n==1) {
         ozdeger[0] = matris[0][0];
@@ -92,18 +136,25 @@ static void ozdegerbul(int n, float matris[][MC_MAX_N], double ozdeger[])
 
     if(n==2) {
 //                        kok  b2                               - (4ac) (a=1)
-        float kok_delta = sqrt((pow(matris[0][0]+matris[1][1],2)) - (4*(matris[0][0]*matris[1][1] - matris[0][1]*matris[1][0])));
-     //   if (kok_delta < 0 ) printf("Uyari kokler irrasyonel sayilardir\n");
-        ozdeger[0] = ((matris[0][0] +matris[1][1]) -kok_delta) / 2;
-        ozdeger[1] = ((matris[0][0] +matris[1][1]) +kok_delta) / 2;
+        double iz = (double)matris[0][0] + matris[1][1];
+        double delta = iz * iz - 4*((double)matris[0][0]*matris[1][1] - (double)matris[0][1]*matris[1][0]);
+        if(delta >= 0) {
+            ozdeger[0] = (iz - sqrt(delta)) / 2;
+            ozdeger[1] = (iz + sqrt(delta)) / 2;
+        }
+        else { // kokler karmasik
+            ozdeger[0] = ozdeger[1] = iz / 2;
+            sanal[0] = -sqrt(-delta) / 2;
+            sanal[1] = sqrt(-delta) / 2;
+        }
     }
 
     else if(n==3) {
-        float a, b, matris_det;
-		float trA=0, trX=0;
-        int toplam = 0;
+        double a, b, matris_det;
+        double trA=0, trX=0;
+        double toplam = 0;
 
-        float kare_matris[MC_MAX_N][MC_MAX_N];
+        double kare_matris[MC_MAX_N][MC_MAX_N];
 
         /// Matrisini Tr si
         ///Kosegenler toplamı
@@ -112,7 +163,7 @@ static void ozdegerbul(int n, float matris[][MC_MAX_N], double ozdeger[])
             trA += matris[i][i];
         }
 
-        matris_det = ((matris[0][0] * matris[1][1] * matris[2][2]) + (matris[1][0] * matris[2][1] * matris[0][2]) + (matris[2][0] * matris[0][1] * matris[1][2]) - (matris[0][2] * matris[1][1] * matris[2][0]) - (matris[1][2] * matris[2][1] * matris[0][0]) - (matris[2][2] * matris[0][1] * matris[1][0]) );
+        matris_det = (((double)matris[0][0] * matris[1][1] * matris[2][2]) + ((double)matris[1][0] * matris[2][1] * matris[0][2]) + ((double)matris[2][0] * matris[0][1] * matris[1][2]) - ((double)matris[0][2] * matris[1][1] * matris[2][0]) - ((double)matris[1][2] * matris[2][1] * matris[0][0]) - ((double)matris[2][2] * matris[0][1] * matris[1][0]) );
 
         a = -1 * trA;
 
@@ -120,7 +171,7 @@ static void ozdegerbul(int n, float matris[][MC_MAX_N], double ozdeger[])
             for (j=0; j<n; j++) {
                 toplam = 0;
                 for (k=0; k<n; k++) {
-                    toplam  += matris[i][k]*matris[k][j];
+                    toplam  += (double)matris[i][k]*matris[k][j];
                 }
 
             kare_matris[i][j] = toplam;
@@ -132,30 +183,51 @@ static void ozdegerbul(int n, float matris[][MC_MAX_N], double ozdeger[])
             trX += kare_matris[i][i];
         }
 
-        b = ((trA * trA) - trX) / (float)2;
+        b = ((trA * trA) - trX) / 2;
 
-        double s, q, r, t, x1, x2, x3;
+        double s, q, r, t, d;
 
         q = (3 * b - ( a * a )) / 9;
         r = ((9 * a * b) - (27 * (-1 * matris_det)) - (2 * a * a * a)) / 54;
-        s = pow(fabs(r + sqrt(fabs((pow(q,3)) + (pow(r,2))))), 0.33334);
-        t = pow(fabs(r - sqrt(fabs((pow(q,3)) + (r * r)))),    0.33334);
+        d = q*q*q + r*r;
+        if(fabs(d) < 1e-9 * (fabs(q*q*q) + r*r + 1e-9)) {
+            d = 0; // yuvarlama hatasi cakisik kokleri karmasik gostermesin
+        }
 
-        x1 = s + t - ( a / 3 );
-        x2 = -1 * ( (s + t) / 2 ) - ( a / 3  ) + (float)0.8660 * (s - t);
-        x3 = -1 * ( (s + t) / 2 ) - ( a / 3 ) - (float)0.8660 * (s - t);
-
-        ozdeger[0] = x1;
-        ozdeger[1] = x2;
-        ozdeger[2] = x3;
+        if(d >= 0) {
+            s = cbrt(r + sqrt(d));
+            t = cbrt(r - sqrt(d));
+            ozdeger[0] = s + t - ( a / 3 );
+            ozdeger[1] = ozdeger[2] = -1 * ( (s + t) / 2 ) - ( a / 3 );
+            if(d > 0) {
+                sanal[1] = sqrt(3.0) / 2 * (s - t);
+                sanal[2] = -1 * sanal[1];
+            }
+        }
+        else { // uc kok de gercel
+            double aci = acos(r / sqrt(-1 * q*q*q));
+            double pi = acos(-1.0);
+            for(i=0; i<n; i++) {
+                ozdeger[i] = 2 * sqrt(-1 * q) * cos((aci + 2*pi*i) / 3) - ( a / 3 );
+            }
+        }
     }
 
     for(i=0; i<n; i++)
     {
-        printf("ozdeger %d: %f\n",i+1,  ozdeger[i]);
+        if(sanal[i] != 0) {
+            printf("ozdeger %d: %f %+fi\n",i+1,  ozdeger[i], sanal[i]);
+        }
+        else {
+            printf("ozdeger %d: %f\n",i+1,  ozdeger[i]);
+        }
     }
     FILE* ozdegertxt;
     ozdegertxt = fopen("ozdeger.txt", "w");
+    if(ozdegertxt == NULL) {
+        printf("ozdeger.txt dosyasi yazilamadi.\n");
+        return;
+    }
     fputs("Matris: \n", ozdegertxt);
     for(i=0; i<n; i++) {
         for(j=0; j<n; j++)
@@ -167,12 +239,17 @@ static void ozdegerbul(int n, float matris[][MC_MAX_N], double ozdeger[])
     //fputs("Delta: %d" + kok_delta, ozdegertxt);
     fputs("Ozdegerler: ", ozdegertxt);
     for(i=0; i<n; i++) {
-        fprintf(ozdegertxt, "%f ", ozdeger[i]);
+        if(sanal[i] != 0) {
+            fprintf(ozdegertxt, "%f%+fi ", ozdeger[i], sanal[i]);
+        }
+        else {
+            fprintf(ozdegertxt, "%f ", ozdeger[i]);
+        }
     }
     fclose(ozdegertxt);
 }
 
-static void schur(int n, float matris[][MC_MAX_N], double ozdeger[])
+static void schur(int n, float matris[][MC_MAX_N], double ozdeger[], double sanal[])
 {
     double oz_toplam=0, kose_toplam=0;
     int i;
@@ -183,23 +260,28 @@ static void schur(int n, float matris[][MC_MAX_N], double ozdeger[])
         kose_toplam += pow(matris[i][i], 2);
     }
 
-    // Özdeğer karelerinin toplamı
+    // Özdeğer karelerinin toplamı (karmaşıksa mutlak değerin karesi)
     for(i=0; i<n; i++) {
-        oz_toplam += pow(ozdeger[i], 2);
+        oz_toplam += pow(ozdeger[i], 2) + pow(sanal[i], 2);
     }
 
     schurtxt = fopen("schur.txt", "w");
+    if(schurtxt == NULL) {
+        printf("schur.txt dosyasi yazilamadi.\n");
+        return;
+    }
     printf("\nSchur Teoremi Sonuclari:\n");
     printf("Ozdeger karelerinin toplami: %.6f\n", oz_toplam);
     printf("Kosegen kareleri toplami: %.6f\n", kose_toplam);
     fprintf(schurtxt, "Ozdeger karelerinin toplamı: %.6f\n", oz_toplam);
     fprintf(schurtxt, "Kosegen kareleri toplamı: %.6f\n", kose_toplam);
 
-    if(kose_toplam > oz_toplam) {
+    // Yuvarlama farkı "daha fazla" sayılmasın
+    if(kose_toplam - oz_toplam > 1e-6 * (1 + oz_toplam)) {
         printf("Kosegen karelerinin toplami daha fazladir\n");
         fprintf(schurtxt, "Kosegen karelerinin toplamı daha fazladır\n");
     }
-    else if(kose_toplam < oz_toplam){
+    else if(oz_toplam - kose_toplam > 1e-6 * (1 + oz_toplam)){
         printf("Ozdeger karelerinin toplami daha fazladir\n");
         fprintf(schurtxt, "Ozdeger karelerinin toplamı daha fazladır\n");
     }
@@ -210,15 +292,63 @@ static void schur(int n, float matris[][MC_MAX_N], double ozdeger[])
     fclose(schurtxt);
 }
 
-static void ozvektorbul(int n, float matris[][MC_MAX_N], double ozdeger[])
+/* (A-λI)x = 0 denkleminin sıfırdan farklı bir çözümü (n = 1, 2, 3). */
+static void cozum_vektoru(int n, double m[3][3], double v[3])
+{
+    int i, j;
+    double enbuyuk = 0;
+
+    v[0] = 1; v[1] = 0; v[2] = 0;
+
+    // 3x3: iki satırın vektörel çarpımı ikisine de diktir; en büyük olanı en güveniliri
+    for(i = 0; n == 3 && i < 3; i++) {
+        const double *p = m[i], *q = m[(i + 1) % 3];
+        double c[3], boy;
+        c[0] = p[1]*q[2] - p[2]*q[1];
+        c[1] = p[2]*q[0] - p[0]*q[2];
+        c[2] = p[0]*q[1] - p[1]*q[0];
+        boy = c[0]*c[0] + c[1]*c[1] + c[2]*c[2];
+        if(boy > 1e-9 && boy > enbuyuk) {
+            enbuyuk = boy;
+            for(j = 0; j < 3; j++) v[j] = c[j];
+        }
+    }
+
+    // 2x2 ya da satırların hepsi orantılı: sıfır olmayan ilk satıra dik vektör
+    for(i = 0; n > 1 && enbuyuk == 0 && i < n; i++) {
+        if(fabs(m[i][0]) > 1e-5 || fabs(m[i][1]) > 1e-5) {
+            v[0] = m[i][1]; v[1] = -m[i][0]; v[2] = 0;
+            enbuyuk = 1;
+        }
+        // yalnızca üçüncü eleman doluysa (1, 0, 0) zaten çözüm
+    }
+
+    // İlk sıfır olmayan eleman 1 olacak şekilde ölçekle
+    for(i = 0; i < n; i++) {
+        if(fabs(v[i]) > 1e-6) {
+            double bol = v[i];
+            for(j = 0; j < n; j++) {
+                v[j] /= bol;
+                if(fabs(v[j]) < 1e-9) v[j] = 0;
+            }
+            break;
+        }
+    }
+}
+
+static void ozvektorbul(int n, float matris[][MC_MAX_N], double ozdeger[], double sanal[])
 {
     int i, j, k;
-    float temp_matris[MC_MAX_N][MC_MAX_N];
+    double temp_matris[3][3] = {{0}};
+    double vektor[3];
     
     printf("\nOz Vektorler:\n");
-    printf("Not: Bu basit bir implementasyondur. Karmaşık özdeğerler için Gauss eliminasyon kullanılmalıdır.\n\n");
     
     for(k = 0; k < n; k++) {
+        if(sanal[k] != 0) {
+            printf("Ozdeger %.6f %+.6fi icin oz vektor: (Hesaplanamadi - ozdeger karmasik)\n", ozdeger[k], sanal[k]);
+            continue;
+        }
         printf("Ozdeger %.6f icin oz vektor: ", ozdeger[k]);
 
         // (A - λI) matrisi oluştur
@@ -231,41 +361,12 @@ static void ozvektorbul(int n, float matris[][MC_MAX_N], double ozdeger[])
             }
         }
 
-        // Basit çözüm: 2x2 veya 3x3 için
-        if(n == 2) {
-            // 2x2 için: (A-λI)x = 0
-            // İlk satırı kullanarak çöz
-            if(fabs(temp_matris[0][0]) > 1e-6 || fabs(temp_matris[0][1]) > 1e-6) {
-                printf("(");
-                if(fabs(temp_matris[0][0]) < 1e-6) {
-                    printf("1, 0");
-                } else if(fabs(temp_matris[0][1]) < 1e-6) {
-                    printf("0, 1");
-                } else {
-                    printf("1, %.6f", -temp_matris[0][0] / temp_matris[0][1]);
-                }
-                printf(")");
-            } else {
-                printf("(1, 0)");
-            }
+        cozum_vektoru(n, temp_matris, vektor);
+        printf("(");
+        for(i = 0; i < n; i++) {
+            printf("%s%.6g", i ? ", " : "", vektor[i]);
         }
-        else if(n == 3) {
-            // 3x3 için basit yaklaşım
-            printf("(");
-            printf("1, ");
-            if(fabs(temp_matris[0][1]) > 1e-6) {
-                printf("%.6f, ", -temp_matris[0][0] / temp_matris[0][1]);
-            } else {
-                printf("0, ");
-            }
-            printf("0");
-            printf(")");
-        }
-        else {
-            printf("(Hesaplanamadi - Sadece 2x2 ve 3x3 matrisler destekleniyor)");
-        }
-        
-        printf("\n");
+        printf(")\n");
     }
 }
 
@@ -273,7 +374,8 @@ static void nilpotent(int n)
 {
     int i, j, k, h;
     int var = 0, nilpotent_sayi = 0;
-    int nil_matris[MC_MAX_N][MC_MAX_N], yeni_matris[MC_MAX_N][MC_MAX_N], sonuc[MC_MAX_N][MC_MAX_N];
+    // Kuvvetler hızla büyüdüğü için int taşar; double kullanılır
+    double nil_matris[MC_MAX_N][MC_MAX_N], yeni_matris[MC_MAX_N][MC_MAX_N], sonuc[MC_MAX_N][MC_MAX_N];
     FILE* nilpotenttxt;
 
     // Rastgele matris oluştur
@@ -290,13 +392,17 @@ static void nilpotent(int n)
         }
     }
     nilpotenttxt = fopen("nilpotent.txt", "w");
+    if(nilpotenttxt == NULL) {
+        printf("nilpotent.txt dosyasi yazilamadi.\n");
+        return;
+    }
 
     printf("Uretilen Matris (A):\n");
     fprintf(nilpotenttxt, "Uretilen Matris (A):\n");
     for(i=0; i<n; i++) {
         for(j=0; j<n; j++) {
-            printf("%7d ", nil_matris[i][j]);
-            fprintf(nilpotenttxt, "%7d ", nil_matris[i][j]);
+            printf("%7.0f ", nil_matris[i][j]);
+            fprintf(nilpotenttxt, "%7.0f ", nil_matris[i][j]);
         }
         printf("\n");
         fprintf(nilpotenttxt, "\n");
@@ -309,7 +415,7 @@ static void nilpotent(int n)
         // Matris çarpımı: sonuc = yeni_matris * nil_matris
         for(i=0; i<n; i++) {
             for(j=0; j<n; j++) {
-                int eleman = 0;
+                double eleman = 0;
                 for(k=0; k<n; k++) {
                     eleman += yeni_matris[i][k] * nil_matris[k][j];
                 }
@@ -331,8 +437,8 @@ static void nilpotent(int n)
         fprintf(nilpotenttxt, "A^%d:\n", h+1);
         for(i=0; i<n; i++) {
             for(j=0; j<n; j++) {
-                printf("%7d ", sonuc[i][j]);
-                fprintf(nilpotenttxt, "%7d ", sonuc[i][j]);
+                printf("%7.0f ", sonuc[i][j]);
+                fprintf(nilpotenttxt, "%7.0f ", sonuc[i][j]);
             }
             printf("\n");
             fprintf(nilpotenttxt, "\n");

@@ -3,6 +3,8 @@ package controller;
 import java.awt.Desktop;
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 import javafx.application.Platform;
@@ -84,6 +86,7 @@ public class MainWindowController {
 	public void setUserID(int id) {
 		userID = id;
 		System.out.println("(Main)userid: " + userID);
+		updateUserState();
 	}
 	
 	private Node createPage(int pageIndex) {
@@ -164,8 +167,12 @@ public class MainWindowController {
 							public void run() {
 								bestDatabaseFlag = true;
 								System.out.println("Best thread started");
-								Database.getBestBooks(booksBest);
-								bookTableBest.setItems(booksBest);
+								ObservableList<BookModel> list = FXCollections.observableArrayList();
+								Database.getBestBooks(list);
+								Platform.runLater(() -> {
+									booksBest.setAll(list);
+									bookTableBest.setItems(booksBest);
+								});
 								System.out.println("Best thread end");
 							}
 						}).start();
@@ -184,8 +191,12 @@ public class MainWindowController {
 							public void run() {
 								popularDatabaseFlag = true;
 								System.out.println("Popular thread started");
-								Database.getPopularBooks(booksPopular);
-								bookTablePopular.setItems(booksPopular);
+								ObservableList<BookModel> list = FXCollections.observableArrayList();
+								Database.getPopularBooks(list);
+								Platform.runLater(() -> {
+									booksPopular.setAll(list);
+									bookTablePopular.setItems(booksPopular);
+								});
 								System.out.println("Popular thread ended");
 							}
 						}).start();
@@ -199,20 +210,20 @@ public class MainWindowController {
 	
 	public void setSelectedItemsProp(TableView<BookModel> t) {
 		BookModel model = t.getSelectionModel().getSelectedItem();
+		// sayfa degisince secim bosalir; son secilen kitap gecerli kalsin
+		if(model == null) return;
 		lastSelectedModel = model;
 		
-		try {
-			bookNameT.setText(model.getName());
-			Thread t1 = new Thread(setImage(model));
-			t1.start();
-	        
-			readButton.setDisable(false);
-	        voteButton.setDisable(false);
-		}catch (Exception e) {
-			System.out.println("null");
-		}
+		bookNameT.setText(model.getName());
+		Thread t1 = new Thread(setImage(model));
+		t1.start();
 		
-
+		readButton.setDisable(false);
+		voteButton.setDisable(false);
+		updateUserState();
+	}
+	
+	private void updateUserState() {
         int remainingBook = Database.userVotedBook(userID);
 		if(remainingBook < 10 && userID!=1) {
 			
@@ -230,28 +241,74 @@ public class MainWindowController {
 	public Runnable setImage(BookModel model) {
 		return new Runnable() {
 			public void run() {
-				Image img = new Image(model.getImageLink());
-				if (img.getHeight() == 1.0) img = new Image("file:..\\..\\resource\\no-image.png"); 
-				imgView.setImage(img);
+				Image img = loadCover(model.getImageLink());
+				Platform.runLater(() -> imgView.setImage(img));
 			}
 		};
 		
 	}
 	
-	public void readPDF() {
-		if(Desktop.isDesktopSupported()) {
+	// Kapak yoksa veya yuklenemezse resource/no-image.png
+	static Image loadCover(String link) {
+		if(link != null && !link.isBlank()) {
 			try {
-				Random rand = new Random();
-				File pdf = new File("file:..\\..\\resource\\pdf" + Integer.toString(rand.nextInt(5)+1) + ".pdf");
-				Desktop.getDesktop().open(pdf);
-			}catch(IOException e) {
-				e.printStackTrace();
+				Image img = new Image(link);
+				if (!img.isError() && img.getHeight() > 1.0) return img;
+			} catch (IllegalArgumentException e) {
+				System.out.println("Gecersiz resim adresi: " + link);
 			}
+		}
+		File noImage = resourceFile("no-image.png");
+		return noImage.isFile() ? new Image(noImage.toURI().toString()) : null;
+	}
+	
+	// resource klasoru calisma dizininde, exe baska yerden acildiysa exe'nin yaninda
+	private static File resourceFile(String name) {
+		File file = new File("resource", name);
+		String exe = System.getProperty("jpackage.app-path");
+		if(!file.isFile() && exe != null) {
+			file = new File(new File(exe).getParentFile(), "resource" + File.separator + name);
+		}
+		return file.getAbsoluteFile();
+	}
+	
+	// resource klasorundeki pdf1.pdf ... pdf5.pdf dosyalarindan mevcut olanlar
+	static List<File> pdfFiles() {
+		List<File> pdfs = new ArrayList<File>();
+		for(int i=1; i<=5; i++) {
+			File pdf = resourceFile("pdf" + i + ".pdf");
+			if(pdf.isFile()) pdfs.add(pdf);
+		}
+		return pdfs;
+	}
+	
+	public void readPDF() {
+		List<File> pdfs = pdfFiles();
+		if(pdfs.isEmpty()) {
+			new ErrorMessage("Okunacak PDF bulunamadı.\n\n"
+					+ "Kitapların PDF dosyaları programla birlikte gelmez. Kendi PDF'lerinizi\n"
+					+ "pdf1.pdf, pdf2.pdf ... pdf5.pdf adlarıyla şu klasöre koyun:\n"
+					+ resourceFile("pdf1.pdf").getParent());
+			return;
+		}
+		if(!Desktop.isDesktopSupported()) {
+			new ErrorMessage("Bu bilgisayarda PDF açılamıyor.");
+			return;
+		}
+		try {
+			Desktop.getDesktop().open(pdfs.get(new Random().nextInt(pdfs.size())));
+		}catch(IOException e) {
+			e.printStackTrace();
+			new ErrorMessage("PDF açılamadı. Bilgisayarda bir PDF okuyucu kurulu olduğundan emin olun.");
 		}
 	}
 	
 	public void vote() {
 		int rate = rateBox.getSelectionModel().getSelectedIndex()+1;
+		if(rate == 0) {
+			new ErrorMessage("Lutfen once puan secin");
+			return;
+		}
 		Database.VoteBook(userID, lastSelectedModel.getIsbn(), rate);
 		int remainingBook = Database.userVotedBook(userID);
 		if(remainingBook < 10) 
@@ -264,6 +321,10 @@ public class MainWindowController {
 	
 	public void handleAdminButton() {
 		int choice = adminBox.getSelectionModel().getSelectedIndex();
+		if(choice == -1 || (choice == 1 && lastSelectedModel == null)) {
+			new ErrorMessage(choice == -1 ? "Lutfen bir islem secin" : "Lutfen silinecek kitabi secin");
+			return;
+		}
 
 		if(choice == 0) {
 			Parent root;
@@ -286,7 +347,9 @@ public class MainWindowController {
 		}
 		else if(choice == 1) {
 			Database.deleteBook(lastSelectedModel.getIsbn());
-			books.remove(books.indexOf(lastSelectedModel));
+			books.remove(lastSelectedModel);
+			booksPopular.remove(lastSelectedModel);
+			booksBest.remove(lastSelectedModel);
 		}
 		else if(choice == 2) {
 			Parent root;
@@ -329,6 +392,10 @@ public class MainWindowController {
 	public void getSuggestion() {
 		UBCF.setUser_id(userID);
 		BookModel[] books = UBCF.rating();
+		if(books[0] == null) {
+			new ErrorMessage("Oneri icin yeterli benzer kullanici bulunamadi");
+			return;
+		}
 		
 		Parent root;
 		Stage window = new Stage();

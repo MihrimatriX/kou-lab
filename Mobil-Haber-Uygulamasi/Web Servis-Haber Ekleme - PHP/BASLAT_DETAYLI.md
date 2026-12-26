@@ -2,6 +2,8 @@
 
 ## 📋 Ön Gereksinimler
 
+> Docker Desktop varsa PHP ve MySQL kurmanız gerekmez: `Mobil-Haber-Uygulamasi` klasöründe `docker compose up -d --build`.
+
 ### 1. PHP Kurulumu
 
 #### Seçenek A: XAMPP Kullanımı (Önerilen - Windows için kolay)
@@ -18,8 +20,8 @@
 3. `php.ini-development` dosyasını `php.ini` olarak kopyalayın
 4. `php.ini` dosyasında şu satırları aktif edin:
    ```
+   extension_dir = "ext"
    extension=mysqli
-   extension=pdo_mysql
    ```
 5. PATH ortam değişkenine PHP klasörünü ekleyin
 
@@ -45,32 +47,33 @@ XAMPP/WAMP ile birlikte gelir. Ayrıca kurmanız gerekmiyorsa:
    - `admin_paneli.sql` dosyasını seçin
    - "Git" butonuna tıklayın
 
-3. Veritabanı oluşturulacak: `admin paneli`
+3. Veritabanı (`admin paneli`) ve `kou` kullanıcısı oluşturulacak
 
 ## ⚙️ Yapılandırma
 
-### dbConfig.php Ayarları
+### Veritabanı Ayarları
 
-```php
-$servername = "localhost";
-$username = "root";        // MySQL kullanıcı adı (XAMPP/WAMP varsayılan)
-$password = "";            // MySQL şifresi (XAMPP/WAMP varsayılan boş)
-$dbname = "admin paneli";  // Veritabanı adı
-```
+Ayarlar koda yazılmaz, ortam değişkenlerinden okunur:
+
+| Değişken | Varsayılan |
+|----------|------------|
+| `DB_HOST` | `127.0.0.1` |
+| `DB_PORT` | `3306` |
+| `DB_USER` | `kou` |
+| `DB_PASSWORD` | `kou_lab` |
+| `DB_NAME` | `admin paneli` |
+
+`admin_paneli.sql` bu veritabanını ve `kou` kullanıcısını oluşturur (root ile import edin). Örnek: `$env:DB_PASSWORD = "..."; .\baslat.ps1`
 
 ### API URL Yapılandırması (Mobil Uygulama için)
 
-Mobil uygulamanızda (`src/config/api.ts`):
-```typescript
-// Yerel ağdan erişim için (mobil cihazlardan):
-export const API_BASE_URL = 'http://192.168.1.107:8000';
+Mobil uygulama adresi derlemede `EXPO_PUBLIC_API_URL` ortam değişkeninden (ya da `.env` dosyasından) alır, kodda IP yazılı değildir:
 
-// Sadece bilgisayardan test için:
-// export const API_BASE_URL = 'http://localhost:8000';
-```
+- Emülatör: `http://10.0.2.2:8000` (varsayılan)
+- USB ile bağlı telefon: `http://localhost:8000` + `adb reverse tcp:8000 tcp:8000`
+- Aynı Wi-Fi'daki telefon: `http://BILGISAYAR_IP:8000` + sunucuyu `.\baslat.ps1 -Ag` ile açın
 
-**ÖNEMLİ**: IP adresiniz `192.168.1.107` olarak tespit edildi. 
-Mobil cihazınız aynı Wi-Fi ağında olmalı!
+Adres değişince APK'yı yeniden üretin (`scripts\build-mobile.ps1 -Project Mobil-Haber-Uygulamasi`).
 
 ## 🚀 Sunucuyu Başlatma
 
@@ -79,13 +82,14 @@ Mobil cihazınız aynı Wi-Fi ağında olmalı!
 Terminalde (PowerShell veya CMD):
 
 ```powershell
-cd "C:\Users\AFU\Desktop\DEV\GIT\kou-lab\Mobil-Haber-Uygulamasi\Web Servis-Haber Ekleme - PHP"
-php -S 0.0.0.0:8000
+cd "Mobil-Haber-Uygulamasi\Web Servis-Haber Ekleme - PHP"
+.\baslat.ps1        # yalnızca bu bilgisayar
+.\baslat.ps1 -Ag    # aynı ağdaki telefon da erişsin
 ```
 
 **Not**: Port 8000 kullanılamıyorsa farklı bir port kullanın:
 ```powershell
-php -S 0.0.0.0:8080
+php -S 127.0.0.1:8080
 ```
 
 ### Yöntem 2: XAMPP/WAMP Apache Kullanımı
@@ -105,14 +109,14 @@ Tarayıcıda açın: `http://localhost:8000/json.php?json`
 
 **Hata Alırsanız**:
 - MySQL servisi çalışıyor mu?
-- `dbConfig.php` ayarları doğru mu?
+- `DB_*` ortam değişkenleri doğru mu?
 - Veritabanı import edildi mi?
 
 ### 2. Admin Girişi
 1. `http://localhost:8000/giris.php` adresine gidin
 2. Giriş bilgileri:
    - **Kullanıcı Adı:** `admin`
-   - **Parola:** `123456`
+   - **İlk parola:** `123456` (değiştirmek için: `php parola-ayarla.php admin`)
 
 ### 3. Haber Ekleme
 1. Admin paneline giriş yaptıktan sonra `admin.php` sayfası açılır
@@ -120,9 +124,8 @@ Tarayıcıda açın: `http://localhost:8000/json.php?json`
 3. JSON API'de yeni haberi görün
 
 ### 4. Mobil Uygulama Testi
-1. Mobil cihazınızın aynı Wi-Fi ağında olduğundan emin olun
-2. API URL'ini `http://192.168.1.107:8000` olarak ayarlayın
-3. Uygulamayı yenileyin
+1. APK'yı doğru `EXPO_PUBLIC_API_URL` ile üretip kurun (yukarıdaki "API URL Yapılandırması")
+2. Uygulamayı açın, listeyi aşağı çekerek yenileyin
 
 ## 🔧 Sorun Giderme
 
@@ -130,34 +133,31 @@ Tarayıcıda açın: `http://localhost:8000/json.php?json`
 - PHP PATH'e eklenmemiş olabilir
 - XAMPP/WAMP kullanıyorsanız tam path ile çalıştırın:
   ```powershell
-  C:\xampp\php\php.exe -S 0.0.0.0:8000
+  C:\xampp\php\php.exe -S 127.0.0.1:8000
   ```
 
 ### "Connection refused" (Mobil Uygulama)
-- ✅ PHP sunucusu çalışıyor mu? (`php -S 0.0.0.0:8000`)
+- ✅ PHP sunucusu ağa açık mı? (`.\baslat.ps1 -Ag`)
 - ✅ Firewall port 8000'e izin veriyor mu?
   ```powershell
   # Windows Firewall'da port açmak için:
   New-NetFirewallRule -DisplayName "PHP Server" -Direction Inbound -LocalPort 8000 -Protocol TCP -Action Allow
   ```
 - ✅ Telefon ve bilgisayar aynı Wi-Fi ağında mı?
-- ✅ IP adresi doğru mu? (`192.168.1.107`)
+- ✅ APK doğru IP adresiyle mi üretildi?
 
 ### "Database connection failed" Hatası
 - ✅ MySQL/MariaDB servisi çalışıyor mu?
-- ✅ `dbConfig.php` dosyasındaki bilgiler doğru mu?
+- ✅ `DB_*` ortam değişkenleri doğru mu?
 - ✅ Veritabanı oluşturuldu mu? (phpMyAdmin'de kontrol edin)
 
 ### Port Kullanımda Hatası
 Farklı bir port kullanın:
 ```powershell
-php -S 0.0.0.0:8080
+php -S 127.0.0.1:8080
 ```
 
-Ve mobil uygulamada da portu güncelleyin:
-```typescript
-export const API_BASE_URL = 'http://192.168.1.107:8080';
-```
+`EXPO_PUBLIC_API_URL` değerinde de portu güncelleyip APK'yı yeniden üretin.
 
 ## 📱 Mobil Uygulama Entegrasyonu
 
@@ -165,49 +165,46 @@ export const API_BASE_URL = 'http://192.168.1.107:8080';
 
 1. **Tüm Haberleri Getir:**
    ```
-   GET http://192.168.1.107:8000/json.php?json
+   GET http://127.0.0.1:8000/json.php?json
    ```
 
 2. **Haber Görüntülenme Artır:**
    ```
-   GET http://192.168.1.107:8000/json.php?view&id=1
+   POST http://127.0.0.1:8000/json.php?view&id=1
    ```
 
 3. **Haber Beğeni:**
    ```
-   GET http://192.168.1.107:8000/json.php?like&id=1
+   POST http://127.0.0.1:8000/json.php?like&id=1
    ```
 
 4. **Haber Beğenmeme:**
    ```
-   GET http://192.168.1.107:8000/json.php?dislike&id=1
+   POST http://127.0.0.1:8000/json.php?dislike&id=1
    ```
 
 5. **Yeni Haber Bildirimi Kontrolü:**
    ```
-   GET http://192.168.1.107:8000/json.php?notification
+   POST http://127.0.0.1:8000/json.php?notification
    ```
 
 ## 🔐 Güvenlik Notları
 
-⚠️ **ÖNEMLİ**: Bu kod production ortamı için güvenli değildir!
+- Sorgular parametrelidir, parolalar `password_hash` ile saklanır, formlar CSRF anahtarı taşır, çıktılar kaçışlanır
+- İlk admin parolası (`123456`) herkesçe bilinir; sunucuyu ağa açmadan önce değiştirin
+- Beğeni/görüntülenme servisleri kimlik doğrulaması istemez, trafik şifresiz HTTP'dir
 
-- SQL Injection riski var (prepared statements kullanılmamış)
-- Session güvenliği geliştirilebilir
-- Şifreler düz metin olarak saklanıyor
-- CORS ayarları yapılmamış
-
-**Sadece geliştirme/test ortamında kullanın!**
+**İnternete açmayın; yerel ağda ders/deneme amaçlı kullanın.**
 
 ## 📝 Özet
 
 1. ✅ XAMPP/WAMP kurun veya PHP standalone yükleyin
 2. ✅ MySQL servisini başlatın
 3. ✅ Veritabanını import edin (`admin_paneli.sql`)
-4. ✅ `dbConfig.php` ayarlarını kontrol edin
-5. ✅ PHP sunucusunu başlatın: `php -S 0.0.0.0:8000`
+4. ✅ Gerekiyorsa `DB_*` ortam değişkenlerini verin
+5. ✅ PHP sunucusunu başlatın: `.\baslat.ps1`
 6. ✅ Test edin: `http://localhost:8000/json.php?json`
-7. ✅ Mobil uygulamada API URL'ini güncelleyin: `http://192.168.1.107:8000`
+7. ✅ APK'yı doğru `EXPO_PUBLIC_API_URL` ile üretin
 
 ## 🎯 Hızlı Başlangıç (XAMPP ile)
 

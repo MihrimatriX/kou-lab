@@ -48,7 +48,7 @@ public class MainController {
 			
 			// Graf oluştur ve göster
 			Graph graph = createGraph(muslukSayisi);
-			graph.display();
+			GraphWindow.show(graph);
 			
 			// Bir sonraki sayfaya geç
 			Main.setPane(1);
@@ -75,7 +75,7 @@ public class MainController {
 		
 		// Düğümlere label ekle
 		for (Node node : graph) {
-			node.addAttribute("ui.label", node.getId());
+			node.setAttribute("ui.label", node.getId());
 		}
 		
 		return graph;

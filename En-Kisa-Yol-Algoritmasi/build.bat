@@ -9,7 +9,7 @@ cd build
 
 REM CMake konfigürasyonu
 echo CMake konfigürasyonu yapılıyor...
-cmake .. -G "Visual Studio 16 2019" -A x64
+cmake .. -A x64
 if %ERRORLEVEL% neq 0 (
     echo CMake konfigürasyonu başarısız!
     pause

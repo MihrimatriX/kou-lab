@@ -15,7 +15,7 @@ Bu proje, konsol tabanlı ve özelleştirilebilir tahtaya sahip bir Tic-Tac-Toe 
 - `Player.java`: İnsan/Bilgisayar oyuncu mantığı, hamle üretimi
 - `game-save.txt`: Oyun kayıt dosyası (otomatik oluşturulur)
 
-### Derleme ve Çalıştırma (Java 8+)
+### Derleme ve Çalıştırma (Java 17+)
 ```bash
 cd Tic-Tac-Toe
 javac *.java
@@ -30,6 +30,16 @@ Alternatif olarak scriptler:
 # Windows (PowerShell/CMD)
 run.bat
 ```
+
+### Windows exe
+
+`RUN.bat` hazır `dist\Tic-Tac-Toe\TicTacToe.exe` dosyasını açar, yoksa önce üretir. Elle üretmek için depo kökünde:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build-java.ps1 -Project Tic-Tac-Toe
+```
+
+Java çalışma ortamı pakete dahildir; başka bilgisayara taşırken `dist\Tic-Tac-Toe` klasörünün tamamını kopyalayın. Kayıt dosyası `game-save.txt` exe'nin çalıştığı klasörde oluşur.
 
 ### Kullanım Akışı
 1. Oyun başında kayıt yüklemek isteyip istemediğiniz sorulur (Y/N)

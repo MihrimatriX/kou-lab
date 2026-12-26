@@ -11,7 +11,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Compiler flags
 if(MSVC)
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /W4")
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /W4 /utf-8 /EHsc")
 else()
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -Wpedantic")
 endif()
@@ -26,8 +26,9 @@ endif()
 # Include directories
 include_directories(${CMAKE_CURRENT_SOURCE_DIR})
 
-# SFML bulma (opsiyonel)
-find_package(SFML 2.5 COMPONENTS graphics window system QUIET)
+# SFML bulma (opsiyonel, statik bağlanır: exe yanında DLL gerekmez)
+set(SFML_STATIC_LIBRARIES TRUE)
+find_package(SFML 3 COMPONENTS Graphics Window System QUIET)
 
 # Temel kruskal uygulaması (SFML olmadan)
 add_executable(kruskal_basic
@@ -45,22 +46,11 @@ if(SFML_FOUND)
         visual_kruskal.cpp
     )
     
-    target_link_libraries(kruskal_visual
-        sfml-graphics
-        sfml-window
-        sfml-system
+    target_link_libraries(kruskal_visual PRIVATE
+        SFML::Graphics
+        SFML::Window
+        SFML::System
     )
-    
-    # Windows için SFML DLL'lerini kopyala
-    if(WIN32)
-        add_custom_command(TARGET kruskal_visual POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            $<TARGET_FILE:sfml-graphics>
-            $<TARGET_FILE:sfml-window>
-            $<TARGET_FILE:sfml-system>
-            $<TARGET_FILE_DIR:kruskal_visual>
-        )
-    endif()
     
     message(STATUS "SFML bulundu - Görsel uygulama derlenecek")
 else()
@@ -72,6 +62,12 @@ endif()
 add_executable(kruskal_test
     test_kruskal.cpp
 )
+# assert() Release derlemede de çalışsın, yoksa testler hiçbir şeyi denetlemez
+if(MSVC)
+    target_compile_options(kruskal_test PRIVATE /UNDEBUG)
+else()
+    target_compile_options(kruskal_test PRIVATE -UNDEBUG)
+endif()
 
 # Install targets
 install(TARGETS kruskal_basic kruskal_simple_visual

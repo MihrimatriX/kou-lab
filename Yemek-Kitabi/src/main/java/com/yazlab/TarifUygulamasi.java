@@ -15,6 +15,9 @@ public class TarifUygulamasi extends Application {
     @Override
     public void start(Stage primaryStage) {
         try {
+            // tablolar arayüzden önce hazır olmalı; ana ekran açılırken veritabanını okuyor
+            DbConnection.initializeDatabase();
+
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/main.fxml"));
             Parent root = loader.load();
 
@@ -24,8 +27,6 @@ public class TarifUygulamasi extends Application {
             primaryStage.setWidth(1000);
             primaryStage.setHeight(700);
             primaryStage.show();
-
-            DbConnection.initializeDatabase();
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("Uygulama başlatılırken hata oluştu: " + e.getMessage());

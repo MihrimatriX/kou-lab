@@ -1,5 +1,5 @@
 @echo off
 echo Median Cut Sunucu baslatiliyor...
-java -cp "target/classes;target/dependency/*" DSMedianCutServer.MedianCutServer
+java -cp "target/classes;target/lib/*" DSMedianCutServer.MedianCutServer
 pause
 

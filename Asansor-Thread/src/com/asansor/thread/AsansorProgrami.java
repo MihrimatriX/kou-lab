@@ -1,5 +1,6 @@
 package com.asansor.thread;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -8,7 +9,7 @@ public class AsansorProgrami
     public static int[] katNo = {0, 1, 2, 3, 4};
     public static int[] katKuyruk = {0,0,0,0,0};
 
-    public static void main(String[] args) throws InterruptedException
+    public static void main(String[] args) throws InterruptedException, IOException
     {
         int simulasyon_suresi = 10000;
         int rateSimTime = 1;
@@ -39,6 +40,12 @@ public class AsansorProgrami
         AvmCikis.start();
 
         simulasyon.start();
+
+        // Simulasyon suresi doldu: giris/cikis threadlerini durdur, sonuclar okunabilsin diye pencereyi acik tut.
+        AvmGiris.interrupt();
+        AvmCikis.interrupt();
+        System.out.println("Simulasyon bitti. Kapatmak icin Enter'a basin.");
+        System.in.read();
     }
 
 

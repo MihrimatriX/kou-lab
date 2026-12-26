@@ -44,7 +44,7 @@ namespace KruskalAlgorithm {
         }
         
         void drawEdge(const Edge& edge, const std::vector<Point>& nodes, char edgeChar) {
-            if (edge.from >= nodes.size() || edge.to >= nodes.size()) return;
+            if (edge.from >= static_cast<int>(nodes.size()) || edge.to >= static_cast<int>(nodes.size())) return;
             
             Point from = nodes[edge.from];
             Point to = nodes[edge.to];

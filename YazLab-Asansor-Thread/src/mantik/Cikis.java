@@ -49,6 +49,7 @@ public class Cikis extends Thread
 			try
 			{
 				musteriCikis();
+				sleep(10); // kimse yokken boş döngü kilidi sürekli tutmasın
 			}
 			catch (InterruptedException e)
 			{

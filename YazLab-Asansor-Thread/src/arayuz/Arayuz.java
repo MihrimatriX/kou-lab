@@ -37,7 +37,11 @@ public class Arayuz
 				g2d.setStroke(new BasicStroke(2));
 				g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-				draw(g2d);
+				// Listeler asansör threadleri tarafından değiştirilirken çizilirse ConcurrentModificationException oluşuyordu.
+				synchronized (AVM.katlar)
+				{
+					draw(g2d);
+				}
 			}
 		};
 

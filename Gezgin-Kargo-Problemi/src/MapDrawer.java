@@ -123,6 +123,12 @@ public class MapDrawer {
 						optimizer = pathFinder.findOptimizedPath(all, new PathOptimizerListener() {
 							@Override
 							public void onPathFound(Path path) {
+								// Geliştirici kendi threadından çağırıyor; listeler çizim sırasında
+								// değişmesin diye iş arayüz threadına aktarılıyor
+								if (!SwingUtilities.isEventDispatchThread()) {
+									SwingUtilities.invokeLater(() -> onPathFound(path));
+									return;
+								}
 								path.findTime = optimizer != null ? optimizer.secondsPastFromStart() : 0;
 								if (!pathsSoFar.contains(path)) {
 									pathsSoFar.add(0, path);

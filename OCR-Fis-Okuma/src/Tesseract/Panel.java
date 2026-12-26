@@ -15,7 +15,7 @@ public class Panel extends javax.swing.JFrame
 
         jLabel3 = new javax.swing.JLabel();
         kullaniciadi = new javax.swing.JTextField();
-        sifre = new javax.swing.JTextField();
+        sifre = new javax.swing.JPasswordField();
         girisbuton = new javax.swing.JButton();
         jLabel1 = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
@@ -110,7 +110,7 @@ public class Panel extends javax.swing.JFrame
         mesaj.setText("");
         
         String kullanici_adi = kullaniciadi.getText();
-        String parola = new String(sifre.getText());
+        String parola = new String(sifre.getPassword());
         
         boolean girisbasarili = yap.girisYap(kullanici_adi,parola);
         
@@ -168,6 +168,6 @@ public class Panel extends javax.swing.JFrame
     private javax.swing.JLabel jLabel4;
     private javax.swing.JTextField kullaniciadi;
     private javax.swing.JLabel mesaj;
-    private javax.swing.JTextField sifre;
+    private javax.swing.JPasswordField sifre;
     // End of variables declaration//GEN-END:variables
 }

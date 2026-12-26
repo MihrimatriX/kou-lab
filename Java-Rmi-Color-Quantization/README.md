@@ -14,15 +14,15 @@
 
 ## 🔧 Gereksinimler
 
-- **Java**: 11 veya üzeri (JDK)
-- **Maven**: 3.6 veya üzeri
+- **Exe için**: ek kurulum gerekmez (Java pakete gömülüdür)
+- **Kaynaktan derleme için**: JDK 17 veya üzeri ve Maven 3.6 veya üzeri
 - **İşletim Sistemi**: Windows, Linux veya macOS
 
 ### Java Kurulumunu Kontrol Etme
 
 ```bash
 java -version
-# Java 11 veya üzeri olmalı
+# Java 17 veya üzeri olmalı
 
 mvn -version
 # Maven 3.6 veya üzeri olmalı
@@ -65,11 +65,20 @@ mvn clean compile
 mvn package
 ```
 
-Bağımlılıklar `target/dependency/` klasörüne indirilecektir.
+Bağımlılıklar `target/lib/` klasörüne indirilecektir.
 
 ## ▶️ Çalıştırma
 
 **⚠️ ÖNEMLİ:** Sunucuları istemciden **ÖNCE** başlatmanız gerekir!
+
+### Exe ile
+
+```powershell
+# depo kökünde; çıktı: dist\Java-Rmi-Color-Quantization
+.\scripts\build-java.ps1 -Project Java-Rmi-Color-Quantization
+```
+
+Sırasıyla `OctreeSunucu.exe`, `MedianCutSunucu.exe` ve `RenkIndirgeme.exe` (istemci) dosyalarını açın.
 
 ### Windows'ta Çalıştırma
 
@@ -77,7 +86,7 @@ Bağımlılıklar `target/dependency/` klasörüne indirilecektir.
 
 ```powershell
 # Bağımlılıklarla birlikte çalıştır
-java -cp "target/classes;target/dependency/*" DSOctreeServer.OctreeServer
+java -cp "target/classes;target/lib/*" DSOctreeServer.OctreeServer
 ```
 
 Başarılı başlatmada şu mesajı görmelisiniz:
@@ -92,7 +101,7 @@ Bağlantı için hazır.
 #### 2. Median Cut Sunucusunu Başlatın (Terminal 2)
 
 ```powershell
-java -cp "target/classes;target/dependency/*" DSMedianCutServer.MedianCutServer
+java -cp "target/classes;target/lib/*" DSMedianCutServer.MedianCutServer
 ```
 
 Başarılı başlatmada şu mesajı görmelisiniz:
@@ -107,7 +116,7 @@ Bağlantı için hazır.
 #### 3. İstemciyi Başlatın (Terminal 3)
 
 ```powershell
-java -cp "target/classes;target/dependency/*" DSClient.Client
+java -cp "target/classes;target/lib/*" DSClient.Client
 ```
 
 ### Linux/macOS'ta Çalıştırma
@@ -116,13 +125,13 @@ Classpath ayırıcı farklıdır (`:` yerine `;`):
 
 ```bash
 # Octree Sunucu
-java -cp "target/classes:target/dependency/*" DSOctreeServer.OctreeServer
+java -cp "target/classes:target/lib/*" DSOctreeServer.OctreeServer
 
 # Median Cut Sunucu
-java -cp "target/classes:target/dependency/*" DSMedianCutServer.MedianCutServer
+java -cp "target/classes:target/lib/*" DSMedianCutServer.MedianCutServer
 
 # İstemci
-java -cp "target/classes:target/dependency/*" DSClient.Client
+java -cp "target/classes:target/lib/*" DSClient.Client
 ```
 
 ### Hızlı Başlatma (PowerShell Script)
@@ -131,10 +140,10 @@ Windows için `start-servers.ps1` dosyası oluşturabilirsiniz:
 
 ```powershell
 # Terminal 1
-Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$PWD'; java -cp 'target/classes;target/dependency/*' DSOctreeServer.OctreeServer"
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$PWD'; java -cp 'target/classes;target/lib/*' DSOctreeServer.OctreeServer"
 
 # Terminal 2
-Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$PWD'; java -cp 'target/classes;target/dependency/*' DSMedianCutServer.MedianCutServer"
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$PWD'; java -cp 'target/classes;target/lib/*' DSMedianCutServer.MedianCutServer"
 ```
 
 ## 💻 Kullanım
@@ -179,7 +188,7 @@ Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$PWD'; java -
 - **Protokol**: Java RMI
 - **Registry**: Yerel kayıt defteri (localhost)
 - **İletişim**: TCP/IP üzerinden
-- **Serileştirme**: Java serialization
+- **Serileştirme**: Java serialization (sunucular yalnızca ilkel dizileri kabul eder, `ObjectInputFilter`)
 
 ## 🔍 Sorun Giderme
 
@@ -261,7 +270,7 @@ mvn compile
 1. Yeni bir renk indirgeme algoritması eklemek için:
    - Yeni bir server paketi oluşturun
    - `Remote` interface extend eden bir interface tanımlayın
-   - Server sınıfını `UnicastRemoteObject`'ten türetin
+   - Server nesnesini `UnicastRemoteObject.exportObject` ile, yalnızca 127.0.0.1'i dinleyen soket ve serileştirme filtresiyle dışa açın
    - Registry'ye kaydedin
 
 2. Paralel işleme eklemek:

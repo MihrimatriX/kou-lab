@@ -1,10 +1,41 @@
+import os
+import sys
+
+import matplotlib
+matplotlib.use("TkAgg")
 import matplotlib.pyplot as plt
 import numpy as np
 import skfuzzy as fuzz
 import skfuzzy.membership as mf
 
-with open("data.txt", "r", encoding="utf-8") as file:
-    data_lines = file.readlines()
+# data.txt, main.py'nin (exe'de exe dosyasinin) yaninda aranir; calisma klasoru fark etmez
+base_dir = os.path.dirname(os.path.abspath(sys.executable if getattr(sys, "frozen", False) else __file__))
+
+
+def load_data(path):
+    rows = []
+    with open(path, "r", encoding="utf-8-sig") as file:
+        for line in file:
+            parts = line.strip().split(",")
+            try:
+                rows.append((float(parts[0]), float(parts[1])))
+            except (ValueError, IndexError):
+                if line.strip():
+                    print("Skipped invalid row:", line.strip())
+    return rows
+
+
+try:
+    data_rows = load_data(os.path.join(base_dir, "data.txt"))
+except (OSError, UnicodeDecodeError) as error:
+    data_rows = []
+    print("data.txt could not be read:", error)
+if not data_rows:
+    try:
+        input("No data. Press Enter to exit.")
+    except EOFError:
+        pass
+    sys.exit(1)
 
 x_temp = np.arange(0, 101, 1)
 x_firm = np.arange(0, 101, 1)
@@ -48,8 +79,16 @@ plt.tight_layout()
 plt.show()
 
 while True:
-    selection = int(input("Select Data Index: "))
-    input_temp, input_firm, _ = data_lines[selection].strip().split(",")
+    try:
+        selection = input(f"Select Data Index (0-{len(data_rows) - 1}, q = quit): ").strip()
+    except (EOFError, KeyboardInterrupt):
+        break
+    if selection.lower() == "q":
+        break
+    if not selection.isdecimal() or int(selection) >= len(data_rows):
+        print("Invalid index.")
+        continue
+    input_temp, input_firm = data_rows[int(selection)]
     print(f"Data: [Temperature Resistance: {input_temp}\tFirmness: {input_firm}]")
 
     temp_fit_low = fuzz.interp_membership(x_temp, temp_low, input_temp)
@@ -94,6 +133,9 @@ while True:
     plt.show()
 
     out_result = np.fmax(rule1, np.fmax(rule2, np.fmax(rule3, np.fmax(rule4, np.fmax(rule5, np.fmax(rule6, np.fmax(rule7, np.fmax(rule8, rule9))))))))
+    if out_result.max() <= 0:
+        print("No rule matched this data.")
+        continue
     defuzzified = fuzz.defuzz(y_quality, out_result, 'centroid')
     result = fuzz.interp_membership(y_quality, out_result, defuzzified)
     print("Quality Value:", defuzzified)

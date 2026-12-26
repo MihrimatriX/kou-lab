@@ -6,3 +6,8 @@
 
     <h2 class="page-header"><i class="fa fa-book"></i>Kitap Al</h2>
 
+    @if (TempData["Mesaj"] != null)
+    {
+        <p class="alert alert-info">@TempData["Mesaj"]</p>
+    }
+    <p>Almak istediğiniz kitabı <a href="/Uye/KitapAra/">Kitap Ara</a> sayfasından seçin.</p>

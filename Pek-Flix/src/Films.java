@@ -5,6 +5,7 @@ import javafx.beans.property.StringProperty;
 
 public class Films
 {
+    private int programId; // program.programId
     private SimpleIntegerProperty   puani;//+
     private SimpleStringProperty    adi;//+
     private SimpleStringProperty    tipi;//+
@@ -23,7 +24,8 @@ public class Films
     public IntegerProperty  kalanProperty(){return kalan;    }
     public StringProperty izledimProperty(){return izledim;  }
 
-    public Films(String adi, String tipi, String tur, int sure, int bSayi, int puani, int kalan, String izledim) {
+    public Films(int programId, String adi, String tipi, String tur, int sure, int bSayi, int puani, int kalan, String izledim) {
+        this.programId = programId;
         this.puani  = new SimpleIntegerProperty(puani);
         this.adi    = new SimpleStringProperty(adi);
         this.tipi   = new SimpleStringProperty(tipi);
@@ -34,6 +36,9 @@ public class Films
         this.izledim= new SimpleStringProperty(izledim);
     }
 
+    public int getProgramId() {
+        return programId;
+    }
     public int getPuani() {
         return puani.get();
     }

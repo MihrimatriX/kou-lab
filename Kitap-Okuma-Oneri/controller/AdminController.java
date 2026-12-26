@@ -52,7 +52,14 @@ public class AdminController {
 	}
 	
 	public void delete() {
-		Database.deleteUser(Integer.parseInt(id.getText()));
+		int userId;
+		try {
+			userId = Integer.parseInt(id.getText().trim());
+		} catch (NumberFormatException e) {
+			new ErrorMessage("Gecerli bir ID girin");
+			return;
+		}
+		Database.deleteUser(userId);
 		new ErrorMessage("Islem Tamamlandi");
 	}
 	

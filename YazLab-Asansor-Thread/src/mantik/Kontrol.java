@@ -78,6 +78,7 @@ public class Kontrol extends Thread
 			try
 			{
 				kontrolEt();
+				sleep(10); // boş döngü kilidi ve işlemciyi sürekli meşgul etmesin
 			}
 			catch (InterruptedException e)
 			{

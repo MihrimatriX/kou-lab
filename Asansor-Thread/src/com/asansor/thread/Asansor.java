@@ -132,7 +132,7 @@ public class Asansor implements Runnable
     @Override
     public void run()
     {
-        while (true)
+        while (!Thread.currentThread().isInterrupted())
         {
             if (this.getYolcu_sayisi() == 0 && this.kuyruguhareket_ettir().isEmpty())
             {
@@ -176,6 +176,16 @@ public class Asansor implements Runnable
                         }
                     }
                 }
+            }
+
+            // Saat ilerleyene kadar bekle; bos dongu her asansor icin bir cekirdegi tam yukte tutuyordu.
+            try
+            {
+                Thread.sleep(1);
+            }
+            catch (InterruptedException e)
+            {
+                return;
             }
         }
     }

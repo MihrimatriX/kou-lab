@@ -15,6 +15,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RouteProp } from '@react-navigation/native';
 import type { NavigationParamList, Haber, Kategori } from '../types';
 import { haberService } from '../services/api';
+import { resimAdresi } from '../config/api';
 
 type CategoryScreenNavigationProp = NativeStackNavigationProp<
   NavigationParamList,
@@ -88,7 +89,7 @@ export const CategoryScreen: React.FC<Props> = ({ navigation, route }) => {
         activeOpacity={0.7}
       >
         <View style={styles.haberContainer}>
-          <Image source={{ uri: item.Resim }} style={styles.haberImage} />
+          <Image source={{ uri: resimAdresi(item.Resim) }} style={styles.haberImage} />
           <View style={styles.haberContent}>
             <View style={styles.baslikContainer}>
               <Text style={styles.baslikText}>{item.Baslik}</Text>

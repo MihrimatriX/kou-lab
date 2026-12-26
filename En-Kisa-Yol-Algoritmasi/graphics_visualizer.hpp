@@ -2,7 +2,10 @@
 
 #include "modern_kruskal.hpp"
 #include <SFML/Graphics.hpp>
-#include <memory>
+#include <cstdlib>
+#include <filesystem>
+#include <optional>
+#include <system_error>
 #include <vector>
 #include <string>
 
@@ -26,21 +29,32 @@ namespace KruskalAlgorithm {
         
         sf::Color nodeColor = sf::Color::Blue;
         sf::Color mstEdgeColor = sf::Color::Red;
-        sf::Color normalEdgeColor = sf::Color::Gray;
+        sf::Color normalEdgeColor = sf::Color(128, 128, 128);
         sf::Color backgroundColor = sf::Color::White;
         sf::Color textColor = sf::Color::Black;
         
+        // Tamsayı ekran koordinatından SFML vektörü
+        static sf::Vector2f position(int x, int y) {
+            return {static_cast<float>(x), static_cast<float>(y)};
+        }
+        
         void setupWindow() {
-            window.create(sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT), 
+            window.create(sf::VideoMode({WINDOW_WIDTH, WINDOW_HEIGHT}), 
                         "Kruskal Algorithm - Minimum Spanning Tree");
             window.setFramerateLimit(60);
         }
         
         void loadFont() {
-            if (!font.loadFromFile("arial.ttf")) {
-                // Fallback font oluştur
-                std::cout << "Uyarı: Font yüklenemedi, varsayılan font kullanılıyor.\n";
+            // Önce exe'nin yanındaki font, yoksa Windows'un kendi fontu
+            const char* windows = std::getenv("SystemRoot");
+            const std::string fonts = std::string(windows ? windows : "") + "/Fonts/";
+            for (const std::string& path : {std::string("arial.ttf"), fonts + "arial.ttf", fonts + "segoeui.ttf"}) {
+                std::error_code error;
+                if (std::filesystem::exists(path, error) && font.openFromFile(path)) {
+                    return;
+                }
             }
+            std::cout << "Uyarı: Font yüklenemedi, yazılar görünmeyecek.\n";
         }
         
         void createNodeShapes(const std::vector<Point>& nodes) {
@@ -57,17 +71,16 @@ namespace KruskalAlgorithm {
                 // Koordinatları ekran koordinatlarına çevir
                 int screenX = nodes[i].x * GRID_SIZE + OFFSET_X;
                 int screenY = nodes[i].y * GRID_SIZE + OFFSET_Y;
-                node.setPosition(screenX - NODE_RADIUS, screenY - NODE_RADIUS);
+                node.setPosition(position(screenX - NODE_RADIUS, screenY - NODE_RADIUS));
                 
                 nodeShapes.push_back(node);
                 
                 // Düğüm etiketi
-                sf::Text label;
-                label.setFont(font);
+                sf::Text label(font);
                 label.setString("D" + std::to_string(i));
                 label.setCharacterSize(14);
                 label.setFillColor(textColor);
-                label.setPosition(screenX - 10, screenY - 8);
+                label.setPosition(position(screenX - 10, screenY - 8));
                 
                 nodeLabels.push_back(label);
             }
@@ -94,7 +107,7 @@ namespace KruskalAlgorithm {
         
         void createEdgeShape(const Edge& edge, const std::vector<Point>& nodes, 
                            sf::Color color, float thickness) {
-            if (edge.from >= nodes.size() || edge.to >= nodes.size()) return;
+            if (edge.from >= static_cast<int>(nodes.size()) || edge.to >= static_cast<int>(nodes.size())) return;
             
             Point from = nodes[edge.from];
             Point to = nodes[edge.to];
@@ -106,24 +119,24 @@ namespace KruskalAlgorithm {
             
             // Kenar çizgisi
             sf::RectangleShape line;
-            float length = std::sqrt((toX - fromX) * (toX - fromX) + (toY - fromY) * (toY - fromY));
+            float dx = static_cast<float>(toX - fromX);
+            float dy = static_cast<float>(toY - fromY);
+            float length = std::sqrt(dx * dx + dy * dy);
             line.setSize(sf::Vector2f(length, thickness));
             line.setFillColor(color);
             
             // Açı hesapla
-            float angle = std::atan2(toY - fromY, toX - fromX) * 180.0f / 3.14159f;
-            line.setRotation(angle);
-            line.setPosition(fromX, fromY);
+            line.setRotation(sf::radians(std::atan2(dy, dx)));
+            line.setPosition(position(fromX, fromY));
             
             edgeShapes.push_back(line);
             
             // Kenar ağırlığı etiketi
-            sf::Text weightLabel;
-            weightLabel.setFont(font);
+            sf::Text weightLabel(font);
             weightLabel.setString(std::to_string(edge.weight));
             weightLabel.setCharacterSize(10);
             weightLabel.setFillColor(color);
-            weightLabel.setPosition((fromX + toX) / 2, (fromY + toY) / 2);
+            weightLabel.setPosition(position((fromX + toX) / 2, (fromY + toY) / 2));
             
             edgeLabels.push_back(weightLabel);
         }
@@ -135,29 +148,28 @@ namespace KruskalAlgorithm {
             // Dikey çizgiler
             for (int x = 0; x <= 20; ++x) {
                 line.setSize(sf::Vector2f(1, 20 * GRID_SIZE));
-                line.setPosition(x * GRID_SIZE + OFFSET_X, OFFSET_Y);
+                line.setPosition(position(x * GRID_SIZE + OFFSET_X, OFFSET_Y));
                 window.draw(line);
             }
             
             // Yatay çizgiler
             for (int y = 0; y <= 20; ++y) {
                 line.setSize(sf::Vector2f(20 * GRID_SIZE, 1));
-                line.setPosition(OFFSET_X, y * GRID_SIZE + OFFSET_Y);
+                line.setPosition(position(OFFSET_X, y * GRID_SIZE + OFFSET_Y));
                 window.draw(line);
             }
         }
         
         void drawInfo(const KruskalMST& mst) {
-            sf::Text info;
-            info.setFont(font);
+            sf::Text info(font);
             info.setCharacterSize(16);
             info.setFillColor(textColor);
             
             std::string infoText = "Düğüm Sayısı: " + std::to_string(mst.getNodeCount()) + 
                                  "\nMST Ağırlığı: " + std::to_string(mst.getTotalWeight()) + " birim";
             
-            info.setString(infoText);
-            info.setPosition(WINDOW_WIDTH - 300, 20);
+            info.setString(sf::String::fromUtf8(infoText.begin(), infoText.end()));
+            info.setPosition(position(WINDOW_WIDTH - 300, 20));
             
             window.draw(info);
         }
@@ -185,13 +197,12 @@ namespace KruskalAlgorithm {
             createEdgeShapes(allEdges, mstEdges, nodes);
             
             while (window.isOpen()) {
-                sf::Event event;
-                while (window.pollEvent(event)) {
-                    if (event.type == sf::Event::Closed) {
+                while (const std::optional event = window.pollEvent()) {
+                    if (event->is<sf::Event::Closed>()) {
                         window.close();
                     }
-                    if (event.type == sf::Event::KeyPressed) {
-                        if (event.key.code == sf::Keyboard::Escape) {
+                    if (const auto* key = event->getIf<sf::Event::KeyPressed>()) {
+                        if (key->code == sf::Keyboard::Key::Escape) {
                             window.close();
                         }
                     }

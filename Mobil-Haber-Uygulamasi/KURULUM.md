@@ -3,18 +3,11 @@
 ## 🚀 Hızlı Başlangıç
 
 ### Adım 1: Node.js ve npm Yükleyin
-- Node.js (v18 veya üzeri) ve npm yüklü olmalı
+- Node.js (22.13 veya üzeri) ve npm yüklü olmalı
 - Kontrol için: `node --version` ve `npm --version`
 
-### Adım 2: Expo CLI Yükleyin (Global)
-```bash
-npm install -g expo-cli
-```
-
-veya Expo Go kullanacaksanız (önerilen):
-```bash
-npm install -g @expo/cli
-```
+### Adım 2: Expo CLI
+Ayrıca kurmanız gerekmez; `npx expo` proje içindeki sürümü (SDK 58) kullanır.
 
 ### Adım 3: Projeyi Yükleyin
 ```bash
@@ -24,27 +17,28 @@ npm install
 
 ### Adım 4: PHP Backend'i Hazırlayın
 
-1. `Web Servis-Haber Ekleme - PHP` klasöründeki dosyaları bir web sunucusuna (Apache/Nginx) yükleyin
-2. Veritabanını oluşturun:
-   - MySQL/MariaDB'de `admin_paneli.sql` dosyasını import edin
-   - `dbConfig.php` dosyasında veritabanı bilgilerini güncelleyin:
-     ```php
-     $servername = "localhost";
-     $username = "root";
-     $password = "";
-     $dbname = "admin paneli";
-     ```
+En kolayı Docker Desktop ile (`Mobil-Haber-Uygulamasi` klasöründe):
+```powershell
+docker compose up -d --build
+```
+Sunucu `http://127.0.0.1:8000` adresinde açılır, veritabanı ilk çalıştırmada kendiliğinden kurulur.
+
+XAMPP/WAMP ile:
+1. MySQL/MariaDB'de `admin_paneli.sql` dosyasını root ile import edin (veritabanını ve `kou` / `kou_lab` kullanıcısını oluşturur)
+2. `Web Servis-Haber Ekleme - PHP` klasöründe `.\baslat.ps1` çalıştırın
+3. Farklı bir veritabanı hesabı için `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` ortam değişkenlerini kullanın
 
 ### Adım 5: API URL'ini Yapılandırın
 
-`Mobil - React Native/src/config/api.ts` dosyasını açın ve IP adresinizi güncelleyin:
+Adres koda yazılmaz; `EXPO_PUBLIC_API_URL` ortam değişkeninden ya da `Mobil - React Native/.env` dosyasından okunur (`.env.example` dosyasını kopyalayın):
 
-```typescript
-export const API_BASE_URL =
-  typeof __DEV__ !== 'undefined' && __DEV__
-    ? 'http://192.168.1.XXX/haber' // Kendi IP adresinizi yazın
-    : 'https://your-server.com/haber';
-```
+| Nerede çalışacak | EXPO_PUBLIC_API_URL |
+|---|---|
+| Android emülatörü | `http://10.0.2.2:8000` (varsayılan) |
+| USB ile bağlı telefon | `http://localhost:8000` ve `adb reverse tcp:8000 tcp:8000` |
+| Aynı Wi-Fi'daki telefon | `http://BILGISAYAR_IP:8000` (sunucuyu `.\baslat.ps1 -Ag` ile açın) |
+
+Adres uygulamaya derlemede gömülür; değiştirince APK'yı yeniden üretin. Şifresiz HTTP'ye yalnızca bu adres için izin verilir.
 
 **IP Adresini Bulma:**
 - Windows: `ipconfig` komutunu çalıştırın, "IPv4 Address" değerini kullanın
@@ -54,34 +48,23 @@ export const API_BASE_URL =
 
 ### Adım 6: Uygulamayı Çalıştırın
 
-#### Yöntem 1: Expo Go (Önerilen - En Kolay)
+#### Yöntem 1: Hazır APK (Önerilen)
 
-1. Telefonunuza Expo Go uygulamasını indirin:
+Depo kökünden:
+```powershell
+$env:EXPO_PUBLIC_API_URL = "http://10.0.2.2:8000"   # yukarıdaki tablodan
+powershell -ExecutionPolicy Bypass -File scripts\build-mobile.ps1 -Project Mobil-Haber-Uygulamasi
+adb install -r dist\Mobil-Haber-Uygulamasi\HaberUygulamasi.apk
+```
+
+#### Yöntem 2: Expo Go
+
+1. Telefonunuza Expo Go uygulamasını indirin (SDK 58 destekleyen güncel sürüm):
    - [Android - Google Play](https://play.google.com/store/apps/details?id=host.exp.exponent)
    - [iOS - App Store](https://apps.apple.com/app/expo-go/id982107779)
+2. Proje klasöründe `npx expo start --go` çalıştırıp QR kodu tarayın
 
-2. Proje klasöründe terminali açın:
-   ```bash
-   npm start
-   ```
-
-3. QR kodu tarayın:
-   - Android: Expo Go uygulaması ile QR kodu tarayın
-   - iOS: Camera uygulaması ile QR kodu tarayın (Expo Go otomatik açılır)
-
-#### Yöntem 2: Development Build (Android Emulator/Simulator)
-
-**Android için:**
-```bash
-npm run android
-```
-
-**iOS için (sadece macOS):**
-```bash
-npm run ios
-```
-
-**Not:** Android Studio veya Xcode yüklü olmalı.
+**Not:** Depodaki `android` klasörü Expo öncesinden kalmadır, kullanılmaz; `npx expo run:android` komutunu bu klasör dururken çalıştırmayın. Derleme betiği doğru Android projesini `.tools` altında kendisi üretir.
 
 ### Adım 7: Test Edin
 
@@ -101,7 +84,7 @@ Uygulama açıldığında:
 
 ### "Cannot connect to Metro bundler" Hatası
 - ✅ `npm start` komutu çalışıyor mu?
-- ✅ Port 19000, 19001, 19002 kullanılabilir mi?
+- ✅ Port 8081 kullanılabilir mi?
 - ✅ Antivirus/firewall Metro bundler'a engel oluyor mu?
 
 ### "Module not found" Hatası
@@ -109,7 +92,8 @@ Uygulama açıldığında:
 - ✅ `node_modules` klasörü var mı?
 
 ### Bildirimler Çalışmıyor
-- ✅ Expo Go kullanıyorsanız, bildirimler için development build gerekebilir
+- ✅ Bildirim iznini verdiniz mi? (Android 13+)
+- ✅ Expo Go bildirimleri desteklemeyebilir, APK ile deneyin
 - ✅ `expo-notifications` paketi yüklü mü?
 
 ## 📱 Geliştirme İpuçları
@@ -123,11 +107,7 @@ Uygulama açıldığında:
 - React Native Debugger kullanabilirsiniz
 
 ### Build Alma
-Production build için:
-```bash
-expo build:android
-expo build:ios
-```
+Android için `scripts\build-mobile.ps1` (Adım 6). APK debug anahtarıyla imzalanır; mağazaya yüklemek için kendi imza anahtarınız gerekir. iOS derlemesi macOS ister.
 
 ## 📚 Daha Fazla Bilgi
 

@@ -3,10 +3,13 @@ package prolab1.pkg3;
 
 import java.awt.Color;
 import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 
 public class KullaniciGiris extends javax.swing.JFrame {
     int sayac = 0;
@@ -42,7 +45,11 @@ public class KullaniciGiris extends javax.swing.JFrame {
         jButton1.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         jButton1.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton1ActionPerformed(evt);
+                try {
+                    jButton1ActionPerformed(evt);
+                } catch (NumberFormatException | NullPointerException e) {
+                    gecersizGiris();
+                }
             }
         });
 
@@ -50,7 +57,11 @@ public class KullaniciGiris extends javax.swing.JFrame {
         goster_button.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         goster_button.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                goster_buttonActionPerformed(evt);
+                try {
+                    goster_buttonActionPerformed(evt);
+                } catch (NumberFormatException | NullPointerException e) {
+                    gecersizGiris();
+                }
             }
         });
 
@@ -96,6 +107,11 @@ public class KullaniciGiris extends javax.swing.JFrame {
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
+    // Soru penceresi iptal edildiğinde ya da sayı girilmediğinde; aynı butonla baştan denenebilir.
+    private void gecersizGiris() {
+        JOptionPane.showMessageDialog(this, "Değer girilmedi ya da sayı değil. Lütfen tekrar deneyin.");
+    }
+
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {// GEN-FIRST:event_jButton1ActionPerformed
 
         int kontrol = 0;
@@ -104,6 +120,8 @@ public class KullaniciGiris extends javax.swing.JFrame {
         if (sayac == 0) {
             try {
                 robot_sayisi = Integer.parseInt(text_alan.getText());
+                if (robot_sayisi < 1)
+                    throw new NumberFormatException();
                 hata.setText("");
                 text_alan.setText("");
                 sayac++;
@@ -136,8 +154,7 @@ public class KullaniciGiris extends javax.swing.JFrame {
             }
         }
         if (sayac == 1000) {
-            jButton1.setVisible(false);
-            goster_button.setVisible(true);
+            robot_dizi.clear();
             for (sayac2 = 0; sayac2 < robot_sayisi; sayac2++) {
                 if ("spider".equalsIgnoreCase(robot_tipi.get(sayac2))) {
                     Spider s = new Spider();
@@ -224,7 +241,11 @@ public class KullaniciGiris extends javax.swing.JFrame {
                 }
                 if ("hibrit".equalsIgnoreCase(robot_tipi.get(sayac2))) {
                     String gezginkisim, gezmeyenkisim;
-                    gezginkisim = JOptionPane.showInputDialog(null, (sayac2 + 1) + ".(Hibrit) robotun gezen kısmı");
+                    do {
+                        gezginkisim = JOptionPane.showInputDialog(null,
+                                (sayac2 + 1) + ".(Hibrit) robotun gezen kısmı (spider, tekerlekli, paletli)");
+                    } while (!gezginkisim.equalsIgnoreCase("spider") && !gezginkisim.equalsIgnoreCase("tekerlekli")
+                            && !gezginkisim.equalsIgnoreCase("paletli"));
                     if (gezginkisim.equalsIgnoreCase("spider")) {
                         int bacak_sayi = Integer.parseInt(
                                 JOptionPane.showInputDialog(null, (sayac2 + 1) + ".(Spider) robotun bacak sayısı"));
@@ -290,6 +311,8 @@ public class KullaniciGiris extends javax.swing.JFrame {
 
                 }
             }
+            jButton1.setVisible(false);
+            goster_button.setVisible(true);
         }
 
     }// GEN-LAST:event_jButton1ActionPerformed
@@ -298,7 +321,7 @@ public class KullaniciGiris extends javax.swing.JFrame {
         int i;
         do {
             i = Integer.parseInt(JOptionPane.showInputDialog(null, "Kaçıncı robotu görüntülemek istiyorsunuz?"));
-        } while (i > robot_tipi.size());
+        } while (i < 1 || i > robot_tipi.size());
         int engel_sayisi = 0;
         int[][] robot_konum = new int[1][2];
         int[] hareket = new int[4];
@@ -320,7 +343,6 @@ public class KullaniciGiris extends javax.swing.JFrame {
         JFrame jf = new JFrame();
         jf.setSize(625, 650);
         jf.setLocation(400, 75);
-        jf.setVisible(true);
         String robotun_tipi = robot_dizi.get(i - 1).getRobot_tipi();
         if (robotun_tipi.equalsIgnoreCase("spider")) {
             Grafik g = new Grafik(engel_konum, engel_sayisi, robot_konum, hareket, robotun_tipi,
@@ -380,6 +402,8 @@ public class KullaniciGiris extends javax.swing.JFrame {
             }
 
         }
+        // Panel eklendikten sonra gösterilir; aksi halde pencere boş kalabiliyordu.
+        jf.setVisible(true);
 
     }// GEN-LAST:event_goster_buttonActionPerformed
 
@@ -443,6 +467,8 @@ public class KullaniciGiris extends javax.swing.JFrame {
         double engel_gecme;
         int kol_uzunlugu;
         String robot_tipi;
+        private static final int BOYUT = 640; // 600 birimlik ızgara + kenar payı
+        private BufferedImage cizim;
 
         public Grafik() {
         }
@@ -521,10 +547,29 @@ public class KullaniciGiris extends javax.swing.JFrame {
             }
         }
 
+        // Hareket bir kez hesaplanıp resme çizilir. Doğrudan paintComponent içinde yapılınca her yeniden
+        // çizimde robot tekrar hareket ediyor ve sonuç pencereleri baştan açılıyordu.
         @Override
         public void paintComponent(Graphics g) {
             super.paintComponent(g);
 
+            if (cizim == null) {
+                double olcek = ((Graphics2D) g).getTransform().getScaleX();
+                int piksel = (int) Math.ceil(BOYUT * olcek);
+                cizim = new BufferedImage(piksel, piksel, BufferedImage.TYPE_INT_ARGB);
+                SwingUtilities.invokeLater(() -> {
+                    Graphics2D resim = cizim.createGraphics();
+                    resim.scale(olcek, olcek);
+                    repaint();
+                    hareketiCiz(resim);
+                    resim.dispose();
+                    repaint();
+                });
+            }
+            g.drawImage(cizim, 0, 0, BOYUT, BOYUT, null);
+        }
+
+        private void hareketiCiz(Graphics g) {
             for (int i = 0; i <= 600; i += 30) {
                 g.setColor(Color.black);
                 g.drawLine(i, 0, i, 600);
@@ -899,8 +944,8 @@ public class KullaniciGiris extends javax.swing.JFrame {
             i = 0;
 
             // ileri hareketi
-            if (kol_uzunlugu >= hareket[0]) {
-                for (i = robot[0][1]; i <= robot[0][1] + (hareket[0] * 30); i++) {
+            if (kol_uzunlugu >= kol_hareketi[0]) {
+                for (i = robot[0][1]; i <= robot[0][1] + (kol_hareketi[0] * 30); i++) {
                     if (i > 600) {
                         JOptionPane.showMessageDialog(null, "Robot sınır alanının dışına çıkmıştır.");
                         kontrol = 1;
@@ -916,9 +961,9 @@ public class KullaniciGiris extends javax.swing.JFrame {
             }
 
             // robutun sağa hareketi
-            if (kol_uzunlugu >= hareket[1]) {
+            if (kol_uzunlugu >= kol_hareketi[1]) {
                 if (kontrol != 1) {
-                    for (i = robot[0][0]; i <= robot[0][0] + (hareket[1] * 30); i++) {
+                    for (i = robot[0][0]; i <= robot[0][0] + (kol_hareketi[1] * 30); i++) {
                         if (i > 600) {
                             JOptionPane.showMessageDialog(null, "Robot sınır alanının dışına çıkmıştır.");
                             kontrol = 1;
@@ -935,9 +980,9 @@ public class KullaniciGiris extends javax.swing.JFrame {
             }
 
             // robotun geri hareketi
-            if (kol_uzunlugu >= hareket[2]) {
+            if (kol_uzunlugu >= kol_hareketi[2]) {
                 if (kontrol != 1) {
-                    for (i = robot[0][1]; i >= robot[0][1] - (hareket[2] * 30); i--) {
+                    for (i = robot[0][1]; i >= robot[0][1] - (kol_hareketi[2] * 30); i--) {
                         if (i < 0) {
                             JOptionPane.showMessageDialog(null, "Robot sınır alanının dışına çıkmıştır.");
                             kontrol = 1;
@@ -954,9 +999,9 @@ public class KullaniciGiris extends javax.swing.JFrame {
             }
 
             // robotun sola hareketi
-            if (kol_uzunlugu >= hareket[3]) {
+            if (kol_uzunlugu >= kol_hareketi[3]) {
                 if (kontrol != 1) {
-                    for (i = robot[0][0]; i >= robot[0][0] - (hareket[3] * 30); i--) {
+                    for (i = robot[0][0]; i >= robot[0][0] - (kol_hareketi[3] * 30); i--) {
                         if (i < 0) {
                             JOptionPane.showMessageDialog(null, "Robot sınır alanının dışına çıkmıştır.");
                             kontrol = 1;

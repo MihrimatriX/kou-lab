@@ -10,7 +10,7 @@ using System.Windows.Forms;
 
 using System.Diagnostics;
 using System.Globalization;
-using MySql.Data.MySqlClient;
+using MySqlConnector;
 
 namespace ELibrary
 {
@@ -31,7 +31,7 @@ namespace ELibrary
 
             foreach (CultureInfo culture in cultures)
             {
-                region = new RegionInfo(culture.LCID);
+                region = new RegionInfo(culture.Name); // LCID yeni .NET'te her kültür için tanımlı değil
                 if (!(cultureList.Contains(region.EnglishName)))
                 {
                     cultureList.Add(region.EnglishName);
@@ -112,57 +112,42 @@ namespace ELibrary
             else Location_Error.Hide();
 
 
-            MySqlConnection baglanti = new MySqlConnection("server=localhost;user id=root;database=yaz_lab");
+            if (!userInput)
+            {
+                return;
+            }
 
-            bool durumNee = false;
-            baglanti.Open();
-            if (baglanti.State != ConnectionState.Closed)
+            try
             {
-                string sql = "SELECT * FROM `kullanicilar` WHERE `isim` = '" + User_ID_Box.Text + "' LIMIT 1";
-                MySqlCommand cmd = new MySqlCommand(sql, baglanti);
-                MySqlDataReader rdr = cmd.ExecuteReader();
-                int x = 0;
-                if (rdr.Read())
+                using (MySqlConnection baglanti = Baglanti.Olustur())
                 {
-                    x++;
+                    baglanti.Open();
+                    using (MySqlCommand sorgu = baglanti.CreateCommand())
+                    {
+                        sorgu.CommandText = "SELECT COUNT(*) FROM kullanicilar WHERE isim = @isim";
+                        sorgu.Parameters.AddWithValue("@isim", User_ID_Box.Text);
+                        if (Convert.ToInt32(sorgu.ExecuteScalar()) > 0)
+                        {
+                            MessageBox.Show("Böyle bir kullanıcı var !");
+                            return;
+                        }
+                    }
+
+                    using (MySqlCommand komutVer = baglanti.CreateCommand())
+                    {
+                        komutVer.CommandText = "INSERT INTO kullanicilar(isim, sifre, location) VALUES(@isim, @sifre, @location)";
+                        komutVer.Parameters.AddWithValue("@isim", User_ID_Box.Text);
+                        komutVer.Parameters.AddWithValue("@sifre", Sifreleme.Ozetle(Password_Box1.Text));
+                        komutVer.Parameters.AddWithValue("@location", City_Box.Text);
+                        komutVer.ExecuteNonQuery();
+                    }
                 }
-                rdr.Close();
-                baglanti.Close();
-                if (x != 0)
-                {
-                    durumNee = true;
-                }
-            }
-            else
-            {
-                MessageBox.Show("Bağlantı yok, kayıt işlemi gerçekleşemez !");
-                return;
-            }
-            if (durumNee)
-            {
-                MessageBox.Show("Böyle bir kullanıcı var !");
-                return;
-            }
-            baglanti.Open();
-            if (baglanti.State != ConnectionState.Closed)
-            {
-                MySqlCommand komutVer = baglanti.CreateCommand();
-                komutVer.CommandText = "INSERT INTO kullanicilar(isim, sifre, location) VALUES(@isim, @sifre, @location)";
-                komutVer.Parameters.AddWithValue("@isim", User_ID_Box.Text);
-                komutVer.Parameters.AddWithValue("@sifre", Password_Box1.Text);
-                komutVer.Parameters.AddWithValue("@location",City_Box.Text);
-                komutVer.ExecuteNonQuery();
                 MessageBox.Show("Kayıt olundu !");
             }
-            else
+            catch (Exception ex)
             {
-                MessageBox.Show("Bağlantı yok, kayıt işlemi gerçekleşemez !");
+                MessageBox.Show(Baglanti.HataMetni(ex));
             }
-            baglanti.Close();
-
-
-
-
         }
 
         private void textBox3_TextChanged(object sender, EventArgs e)

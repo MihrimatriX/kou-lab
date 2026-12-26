@@ -1,30 +1,32 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.Entity;
-using System.Data.Entity.Infrastructure;
+﻿using System.Collections.Generic;
 using System.Linq;
-using System.Net;
-using System.Net.Http;
-using System.Web.Http;
-using System.Web.Http.Description;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using YazLab23.Models;
 
 namespace YazLab23.Controllers
 {
-    public class KampanyaController : ApiController
+    [ApiController]
+    [Route("api/Kampanya")]
+    public class KampanyaController : ControllerBase
     {
-        private YazLab23Entities3 db = new YazLab23Entities3();
+        private readonly YazLab23Entities3 db;
+
+        public KampanyaController(YazLab23Entities3 db)
+        {
+            this.db = db;
+        }
 
         // GET: api/Kampanya
-        public IQueryable<Kampanya> GetKampanya()
+        [HttpGet]
+        public IEnumerable<Kampanya> GetKampanya()
         {
-            return db.Kampanya;
+            return db.Kampanya.AsNoTracking().ToList();
         }
 
         // GET: api/Kampanya/5
-        [ResponseType(typeof(Kampanya))]
-        public IHttpActionResult GetKampanya(int id)
+        [HttpGet("{id:int}")]
+        public ActionResult<Kampanya> GetKampanya(int id)
         {
             Kampanya kampanya = db.Kampanya.Find(id);
             if (kampanya == null)
@@ -32,62 +34,45 @@ namespace YazLab23.Controllers
                 return NotFound();
             }
 
-            return Ok(kampanya);
+            return kampanya;
         }
 
         // PUT: api/Kampanya/5
-        [ResponseType(typeof(void))]
-        public IHttpActionResult PutKampanya(int id, Kampanya kampanya)
+        [YalnizYerel]
+        [HttpPut("{id:int}")]
+        public IActionResult PutKampanya(int id, Kampanya kampanya)
         {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-
             if (id != kampanya.FirmaID)
             {
                 return BadRequest();
             }
+            if (!db.Kampanya.Any(e => e.FirmaID == id))
+            {
+                return NotFound();
+            }
 
             db.Entry(kampanya).State = EntityState.Modified;
+            db.SaveChanges();
 
-            try
-            {
-                db.SaveChanges();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!KampanyaExists(id))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
-            }
-
-            return StatusCode(HttpStatusCode.NoContent);
+            return NoContent();
         }
 
         // POST: api/Kampanya
-        [ResponseType(typeof(Kampanya))]
-        public IHttpActionResult PostKampanya(Kampanya kampanya)
+        [YalnizYerel]
+        [HttpPost]
+        public ActionResult<Kampanya> PostKampanya(Kampanya kampanya)
         {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-
+            kampanya.FirmaID = 0; // numarayı veritabanı verir
             db.Kampanya.Add(kampanya);
             db.SaveChanges();
 
-            return CreatedAtRoute("DefaultApi", new { id = kampanya.FirmaID }, kampanya);
+            return CreatedAtAction(nameof(GetKampanya), new { id = kampanya.FirmaID }, kampanya);
         }
 
         // DELETE: api/Kampanya/5
-        [ResponseType(typeof(Kampanya))]
-        public IHttpActionResult DeleteKampanya(int id)
+        [YalnizYerel]
+        [HttpDelete("{id:int}")]
+        public ActionResult<Kampanya> DeleteKampanya(int id)
         {
             Kampanya kampanya = db.Kampanya.Find(id);
             if (kampanya == null)
@@ -98,21 +83,7 @@ namespace YazLab23.Controllers
             db.Kampanya.Remove(kampanya);
             db.SaveChanges();
 
-            return Ok(kampanya);
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
-                db.Dispose();
-            }
-            base.Dispose(disposing);
-        }
-
-        private bool KampanyaExists(int id)
-        {
-            return db.Kampanya.Count(e => e.FirmaID == id) > 0;
+            return kampanya;
         }
     }
 }
