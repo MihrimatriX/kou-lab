@@ -1,6 +1,29 @@
-# Yerel Maven (scripts/bootstrap-maven.ps1)
+# Taşınabilir araçlar (scripts/bootstrap-tools.ps1)
 .tools/
 
-# NuGet packages klasörleri (restore-legacy-nuget.ps1 ile yeniden oluşturulur)
-Android-GoogleMaps-RestFul/packages/
-LZ77-QT/Kutuphane-Otomasyon/packages/
+# Üretilen exe ve apk paketleri (scripts/build-all.ps1)
+/dist/
+
+# Derleme çıktıları ve IDE dosyaları
+target/
+.vs/
+__pycache__/
+node_modules/
+*.o
+*.log
+/*/obj/
+/*/bin/
+/Android-GoogleMaps-RestFul/YazLab23/bin/
+/Android-GoogleMaps-RestFul/YazLab23/obj/
+
+# Yerel ayarlar
+local.properties
+.env
+
+# Kullanıcıya özel yayın ayarları (parola içerebilir)
+*.pubxml.user
+
+# Eski derleme çıktıları (yenileri dist/ altında)
+/Paint-Demo/paint.exe
+/Prolab1-Kavsak/Debug/*.exe
+/Prolab1-Kavsak/Debug/*.pdb
